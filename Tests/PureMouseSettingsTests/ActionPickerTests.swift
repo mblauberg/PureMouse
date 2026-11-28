@@ -171,13 +171,13 @@ private func mouse(haptics: Bool?) -> Status.Device {
 
 @Test func moreWaysToPressIsAtTheFootOfAClickRowsPicker() {
     let entries = PickerEntry.all(allowsDefault: true, allowsGesture: true)
-    let foot = entries.suffix(3)
-    #expect(foot.map(\.id) == ["trigger.doubleClick", "trigger.hold", "gesture"])
-    #expect(foot.map(\.label) == ["Double-Click", "Hold", "Hold and Move"])
+    let foot = entries.suffix(4)
+    #expect(foot.map(\.id) == ["trigger.doubleClick", "trigger.hold", "gesture", "holdAndScroll"])
+    #expect(foot.map(\.label) == ["Double-Click", "Hold", "Hold and Move", "Hold and Scroll"])
     #expect(foot.allSatisfy { $0.group == "More Ways to Press" && !$0.isDisabled })
-    #expect(foot.map(\.kind) == [.trigger("doubleClick"), .trigger("hold"), .gesture])
-    // Nowhere else: Hold and Move is no longer a Custom action.
-    #expect(!entries.contains { $0.group == "Custom" && $0.kind == .gesture })
+    #expect(foot.map(\.kind) == [.trigger("doubleClick"), .trigger("hold"), .gesture, .holdAndScroll])
+    // Nowhere else: Hold and Move and Hold and Scroll are no Custom actions.
+    #expect(!entries.contains { $0.group == "Custom" && ($0.kind == .gesture || $0.kind == .holdAndScroll) })
     // A picker that adds no rows (a direction, the thumb wheel) has no such section.
     #expect(!PickerEntry.all(allowsDefault: false, allowsGesture: false).contains { $0.group == "More Ways to Press" })
 }
@@ -186,23 +186,25 @@ private func mouse(haptics: Bool?) -> Status.Device {
     let entries = PickerEntry.all(allowsDefault: true, allowsGesture: true, current: .named("precisePointer"),
                                   row: PickerEntry.Row(clickOwnsButton: true))
     let ways = entries.filter { $0.group == "More Ways to Press" }
-    #expect(ways.count == 3 && ways.allSatisfy { $0.isDisabled && $0.caption == "Remove Hold first." })
+    #expect(ways.count == 4 && ways.allSatisfy { $0.isDisabled && $0.caption == "Remove Hold first." })
     // The other way round: with Double-click or Hold set, the click cannot become Precise Pointer.
     let busy = PickerEntry.all(allowsDefault: true, allowsGesture: true, row: PickerEntry.Row(othersApply: true))
     #expect(entry("precisePointer", busy)?.isDisabled == true)
     #expect(entry("dragLock", busy)?.isDisabled == false)
 }
 
-@Test func aHoldRowsPickerOpensWithNoActionAndHoldAndMove() {
+@Test func aHoldRowsPickerOpensWithNoActionHoldAndMoveAndHoldAndScroll() {
     let entries = PickerEntry.all(allowsDefault: false, allowsGesture: false, row: PickerEntry.Row(trigger: "hold"))
-    #expect(entries.prefix(2).map(\.label) == [Triggers.noAction, "Hold and Move"])
-    #expect(entries.prefix(2).map(\.kind) == [.set(.named("none")), .gesture])
+    #expect(entries.prefix(3).map(\.label) == [Triggers.noAction, "Hold and Move", "Hold and Scroll"])
+    #expect(entries.prefix(3).map(\.kind) == [.set(.named("none")), .gesture, .holdAndScroll])
+    // Any Hold and Scroll value marks its entry.
+    #expect(entries[2].matches(.holdAndScroll("spaces")) && !entries[2].matches(.gesture) && !entries[1].matches(.holdAndScroll("spaces")))
     #expect(!entries.contains { $0.label == "Do Nothing" || $0.id == "default" || $0.group == "More Ways to Press" })
     #expect(entry("precisePointer", entries) != nil)
     // In a mouse or app, "Same as …" still leads.
     let inherited = ActionButton.inherited(.standard, inheriting: "Precise Pointer", source: InheritedScope.allMice, trigger: true)
     let scoped = PickerEntry.all(allowsDefault: false, allowsGesture: false, inherited: inherited, row: PickerEntry.Row(trigger: "hold"))
-    #expect(scoped.prefix(3).map(\.id) == ["inherit", "none", "gesture"])
+    #expect(scoped.prefix(4).map(\.id) == ["inherit", "none", "gesture", "holdAndScroll"])
 }
 
 @Test func aDoubleClickOrDirectionRowReadsNoActionAndOffersNoWhileHeldAction() {
@@ -210,7 +212,7 @@ private func mouse(haptics: Bool?) -> Status.Device {
         let entries = PickerEntry.all(allowsDefault: false, allowsGesture: false, row: PickerEntry.Row(trigger: trigger))
         #expect(entry("none", entries)?.label == Triggers.noAction)
         #expect(entry("precisePointer", entries) == nil && entry("dragLock", entries) != nil)
-        #expect(entry("gesture", entries) == nil)
+        #expect(entry("gesture", entries) == nil && entry("holdAndScroll", entries) == nil)
     }
     // Nor does the thumb wheel, which Kit gives no while-held action.
     let wheel = PickerEntry.all(allowsDefault: false, allowsGesture: false, row: PickerEntry.Row(allowsWhileHeld: false))
