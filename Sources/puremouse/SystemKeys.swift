@@ -44,11 +44,17 @@ enum AuxKey {
     /// Opened on first use and kept: an idle connection costs nothing.
     private static var connection: io_connect_t = 0
 
-    /// Presses and releases `key`. Modifiers held on the keyboard ride along, so Shift+Option
-    /// gives the system's quarter steps.
+    /// Modifier keys left off the keys posted while this is set: a Modifier Keys entry's own key
+    /// (`Session.modifierWheel`), which is held only to choose the entry. Riding along, Option
+    /// would turn Volume Up into "open Sound settings".
+    static var withheld: CGEventFlags = []
+
+    /// Presses and releases `key`. Modifiers held on the keyboard ride along, except `withheld`,
+    /// so Shift+Option gives the system's quarter steps.
     static func press(_ key: Int32) {
         guard let postEvent, let handle = open() else { return }
-        let flags = UInt32(truncatingIfNeeded: CGEventSource.flagsState(.combinedSessionState).rawValue)
+        let held = CGEventSource.flagsState(.combinedSessionState).subtracting(withheld)
+        let flags = UInt32(truncatingIfNeeded: held.rawValue)
         for down in [true, false] {
             var event = NXEventData()
             event.compound.subType = Int16(NX_SUBTYPE_AUX_CONTROL_BUTTONS)

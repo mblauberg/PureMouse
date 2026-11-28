@@ -340,7 +340,12 @@ extension Session {
         var stepper = modifierStepper?.key == key ? modifierStepper?.stepper : nil
         let step = wheel(units, perNotch: perNotch, as: entry, stepper: &stepper)
         modifierStepper = stepper.map { (key, $0) }
-        if let step { for _ in 0..<step.count { perform(step.action) } }
+        if let step {
+            // The key only chooses the entry: a media key posted with it would mean something else.
+            AuxKey.withheld = ModifierKeys.mask(key)
+            defer { AuxKey.withheld = [] }
+            for _ in 0..<step.count { perform(step.action) }
+        }
         return true
     }
 

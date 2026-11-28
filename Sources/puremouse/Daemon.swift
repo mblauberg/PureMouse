@@ -415,10 +415,12 @@ final class Daemon {
     }
 
     /// Whether some mouse may need to post events (Accessibility): any scope of the top level or
-    /// of a device entry binds a control, scrolls smoothly or gives the thumb wheel actions.
+    /// of a device entry binds a control, scrolls smoothly, gives the thumb wheel actions or sets a
+    /// modifier key.
     static func postsEvents(_ config: Config) -> Bool {
         config.everyScope.contains {
             !$0.bindings.isEmpty || $0.smoothScroll?.enabled == true || $0.thumbWheel.mode != .scroll
+                || $0.modifiers.takesOverWheel
         }
     }
 

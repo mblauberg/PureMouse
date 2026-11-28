@@ -282,9 +282,14 @@ final class Session {
         // configures a modifier key; the thumb wheel alone when any scope gives it actions. Either
         // way scrolling then runs here, and the built-in Shift entry applies with it.
         smoothAnywhere = scopes.contains { $0.smoothScroll?.enabled == true }
+        // Only a Hold and Scroll this mouse can perform counts: one on a control it lacks, or one
+        // left native for want of permission, leaves its wheel alone.
         holdScrolls = scopes.contains { scope in
             scope.modifiers.takesOverWheel
-                || scope.bindings.values.contains { if case .gesture(let table) = $0 { table.scroll != nil } else { false } }
+                || scope.bindings.contains { cid, binding in
+                    guard case .gesture(let table) = binding, table.scroll != nil else { return false }
+                    return Self.isDivertable(cid, in: controls) && binding.isPerformable(canPostEvents: environment.canPostEvents)
+                }
         }
         let thumbActions = scopes.contains { $0.thumbWheel.mode != .scroll }
         scroll = smoothAnywhere || holdScrolls || thumbActions ? ScrollEngine(profile: globalProfile, clock: environment.frameClock(), post: environment.postScroll,

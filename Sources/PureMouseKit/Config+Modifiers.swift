@@ -19,21 +19,23 @@ extension Config {
 
         /// What the wheel does while each key alone is held; a key with no entry scrolls normally.
         public var scroll: [Key: HoldScroll]
-        /// Whether a config file sets any entry, as opposed to the built-in Shift one alone. Only
-        /// then may the section take the wheel over: the built-in entry applies only where the
-        /// wheel already runs through PureMouse, as Shift's sideways scrolling always has.
-        public var isConfigured = false
+        /// Whether Shift's entry is still the built-in one: no layer of the config file has set
+        /// `shift`. The built-in entry applies only where the wheel already runs through PureMouse,
+        /// as Shift's sideways scrolling always has, so it never takes the wheel over by itself.
+        public var shiftIsBuiltIn = false
 
         /// With nothing configured, Shift and the wheel scroll sideways.
-        public static let builtIn = Modifiers(scroll: [.shift: .sideways])
+        public static let builtIn = Modifiers(scroll: [.shift: .sideways], shiftIsBuiltIn: true)
 
-        public init(scroll: [Key: HoldScroll], isConfigured: Bool = false) {
+        public init(scroll: [Key: HoldScroll], shiftIsBuiltIn: Bool = false) {
             self.scroll = scroll
-            self.isConfigured = isConfigured
+            self.shiftIsBuiltIn = shiftIsBuiltIn
         }
 
-        /// Whether the wheel must come to PureMouse for this scope's entries.
-        public var takesOverWheel: Bool { isConfigured && !scroll.isEmpty }
+        /// Whether the wheel must come to PureMouse for this scope's entries: some entry the file
+        /// set is still in effect. An entry turned off with `"none"` takes nothing over, so turning
+        /// one key back to Normal Scrolling leaves the wheel as it was before it was set.
+        public var takesOverWheel: Bool { scroll.keys.contains { $0 != .shift || !shiftIsBuiltIn } }
 
         /// The keys `c` names, on top of `base`; `"none"` removes an inherited entry.
         init(_ c: KeyedDecodingContainer<AnyKey>, base: Modifiers) throws {
@@ -48,7 +50,7 @@ extension Config {
                     throw DecodingError.dataCorruptedError(forKey: field, in: entry, debugDescription: "use scroll")
                 }
                 guard entry.contains(AnyKey("scroll")) else { continue }
-                isConfigured = true
+                if modifier == .shift { shiftIsBuiltIn = false }
                 if (try? entry.decode(String.self, forKey: AnyKey("scroll"))) == Self.normalValue {
                     scroll[modifier] = nil
                 } else {
