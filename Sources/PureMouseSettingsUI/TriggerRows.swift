@@ -139,11 +139,15 @@ struct TriggerRows: View {
                         if let new { chooseHoldScroll(new, target) } else { choose(Self.sameAs, target, state.hold.own) }
                     }
                 } else {
-                    Picker(spoken, selection: Binding(get: { effective }, set: { chooseHoldScroll($0, target) })) {
-                        ForEach(HoldScrollChoice.menu, id: \.self) { Text(HoldScrollChoice.label($0)).tag($0) }
+                    // The house pop-up: a bare `Picker` draws the stepper-style control and speaks
+                    // its title twice.
+                    PopUpMenu(text: HoldScrollChoice.label(effective)) {
+                        Picker(spoken, selection: Binding(get: { effective }, set: { chooseHoldScroll($0, target) })) {
+                            ForEach(HoldScrollChoice.menu, id: \.self) { Text(HoldScrollChoice.label($0)).tag($0) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
                     }
-                    .labelsHidden()
-                    .fixedSize()
                     .accessibilityLabel(spoken)
                     .accessibilityValue(HoldScrollChoice.label(effective))
                 }
