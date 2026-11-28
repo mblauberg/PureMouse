@@ -97,7 +97,8 @@ private func entry(_ id: String, _ entries: [PickerEntry]) -> PickerEntry? { ent
     // can leave its click out (the tap is then the mouse's), and never on a child row.
     let rows = try String(contentsOf: ui.appending(path: "TriggerRows.swift"), encoding: .utf8)
     #expect(rows.contains("allowsDefault: offersMouseDefault && (!othersApply || state.canLeaveClickToMouse)"))
-    #expect(rows.components(separatedBy: "allowsDefault: false").count == 3)
+    // The child rows: Double-click and Hold, Hold and Move's directions, Hold and Scroll's Scroll up and down.
+    #expect(rows.components(separatedBy: "allowsDefault: false").count == 4)
 }
 
 @Test func mediaAndMiddleClickLeadTheirPickerGroups() {
