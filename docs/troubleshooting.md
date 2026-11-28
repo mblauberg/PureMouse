@@ -26,6 +26,13 @@ the examples below call it `puremouse`.
 - **A `run` action does nothing:** its output is discarded, and the log only says it failed and
   with which exit status. Redirect its output to a file to see why, for example
   `{"run": "my-script >> /tmp/my-script.log 2>&1"}`.
+- **An `applescript` (Run Script) action does nothing:** its output is discarded, and the log
+  says `applescript "…" exited 1` when the script stopped with an error. A line that ends "not
+  allowed to control another app (Privacy & Security › Automation)" means macOS refused it: turn
+  the app on under PureMouse in System Settings › Privacy & Security › Automation, or, if PureMouse
+  is not listed, run `tccutil reset AppleEvents io.github.mblauberg.puremouse` and press the button
+  again so macOS asks. `osascript -e '<script>'` in Terminal shows osascript's own message (it asks
+  for Terminal, not PureMouse).
 - **An `open` action does nothing:** the log says `open "…" exited 1` when no app has that bundle ID
   or the file is gone. `puremouse app` prints the bundle IDs of the apps PureMouse sees, and
   `open -b <bundle ID>` in Terminal shows `open`'s own message.
@@ -70,6 +77,10 @@ and restarts itself once a grant arrives. It checks only for a permission it nee
 Monitoring only with a Bluetooth mouse), and for ten minutes at a time: after it starts, the Mac
 wakes, the config changes or something is changed from the menu bar app. If a grant goes unnoticed,
 any of those picks it up.
+
+An `applescript` action that controls another app needs Automation, which macOS asks for the
+first time the script runs and lists under PureMouse in Privacy & Security › Automation. It is
+separate from Accessibility and Input Monitoring, and PureMouse does not check for it.
 
 Grants are tied to the app's signature. Every release is signed with the same certificate, so an
 update keeps them; a build signed by anything else (including an ad-hoc build) has to be granted

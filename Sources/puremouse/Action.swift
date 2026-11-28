@@ -4,11 +4,12 @@ import PureMouseKit
 
 extension Action {
     /// Whether performing it posts synthetic events (clicks, keys, scrolls, swipes), which needs
-    /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not;
-    /// `insertText` types, so it does.
+    /// Accessibility. Device actions, `run` (a shell command), `appleScript`, `open`, `runShortcut` and
+    /// `none` do not; `insertText` types, so it does.
     var postsEvents: Bool {
         switch self {
-        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .runShortcut, .precisePointer, .switchComputer: false
+        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .appleScript, .open, .runShortcut, .precisePointer,
+             .switchComputer: false
         default: true
         }
     }
@@ -34,6 +35,23 @@ extension Config.Binding {
             }
         }
     }
+}
+
+/// The end of what one `applescript` run writes to stderr, so its failure line can say why
+/// (`SystemActions.appleScriptMessage`). The pipe is drained as it fills, from other threads, so a
+/// script that logs a lot never blocks on it; only the last `kept` bytes stay, and they never reach
+/// the log.
+final class ScriptErrors: @unchecked Sendable {
+    /// Enough for osascript's one error line, which it writes as it exits.
+    static let kept = 512
+    private let lock = NSLock()
+    private var tail = Data()
+
+    func append(_ data: Data) {
+        lock.withLock { tail = Data((tail + data).suffix(Self.kept)) }
+    }
+
+    var text: String { lock.withLock { String(decoding: tail, as: UTF8.self) } }
 }
 
 /// One thing `insertText` does: type some text, or press one key.
@@ -91,6 +109,10 @@ enum SystemActions {
             runShortcut(name)
         case .insertText(let text):
             insertText(text)
+        case .appleScript(let source):
+            startAppleScript(source) { line in
+                if let line { Log.error(line) }
+            }
         }
     }
 
@@ -249,6 +271,69 @@ enum SystemActions {
         name.hasPrefix("-") ? ["run", "--", name] : ["run", name]
     }
 
+    /// Runs an `applescript` action's source with `/usr/bin/osascript` and returns at once; never
+    /// NSAppleScript, which would run it on the main thread, where all HID work runs. The script's
+    /// result is discarded. `finished` gets the log line for a run that ended badly (nil for one that
+    /// succeeded), on another thread, once it has exited.
+    ///
+    /// osascript is a child of this process, so macOS asks for Automation, the first time a script
+    /// controls an app, on behalf of PureMouse: the grant is PureMouse's, in Privacy & Security ›
+    /// Automation (docs/privacy.md, Commands you set up).
+    nonisolated static func startAppleScript(_ source: String, finished: @escaping @Sendable (String?) -> Void) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        process.arguments = appleScriptArguments(for: source)
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        let pipe = Pipe()
+        process.standardError = pipe
+        let errors = ScriptErrors()
+        let reader = pipe.fileHandleForReading
+        reader.readabilityHandler = { handle in
+            let data = handle.availableData
+            if data.isEmpty {
+                handle.readabilityHandler = nil
+            } else {
+                errors.append(data)
+            }
+        }
+        process.terminationHandler = { process in
+            // osascript has exited, so the rest of the pipe reads at once (unless something the script
+            // started in the background still holds it, which this thread then waits for).
+            reader.readabilityHandler = nil
+            if let rest = try? reader.readToEnd() { errors.append(rest) }
+            finished(appleScriptMessage(source, status: process.terminationStatus,
+                                        reason: process.terminationReason, errors: errors.text))
+        }
+        do {
+            try process.run()
+        } catch {
+            reader.readabilityHandler = nil
+            finished("applescript \"\(shown(source))\": \(error)")
+        }
+    }
+
+    /// osascript's arguments: the whole source, line breaks and all, as one `-e` script, never a
+    /// shell word; a source that starts with `-` is still `-e`'s value.
+    nonisolated static func appleScriptArguments(for source: String) -> [String] {
+        ["-e", source]
+    }
+
+    /// The error numbers osascript reports when macOS did not let a script control an app:
+    /// errAEEventNotPermitted (Automation is off for it) and errAEEventWouldRequireUserConsent
+    /// (macOS would have had to ask, and could not).
+    nonisolated static let automationRefusals = ["(-1743)", "(-1744)"]
+
+    /// The log line for an `applescript` run that ended badly, or nil when it exited 0: the script's
+    /// first 80 characters and its exit status, and, when osascript's `errors` say macOS refused it
+    /// Automation, which permission that is. Nothing else of `errors` is logged.
+    nonisolated static func appleScriptMessage(_ source: String, status: Int32, reason: Process.TerminationReason,
+                                               errors: String) -> String? {
+        guard let failure = exitMessage(source, status: status, reason: reason, verb: "applescript") else { return nil }
+        guard automationRefusals.contains(where: { errors.contains($0) }) else { return failure }
+        return failure + ": not allowed to control another app (Privacy & Security › Automation)"
+    }
+
     /// `open`'s arguments for `target`. Each is one argument, never a shell word, and none can be
     /// read as an option: a path starts with `/` once `~` is expanded, an address with its scheme,
     /// and a bundle ID follows `-b`.
@@ -271,8 +356,8 @@ enum SystemActions {
         return process
     }
 
-    /// The log line for a command (or, with `verb` "open" or "runShortcut", what that action was
-    /// given) that ended badly, or nil when it exited 0.
+    /// The log line for a command (or, with `verb` "open", "runShortcut" or "applescript", what that
+    /// action was given) that ended badly, or nil when it exited 0.
     nonisolated static func exitMessage(_ command: String, status: Int32,
                                         reason: Process.TerminationReason, verb: String = "run") -> String? {
         switch reason {

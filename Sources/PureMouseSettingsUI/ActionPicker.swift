@@ -7,7 +7,7 @@ import SwiftUI
 struct PickerEntry: Identifiable, Equatable {
     enum Kind: Equatable {
         case set(ButtonAction)
-        /// Keyboard Shortcut…, Run Command… and Open…: opens that action's editor sheet.
+        /// Keyboard Shortcut…, Run Script… and the other Custom entries: opens that action's editor sheet.
         case editor(SheetRequest.Kind)
         /// Hold and Move: the button's hold form, with the standard directions.
         case gesture
@@ -732,6 +732,9 @@ struct ActionButton: View {
     static func tooltip(for action: ButtonAction, in app: String? = nil) -> String {
         var text = switch action {
         case .run(let command): "Runs: \(command)"
+        case .appleScript(let source):
+            "Runs: " + source.split(whereSeparator: { $0.isNewline })
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
         case .open(let spec): "Opens \(spec)"
         case .runShortcut(let name): "Runs the Shortcut \u{201C}\(name)\u{201D}"
         case .insertText(let text): "Types \u{201C}\(text.split(whereSeparator: { $0.isNewline }).joined(separator: " "))\u{201D}"

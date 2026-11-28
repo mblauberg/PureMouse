@@ -32,7 +32,8 @@ permissions.
 The menu bar app needs neither permission. It asks to show notifications the first time it has a
 low-battery warning or an update reminder to show, or when you turn the low-battery warning on
 ([`Sources/PureMouseMenu/Model/Notifier.swift`](../Sources/PureMouseMenu/Model/Notifier.swift)).
-The Settings helper needs no permissions either.
+The Settings helper needs no permissions either. An `applescript` action you set up can make
+macOS ask for Automation, as [Commands you set up](#commands-you-set-up) says.
 
 ## What it reads on this Mac
 
@@ -61,7 +62,7 @@ reconnects. It stores nothing on the mouse or the receiver.
 | File | Written by | What it holds |
 |---|---|---|
 | `~/.config/puremouse/config.json` | Settings, when you change something ([`Sources/PureMouseAppSupport/ConfigFile.swift`](../Sources/PureMouseAppSupport/ConfigFile.swift)) (PureMouse creates no config of its own: with none, it runs its [default set](configuration.md#defaults)) | Your settings. A symlinked config has its target replaced, not the link |
-| `~/Library/Logs/PureMouse.log`, and `PureMouse.log.1` once it passes 1 MiB | The background process ([`Sources/puremouse/Log.swift`](../Sources/puremouse/Log.swift)) | Always: a start line with the PureMouse and macOS versions; each mouse and receiver by the name macOS reports (for Bluetooth, the name in Bluetooth settings), product ID and device key (its model ID, [Configuration](configuration.md#per-device-settings)), with its features; permission state; config errors; Logi Options+ running; Universal Control, pause and wake events; and a failed `run` command's, `open` action's or `runShortcut` action's first 80 characters with its exit status. While you use **Find by Pressing…**: the control ID of the button you press. With `--verbose` only: the control ID of every press, gesture directions, and the bundle ID of the app whose settings apply. Never what you type, and never a `run` command's output |
+| `~/Library/Logs/PureMouse.log`, and `PureMouse.log.1` once it passes 1 MiB | The background process ([`Sources/puremouse/Log.swift`](../Sources/puremouse/Log.swift)) | Always: a start line with the PureMouse and macOS versions; each mouse and receiver by the name macOS reports (for Bluetooth, the name in Bluetooth settings), product ID and device key (its model ID, [Configuration](configuration.md#per-device-settings)), with its features; permission state; config errors; Logi Options+ running; Universal Control, pause and wake events; and a failed `run` command's, `applescript` script's, `open` action's or `runShortcut` action's first 80 characters with its exit status. While you use **Find by Pressing…**: the control ID of the button you press. With `--verbose` only: the control ID of every press, gesture directions, and the bundle ID of the app whose settings apply. Never what you type, and never a `run` command's or `applescript` script's output or error |
 | `~/Library/LaunchAgents/io.github.mblauberg.puremouse.plist` and `….menu.plist` | `puremouse register`, which opening the app runs ([`Sources/puremouse/LoginItem.swift`](../Sources/puremouse/LoginItem.swift)) | Start-at-login entries naming the app's two programs. `puremouse unregister` removes them |
 | `~/Library/Application Support/PureMouse/launchd/<label>.plist` | `puremouse start`, for a job that is not registered ([`Sources/puremouse/LoginService.swift`](../Sources/puremouse/LoginService.swift)) | The same entry as the one in `LaunchAgents`, outside the folder launchd loads at login, so it runs now and not at the next login. `puremouse stop` removes it |
 | `~/Library/Application Support/PureMouse/status.json` | The background process ([`Sources/puremouse/Channel.swift`](../Sources/puremouse/Channel.swift)) | What the menu shows: connected mice (each with its device key, kind, what it supports and the unit ID it reports, a number that identifies that one mouse), battery, DPI, whether its settings are applied and when, its firmware version, the names of the computers it is paired with (the mouse's Easy-Switch slots, where it reports them), permission and config state. Copy Details in About This Mouse puts a subset of this on the clipboard when you ask, without the unit ID |
@@ -166,6 +167,14 @@ Shortcut's name to `/usr/bin/shortcuts run` the same way. Settings runs `/usr/bi
 when you open its **Run Shortcut…** editor, to offer your Shortcuts by name; the list is not kept.
 An Insert Text (`text`) action types the text you wrote in your config as keyboard events, in
 whichever app has focus; PureMouse keeps it only in your config and never logs it.
+
+An `applescript` action passes the script you wrote to `/usr/bin/osascript -e`, as one argument
+and without a shell. Its output is discarded; if it fails, the log keeps its first 80 characters
+and osascript's exit status, and says when macOS refused it control of another app, but never
+osascript's error message. The background process starts osascript, so macOS treats PureMouse as
+the app asking: the first script that controls another app asks whether PureMouse may control it,
+and the answer is listed under PureMouse in System Settings › Privacy & Security › Automation,
+one row per app it controls. PureMouse asks for Automation only through the scripts you write.
 
 ## What `puremouse probe` prints
 

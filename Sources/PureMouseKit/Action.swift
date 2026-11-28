@@ -1,8 +1,8 @@
 import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
-/// (`"missionControl"`) or an object with keys, run, open, runShortcut, text, haptic, precisePointer
-/// or switchComputer.
+/// (`"missionControl"`) or an object with keys, run, open, runShortcut, text, applescript, haptic,
+/// precisePointer or switchComputer.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -36,6 +36,7 @@ public enum Action: Equatable, Decodable, Sendable {
     /// Play an effect on a supporting mouse, without changing its haptic configuration.
     case haptic(HapticWaveform)
     case keys(Keystroke)
+    /// A shell command, run with `/bin/sh -c` (`{"run": …}`; Run Script's Shell).
     case run(String)
     /// Opens an app, a file or folder, or a web address, as Finder would (`OpenTarget`).
     case open(OpenTarget)
@@ -44,6 +45,9 @@ public enum Action: Equatable, Decodable, Sendable {
     /// Types this text where the person is typing, line breaks included (`{"text": …}`; at most
     /// `Action.textLimit` characters, never empty).
     case insertText(String)
+    /// Runs this AppleScript source (`{"applescript": …}`; Run Script's AppleScript; at most
+    /// `Action.scriptLimit` characters, never blank).
+    case appleScript(String)
     /// Slows the pointer while its button is held: the live DPI drops to `dpi` (snapped to the
     /// mouse's steps), or to half the speed in effect when nil, and returns when the button is let
     /// go. Handled by the device session; only a click or a hold can be one (`isWhileHeld`).
@@ -60,6 +64,11 @@ public enum Action: Equatable, Decodable, Sendable {
 
     /// The most characters (Swift `Character`s) an Insert Text action may hold.
     public static let textLimit = 1000
+
+    /// The most characters (Swift `Character`s) an AppleScript action may hold: a few dozen lines,
+    /// the size of a script worth keeping in a config. A longer one belongs in a file, run from Shell
+    /// (`osascript ~/Scripts/script.applescript`).
+    public static let scriptLimit = 4096
 
     /// Every action that has a name, by its config name.
     public static let named: [String: Action] = [
@@ -90,6 +99,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .open: "open"
         case .runShortcut: "runShortcut"
         case .insertText: "text"
+        case .appleScript: "applescript"
         case .haptic: "haptic"
         case .switchComputer: "switchComputer"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
@@ -146,6 +156,17 @@ public enum Action: Equatable, Decodable, Sendable {
                     debugDescription: "expected at most \(Self.textLimit) characters to type, got \(text.count)")
             }
             self = .insertText(text)
+        } else if let source = try c.decodeIfPresent(String.self, forKey: AnyKey("applescript")) {
+            // Kept as written; only a script with nothing in it is refused.
+            guard !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("applescript"), in: c,
+                    debugDescription: "expected an AppleScript to run")
+            }
+            guard source.count <= Self.scriptLimit else {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("applescript"), in: c,
+                    debugDescription: "expected an AppleScript of at most \(Self.scriptLimit) characters, got \(source.count)")
+            }
+            self = .appleScript(source)
         } else if let waveform = try c.decodeIfPresent(HapticWaveform.self, forKey: AnyKey("haptic")) {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
@@ -154,7 +175,7 @@ public enum Action: Equatable, Decodable, Sendable {
             self = .switchComputer(computer)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"applescript\": ...}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
         }
     }
 

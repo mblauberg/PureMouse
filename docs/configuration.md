@@ -280,8 +280,8 @@ menu has the same two items.
   exported, so a saved file is always valid).
 - **Import** reads a chosen file and checks it as the daemon would load it. A file that fails is
   refused, the config is left as it was, and the error names the field (a file that is not a settings file at all reads "This file isn't a PureMouse settings file."). A valid file asks "Replace
-  all settings?" and, when it holds `run` commands, says so ("This file runs commands: 3"), since
-  they run as you when a button is pressed. Confirmed, it replaces the whole file atomically under
+  all settings?" and, when it holds `run` commands or `applescript` scripts, says so ("This file
+  runs commands: 3"), since they run as you when a button is pressed. Confirmed, it replaces the whole file atomically under
   the config lock and keeps the previous one as `config.json.bak`, as Reset All Settings does; the
   daemon reloads as for any save. Cancel changes nothing.
 
@@ -425,7 +425,8 @@ and right. Existing directions are kept.
 `previousTrack`, `volumeUp`, `volumeDown`, `mute`, `middleClick`, `brightnessUp`, `brightnessDown`,
 `nextTab`, `previousTab`, `zoomIn`, `zoomOut`, `precisePointer`, `dragLock`, `none`,
 `{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
-`{"runShortcut": "Start Focus"}`, `{"text": "Kind regards,\nMatt"}`, `{"haptic": "sharpStateChange"}`,
+`{"runShortcut": "Start Focus"}`, `{"text": "Kind regards,\nMatt"}`,
+`{"applescript": "tell application \"Music\" to playpause"}`, `{"haptic": "sharpStateChange"}`,
 `{"precisePointer": 400}`, `{"switchComputer": 2}`.
 
 `open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
@@ -460,10 +461,24 @@ are still holding is ignored while it types, so the text never turns into shortc
 cannot be created, the log says so once, without the text. Settings writes it from **Insert Text…**
 in a button's action picker.
 
+`applescript` runs its AppleScript, as you, and does not wait for it. It is kept as written, line
+breaks (`\n` in JSON) included, and must hold something other than spaces and at most 4096
+characters; a blank or longer one is a config error naming the field
+(`buttons.back.applescript`). A longer script belongs in a file, run from a `run` action:
+`{"run": "osascript ~/Scripts/script.applescript"}`. It works wherever an action does, needs no
+Accessibility, and is run as `/usr/bin/osascript -e` with the script as one argument, never
+through a shell. Its output is discarded; a script that ends with an error is logged once with its
+first 80 characters and osascript's exit status, never the error's own words. The first time a
+script controls another app (`tell application "Music"`), macOS asks whether PureMouse may control
+it; the answer is kept in System Settings › Privacy & Security › Automation, under PureMouse, and a
+refused script's log line ends "not allowed to control another app". Settings writes it from
+**Run Script…** in a button's action picker, with **AppleScript** chosen.
+
 `run` starts the command with `/bin/sh -c`, as you, and does not wait for it. Its output is
 discarded; a command that exits non-zero is logged once with its first 80 characters and its exit
 status. To see what a command prints, redirect it to a file:
-`{"run": "my-script >> /tmp/my-script.log 2>&1"}`.
+`{"run": "my-script >> /tmp/my-script.log 2>&1"}`. Settings writes it from **Run Script…** with
+**Shell** chosen, and opens a `run` action there; saved unchanged, it stays the same `run`.
 
 `spaceLeft` and `spaceRight` send your own "Move left/right a space" shortcuts from System
 Settings › Keyboard › Keyboard Shortcuts › Mission Control, or Ctrl+Left/Right if those are off.

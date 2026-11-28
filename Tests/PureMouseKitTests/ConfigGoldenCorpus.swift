@@ -35,6 +35,13 @@ enum ConfigGoldenCorpus {
         ("err-buttons-insert-text-empty", #"""
 {"buttons": {"back": {"text": ""}}}
 """#),
+        ("ok-buttons-run-script", #"""
+{"buttons": {"back": {"applescript": "tell application \"Music\" to playpause"}, "forward": {"run": "open -a Safari"}},
+ "thumbWheel": {"left": {"applescript": "beep"}, "right": {"run": "true"}}}
+"""#),
+        ("err-buttons-applescript-blank", #"""
+{"buttons": {"back": {"applescript": " \n"}}}
+"""#),
         ("ok-modifiers", #"""
 {"modifiers": {"shift": {"scroll": "none"}, "option": {"scroll": "slow"}, "control": {"scroll": {"down": "appExpose"}}},
  "apps": {"com.apple.Safari": {"modifiers": {"command": {"scroll": "tabs"}}}}}

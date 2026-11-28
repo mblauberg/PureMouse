@@ -19,7 +19,7 @@ private struct ActionEditor: View {
     var body: some View {
         switch request.kind {
         case .shortcut: ShortcutSheet(request: request) { save(.keys($0), request.target) }
-        case .command: CommandSheet(request: request) { save(.run($0), request.target) }
+        case .script: ScriptSheet(request: request) { save($0, request.target) }
         case .open: OpenSheet(request: request) { save(.open($0), request.target) }
         case .runShortcut: RunShortcutSheet(request: request) { save(.runShortcut($0), request.target) }
         case .insertText: InsertTextSheet(request: request) { save(.insertText($0), request.target) }

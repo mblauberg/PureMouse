@@ -130,7 +130,7 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | Battery | battery low, battery critical; "20% left" | — |
 | Thumb wheel steps per action | Turn distance; caption says what it does ("How far to turn before the action repeats.") | Turn per action, "wheel steps" |
 | Scroll acceleration | a strength, shown without a unit (Off … Strong) | "1.0×" |
-| A shell command bound to a control | Run Command (action and sheet title; "Run Command…" in the picker) | Run Shell Command |
+| An AppleScript or shell command bound to a control | Run Script (sheet title; "Run Script…" in the picker); the sheet's segmented control is AppleScript \| Shell; an AppleScript's row reads "Run Script: tell application…", its first line cut with an ellipsis, and a shell command's row shows the command; captions say output isn't shown, and AppleScript's that macOS asks before a script controls another app | Run Command, Run Shell Command, Run AppleScript |
 | Opening an app, file, folder or web address | Open (sheet title; "Open…" in the picker); a row reads "Open: Notes", "Open: Downloads", "Open: example.com"; the sheet's button is Choose… | Launch, Open App, Open URL |
 | Running one of the person's Shortcuts | Run Shortcut (sheet title; "Run Shortcut…" in the picker); a row reads "Run Shortcut: Start Focus"; the sheet's pull-down is Choose, listing the Shortcuts by name; in sentences, "Shortcut" with a capital S means one from the Shortcuts app and a lowercase "shortcut" a keyboard shortcut | Run Workflow, Automation |
 | Typing text for the person | Insert Text (sheet title; "Insert Text…" in the picker); a row reads "Insert Text: Kind regards,…", its first line cut with an ellipsis; the text field's caption says line breaks are typed too | Type Text, Paste Text, Snippet, Macro |
@@ -158,19 +158,19 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | Precision hold | Precise Pointer (picker › Mouse; "Slows the pointer while you hold the button."); on a Click row it owns the button, so Double-Click and Hold are dimmed with "Remove Hold first.", and Precise Pointer is dimmed with "Remove Double-click and Hold first." while they apply | Precision While Held, sniper, DPI shift |
 | Per-app catalogue | the app's name as the picker section ("Zoom", "Adobe Photoshop"); "Zoom's actions" in prose; "Depends on your keymap" under an action whose shortcut the person can change in the app | pack, plugin, profile, Smart Actions |
 | Per-app off | Use PureMouse in this app (switch); Off (Apps row); Off in <App> (menu) | disable, exclude, bypass |
-| Config transfer | Export Settings…, Import Settings… (the row "Copy settings" with buttons Export… and Import…, spoken as the full names; the alert "Replace all settings?", with "This file runs commands: N" when the file has them) | Backup, Sync, Restore |
+| Config transfer | Export Settings…, Import Settings… (the row "Copy settings" with buttons Export… and Import…, spoken as the full names; the alert "Replace all settings?", with "This file runs commands: N" when the file has shell commands or AppleScripts) | Backup, Sync, Restore |
 
 ## Planned (#155)
 
 Words for the agreed target in [UI design](ui-design.md#planned-structure-155), not built. Each
 slice moves its rows into the Glossary above when it ships. Until then the Glossary is what the
-code says, so "Run Command" stays until Run Script… replaces it.
+code says.
 
 | Concept | Use | Retire |
 |---|---|---|
 | Radial menu | Action Ring; positions Top, Top right … | Actions Ring, slice, pie menu |
 | Debounce | Ignore repeated clicks ("For a worn button that clicks twice.") | debounce, chatter |
-| New actions | Menu Item…, Run Script… (AppleScript \| Shell), Sequence… (Add Step, Wait), Action Ring… | Run Command, Type Text, Launch, Macro, Workflow |
+| New actions | Menu Item…, Sequence… (Add Step, Wait), Action Ring… | Type Text, Launch, Macro, Workflow |
 | Receiver | Logi Bolt receiver, Unifying receiver; Pair a Mouse…, Unpair… | dongle, link |
 
 Picker actions use verbs and never "toggle" ("Mute or Unmute Microphone"). Captions state the cost

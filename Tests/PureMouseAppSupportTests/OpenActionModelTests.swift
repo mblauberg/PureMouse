@@ -38,7 +38,7 @@ import Testing
 }
 
 @Test func openingIsNotRunningACommand() throws {
-    // An imported file's "This file runs commands" counts shell commands only.
+    // An imported file's "This file runs commands" counts scripts (shell and AppleScript) only.
     let tree = try ConfigTree(data: Data(#"{"buttons": {"back": {"open": "com.apple.Notes"}, "forward": {"run": "true"}}}"#.utf8))
     #expect(tree.runCommandCount == 1)
 }

@@ -9,8 +9,8 @@ public enum ConfigTransfer {
     /// A file that passed `ConfigCheck.validate`, ready to replace the config.
     public struct Candidate: Equatable {
         public let data: Data
-        /// How many `run` commands the file holds, which the confirmation names: an imported file
-        /// can carry commands that then run when a button is pressed.
+        /// How many scripts (`run` and `applescript`) the file holds, which the confirmation names:
+        /// an imported file can carry commands that then run when a button is pressed.
         public let runCommands: Int
         public let name: String
     }
@@ -70,13 +70,19 @@ public enum ConfigTransfer {
 }
 
 extension ConfigTree {
-    /// The `run` actions in the tree, wherever they are bound (a command is an object with a string
-    /// `run` and no `keys`, as `Action` decodes it).
+    /// The scripts in the tree, wherever they are bound: `run` and `applescript` actions, each an
+    /// object whose first key in `Action`'s order is one of them (a string `run` with no `keys`, or
+    /// a string `applescript` with none of the keys before it).
     public var runCommandCount: Int { Self.runCommands(in: root) }
+
+    /// The keys `Action` reads before `applescript`, any of which makes the object another action.
+    private static let beforeAppleScript = ["keys", "run", "open", "runShortcut", "text"]
 
     private static func runCommands(in value: Any) -> Int {
         if let object = value as? [String: Any] {
-            let own = object["run"] is String && !(object["keys"] is String) ? 1 : 0
+            let command = object["run"] is String && !(object["keys"] is String)
+            let script = object["applescript"] is String && !beforeAppleScript.contains { object[$0] is String }
+            let own = command || script ? 1 : 0
             return own + object.values.reduce(0) { $0 + runCommands(in: $1) }
         }
         if let list = value as? [Any] { return list.reduce(0) { $0 + runCommands(in: $1) } }
