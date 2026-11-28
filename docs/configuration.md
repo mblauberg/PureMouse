@@ -132,7 +132,8 @@ needs Accessibility; an entry set back to `"none"` takes nothing over. The key h
 entry is left off the media keys it presses, so Option with Volume changes the volume rather than
 opening Sound settings. `modifiers` may be set at
 the top level, under `devices.<key>` and under `apps.<bundle id>`, each key on its own on top of the
-wider scope's; in an app PureMouse is off in, the wheel does what macOS does. Settings has the four
+wider scope's, and the app is the one under the pointer when the turn began (as for the thumb
+wheel); in an app PureMouse is off in, the wheel does what macOS does. Settings has the four
 keys in Mouse › Scrolling › Advanced…, each a pop-up of Normal Scrolling, Scroll Sideways, Scroll
 Slowly, Zoom, Volume, Tabs and Spaces (Custom for `{up, down}`, which only the file sets).
 

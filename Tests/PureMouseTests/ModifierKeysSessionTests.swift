@@ -17,6 +17,10 @@ struct ModifierKeysSessionTests {
         let scrolls = ScrollRecorder()
         var key: Config.Modifiers.Key?
         var app: String?
+        /// How many times the app under the pointer was asked for.
+        var lookups = 0
+        /// The session's clock when set; the real one otherwise.
+        var now: ContinuousClock.Instant?
 
         var environment: SessionEnvironment {
             var environment = triggers.environment
@@ -24,7 +28,11 @@ struct ModifierKeysSessionTests {
             environment.postScroll = { [unowned self] in scrolls.record($0, $1) }
             environment.naturalScrolling = { true }
             environment.heldModifier = { [unowned self] in key }
-            environment.appUnderPointer = { [unowned self] in app }
+            environment.appUnderPointer = { [unowned self] in
+                lookups += 1
+                return app
+            }
+            environment.now = { [unowned self] in now ?? .now }
             return environment
         }
     }
@@ -132,6 +140,31 @@ struct ModifierKeysSessionTests {
         r.key = .shift
         notch(h, 1)
         #expect(r.scrolls.dy == ScrollRecorder.upwardNotch && r.scrolls.dx == 0, "an app that is off scrolls as macOS does")
+    }
+
+    @Test func theAppIsLookedUpOncePerMovement() async throws {
+        // Finding the app under the pointer asks the window server, so a movement keeps the app
+        // it began over until the wheel rests for the thumb wheel's gap.
+        let (h, r) = try await session(#"""
+            {\#(Self.unsmoothed), "modifiers": {"option": {"scroll": "slow"}},
+             "apps": {"com.apple.Safari": {"modifiers": {"option": {"scroll": "tabs"}}}}}
+            """#)
+        defer { h.close() }
+        let start = ContinuousClock.now
+        r.now = start
+        r.key = .option
+        r.app = "com.apple.Safari"
+        notch(h, -1)
+        let first = r.lookups
+        #expect(first > 0 && r.triggers.acted == [.nextTab])
+        notch(h, -1)
+        r.app = "com.apple.Notes"
+        notch(h, -1)
+        #expect(r.lookups == first, "the same movement")
+        #expect(r.scrolls.posts.isEmpty, "still Safari's tabs, not Slow everywhere else")
+        r.now = start + Session.thumbGap
+        notch(h, 3)  // Slow takes three notches to one
+        #expect(r.lookups > first && !r.scrolls.posts.isEmpty, "a new movement over Notes scrolls slowly")
     }
 
     @Test func aConfiguredKeyTakesTheWheelOverWithoutSmoothScrolling() async throws {

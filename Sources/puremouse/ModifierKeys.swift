@@ -12,8 +12,12 @@ enum ModifierKeys {
     /// only its key alone, so Shift with Option is neither Shift's nor Option's. Caps Lock and fn
     /// are not modifier keys here.
     static func held(_ flags: CGEventFlags) -> Config.Modifiers.Key? {
-        let down = keys.filter { flags.contains($0.0) }
-        return down.count == 1 ? down[0].1 : nil
+        var held: Config.Modifiers.Key?
+        for (mask, key) in keys where flags.contains(mask) {
+            if held != nil { return nil }
+            held = key
+        }
+        return held
     }
 
     /// The flag `key` sets on an event.
