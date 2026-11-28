@@ -309,7 +309,9 @@ touches.
   buttons are let go first (`dropHeld()`, which also queues Precise Pointer's restore), then the
   switch joins `deviceActions` behind whatever is queued, reads 0x1814 function 0 for the channel
   count and the current one, and is sent once: asks while one is queued are dropped. The current
-  computer, one past the mouse's channels and one the hosts read reports unpaired send nothing.
+  computer, one past the mouse's channels and one the hosts read reports unpaired send nothing;
+  then no reconnect follows to re-apply what letting go took (a gesture button's raw movement), so
+  the session queues `applyInputs(wheels: false)` on the diversion chain itself.
   The mouse often leaves before it answers, so a timeout counts as sent. A mouse without 0x1814,
   or one that refuses its read (the M750), is sent nothing, logged once per session, and later
   asks in that session are dropped without a lookup.

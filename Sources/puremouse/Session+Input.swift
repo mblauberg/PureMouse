@@ -420,7 +420,8 @@ extension Session {
     /// buttons are let go first, since their releases would go to the other computer, and
     /// Precise Pointer's restore is queued ahead of the switch; then every device action already
     /// queued finishes before it is sent. The computer it is on is nothing to do, and a mouse
-    /// without Easy-Switch (0x1814) is sent nothing, said once. Nothing is stored on the mouse:
+    /// without Easy-Switch (0x1814) is sent nothing, said once; when nothing is sent, the inputs
+    /// are applied again for what letting go took. Nothing is stored on the mouse:
     /// its Easy-Switch button brings it back. Both a button and the menu's request come here.
     func switchComputer(_ computer: Int) {
         guard !finished, !switchingComputer, Action.computerRange.contains(computer),
@@ -435,17 +436,23 @@ extension Session {
         deviceActions.enqueue { [self] in
             defer { switchingComputer = false }
             guard !finished else { return }
-            await sendSwitch(to: index)
+            let sent = await sendSwitch(to: index)
             capabilitiesMayHaveChanged()
+            guard !sent, !finished else { return }
+            // Nothing was sent, so no reconnect and apply follow: give back what letting go of the
+            // held buttons took, such as a gesture button's raw movement.
+            _ = diversion.enqueue { [self] in try await applyInputs(wheels: false) }
         }
     }
 
-    private func sendSwitch(to index: Int) async {
+    /// Sends the switch, or says why not; true once it is sent (a timeout counts, since the mouse
+    /// often leaves before it answers).
+    private func sendSwitch(to index: Int) async -> Bool {
         let computer = index + 1
         do {
             guard try await device.hasFeature(ChangeHost.id) else {
                 notice(.switchUnsupported, "switchComputer needs Easy-Switch, which this mouse lacks")
-                return
+                return false
             }
             try ensureOpen()
             let info: ChangeHost.Info
@@ -454,25 +461,27 @@ extension Session {
             } catch where Self.isDeviceAnswer(error) {
                 // Listed but refused (the M750's): no channel to switch to.
                 notice(.switchUnsupported, "switchComputer needs Easy-Switch, which this mouse does not answer: \(error)")
-                return
+                return false
             }
             guard index < info.count else {
                 notice(.computerMissing(computer), "switchComputer \(computer) ignored; the mouse has \(info.count) computers")
-                return
+                return false
             }
             guard index != info.current else {
                 Log.debug("\(name): already on computer \(computer)")
-                return
+                return false
             }
             if let slots = state.hosts?.slots, index < slots.count, slots[index].paired == false {
                 Log.info("\(name): switchComputer \(computer) ignored; no computer is paired there")
-                return
+                return false
             }
             try ensureOpen()
             try await ChangeHost.setCurrentHost(device, index: index)
             Log.info("\(name): switched to computer \(computer)")
+            return true
         } catch {
             if !stops(error) { Log.error("\(name): switching to computer \(computer) failed: \(error)") }
+            return false
         }
     }
 
