@@ -56,10 +56,12 @@ import Testing
         #expect(rows.contains("AdvancedSheet(title: device.name)"))
         #expect(rows.contains("Button(\"Copy Details\")"))
         #expect(rows.contains("NSPasteboard.general.setString(details.copyText, forType: .string)"))
-        // Done is the shared sheet's; no Switch, no pairing, no setters, no second sheet.
-        #expect(rows.components(separatedBy: "Button").count == 4,
-                "Apply Settings Again, the info button and Copy Details")
-        #expect(!rows.contains("Switch"))
+        // Done is the shared sheet's; Switch is the one command (#163): no pairing, no setters, no
+        // second sheet.
+        #expect(rows.components(separatedBy: "Button").count == 6,
+                "Apply Settings Again, the info button, Copy Details, and Switch with its spoken name (ButtonAction)")
+        #expect(rows.contains("Button(\"Switch\") { model.switchComputer(computer, device: device.deviceKey) }"))
+        #expect(rows.contains("EasySwitch.comeBackCaption"))
         #expect(!rows.contains(".sheet(") || rows.components(separatedBy: ".sheet(").count == 2)
         let sheet = try #require(rows.range(of: "struct AboutMouseSheet").map { String(rows[$0.lowerBound...]) })
         #expect(!sheet.contains(".sheet("))

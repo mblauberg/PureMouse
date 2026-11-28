@@ -107,7 +107,6 @@ struct AboutMouseSheet: View {
                                         if let computer = line.computer, switchable.contains(computer) {
                                             Spacer(minLength: 8)
                                             Button("Switch") { model.switchComputer(computer, device: device.deviceKey) }
-                                                .controlSize(.small)
                                                 .accessibilityLabel(ButtonAction.switchComputerLabel(computer))
                                         }
                                     }

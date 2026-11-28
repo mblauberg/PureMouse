@@ -71,11 +71,11 @@ struct EasySwitchMenuTests {
 
     @Test func aMouseThatNamesNoComputerShowsTheNumbersAlone() {
         // Only 0x1814: the count and the current one, nothing of names or pairing.
-        let bare = Self.mouse("a", name: "MX Master 2S", key: "m4069", hosts: .init(current: 1, slots: [.init(), .init(), .init()]))
+        let bare = Self.mouse("a", name: "MX Master 2S", key: "m406900000001", hosts: .init(current: 1, slots: [.init(), .init(), .init()]))
         #expect(dump(easySwitch([bare])) == """
-            Computer 1 [-> switchComputer(1, device: Optional("m4069"))]
+            Computer 1 [-> switchComputer(1, device: Optional("m406900000001"))]
             Computer 2 · This Mac [on, disabled]
-            Computer 3 [-> switchComputer(3, device: Optional("m4069"))]
+            Computer 3 [-> switchComputer(3, device: Optional("m406900000001"))]
             """)
     }
 
