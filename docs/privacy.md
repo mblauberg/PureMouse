@@ -15,7 +15,7 @@ without them. Source:
 
 | Permission | What PureMouse does with it | What it never does |
 |---|---|---|
-| **Accessibility** (posting events, `CGRequestPostEventAccess`) | Posts the scrolls, keystrokes, swipes and clicks your buttons and wheels are set to | Read the screen or other apps' contents, or control their windows |
+| **Accessibility** (posting events, `CGRequestPostEventAccess`) | Posts the scrolls, keystrokes, swipes and clicks your buttons and wheels are set to, and chooses the menu items your `menu` actions name ([Commands you set up](#commands-you-set-up)) | Read the screen or other apps' contents beyond those menu titles, or control their windows |
 | **Input Monitoring** (`IOHIDRequestAccess`, listen) | Reads HID++ reports from a Logitech mouse over Bluetooth, and lets macOS open a receiver if it refuses otherwise. A receiver normally works without it | Record what you type, or open devices from other makers. Mouse buttons reach the log only as [the log row below](#files-it-writes) says |
 
 PureMouse opens Logitech receivers and Logitech Bluetooth devices only, and uses only their HID++
@@ -40,6 +40,8 @@ macOS ask for Automation, as [Commands you set up](#commands-you-set-up) says.
 - **Which app is in front, or under the pointer**, by bundle ID, at the moment a button or wheel
   you set per app is used ([`Sources/puremouse/ForegroundApp.swift`](../Sources/puremouse/ForegroundApp.swift)).
   It is kept only in memory, except that with `--verbose` the log names it (see the log below).
+- **The titles in the front app's menu bar**, when a `menu` action's button is pressed, and only
+  along the path you wrote ([Commands you set up](#commands-you-set-up)).
 - **The names of your running processes**, at start, to warn when Logi Options+ is running ([`Sources/puremouse/LogiOptions.swift`](../Sources/puremouse/LogiOptions.swift)).
 - **Your natural-scrolling setting** and **your Spaces shortcuts**, so synthetic scrolls and the
   `spaceLeft`/`spaceRight` actions match them
@@ -62,7 +64,7 @@ reconnects. It stores nothing on the mouse or the receiver.
 | File | Written by | What it holds |
 |---|---|---|
 | `~/.config/puremouse/config.json` | Settings, when you change something ([`Sources/PureMouseAppSupport/ConfigFile.swift`](../Sources/PureMouseAppSupport/ConfigFile.swift)) (PureMouse creates no config of its own: with none, it runs its [default set](configuration.md#defaults)) | Your settings. A symlinked config has its target replaced, not the link |
-| `~/Library/Logs/PureMouse.log`, and `PureMouse.log.1` once it passes 1 MiB | The background process ([`Sources/puremouse/Log.swift`](../Sources/puremouse/Log.swift)) | Always: a start line with the PureMouse and macOS versions; each mouse and receiver by the name macOS reports (for Bluetooth, the name in Bluetooth settings), product ID and device key (its model ID, [Configuration](configuration.md#per-device-settings)), with its features; permission state; config errors; Logi Options+ running; Universal Control, pause and wake events; and a failed `run` command's, `applescript` script's, `open` action's or `runShortcut` action's first 80 characters with its exit status. While you use **Find by Pressing…**: the control ID of the button you press. With `--verbose` only: the control ID of every press, gesture directions, and the bundle ID of the app whose settings apply. Never what you type, and never a `run` command's or `applescript` script's output or error |
+| `~/Library/Logs/PureMouse.log`, and `PureMouse.log.1` once it passes 1 MiB | The background process ([`Sources/puremouse/Log.swift`](../Sources/puremouse/Log.swift)) | Always: a start line with the PureMouse and macOS versions; each mouse and receiver by the name macOS reports (for Bluetooth, the name in Bluetooth settings), product ID and device key (its model ID, [Configuration](configuration.md#per-device-settings)), with its features; permission state; config errors; Logi Options+ running; Universal Control, pause and wake events; and a failed `run` command's, `applescript` script's, `open` action's or `runShortcut` action's first 80 characters with its exit status, and a `menu` action's path with the title that was missing or dimmed. While you use **Find by Pressing…**: the control ID of the button you press. With `--verbose` only: the control ID of every press, gesture directions, and the bundle ID of the app whose settings apply. Never what you type, and never a `run` command's or `applescript` script's output or error |
 | `~/Library/LaunchAgents/io.github.mblauberg.puremouse.plist` and `….menu.plist` | `puremouse register`, which opening the app runs ([`Sources/puremouse/LoginItem.swift`](../Sources/puremouse/LoginItem.swift)) | Start-at-login entries naming the app's two programs. `puremouse unregister` removes them |
 | `~/Library/Application Support/PureMouse/launchd/<label>.plist` | `puremouse start`, for a job that is not registered ([`Sources/puremouse/LoginService.swift`](../Sources/puremouse/LoginService.swift)) | The same entry as the one in `LaunchAgents`, outside the folder launchd loads at login, so it runs now and not at the next login. `puremouse stop` removes it |
 | `~/Library/Application Support/PureMouse/status.json` | The background process ([`Sources/puremouse/Channel.swift`](../Sources/puremouse/Channel.swift)) | What the menu shows: connected mice (each with its device key, kind, what it supports and the unit ID it reports, a number that identifies that one mouse), battery, DPI, whether its settings are applied and when, its firmware version, the names of the computers it is paired with (the mouse's Easy-Switch slots, where it reports them), permission and config state. Copy Details in About This Mouse puts a subset of this on the clipboard when you ask, without the unit ID |
@@ -175,6 +177,15 @@ osascript's error message. The background process starts osascript, so macOS tre
 the app asking: the first script that controls another app asks whether PureMouse may control it,
 and the answer is listed under PureMouse in System Settings › Privacy & Security › Automation,
 one row per app it controls. PureMouse asks for Automation only through the scripts you write.
+
+A Menu Item (`menu`) action chooses the item you named in the frontmost app's menu bar, through
+Accessibility, as a click would ([`Sources/puremouse/MenuItem.swift`](../Sources/puremouse/MenuItem.swift)).
+When its button is pressed, the background process asks that app for its menu bar and reads the
+titles of the menus and items it passes on the way, one level at a time, and whether those on the
+path are dimmed; it reads no other part of the app and keeps nothing it read. If the item is
+missing or dimmed, the log keeps the path you wrote and the title it stopped at. It uses the
+Accessibility permission PureMouse already has; Settings never reads another app's menus, so its
+**Menu Item…** editor takes the path as you type it.
 
 ## What `puremouse probe` prints
 

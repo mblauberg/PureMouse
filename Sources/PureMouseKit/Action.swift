@@ -1,8 +1,8 @@
 import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
-/// (`"missionControl"`) or an object with keys, run, open, runShortcut, text, applescript, haptic,
-/// precisePointer or switchComputer.
+/// (`"missionControl"`) or an object with keys, run, open, runShortcut, text, applescript, menu,
+/// haptic, precisePointer or switchComputer.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -48,6 +48,9 @@ public enum Action: Equatable, Decodable, Sendable {
     /// Runs this AppleScript source (`{"applescript": …}`; Run Script's AppleScript; at most
     /// `Action.scriptLimit` characters, never blank).
     case appleScript(String)
+    /// Chooses an item in the frontmost app's menu bar, by its titles from the top-level menu down
+    /// (`{"menu": ["Format", "Font", "Bold"]}`; Menu Item; `MenuPath`). Kept as written.
+    case menuItem([String])
     /// Slows the pointer while its button is held: the live DPI drops to `dpi` (snapped to the
     /// mouse's steps), or to half the speed in effect when nil, and returns when the button is let
     /// go. Handled by the device session; only a click or a hold can be one (`isWhileHeld`).
@@ -100,6 +103,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .runShortcut: "runShortcut"
         case .insertText: "text"
         case .appleScript: "applescript"
+        case .menuItem: "menu"
         case .haptic: "haptic"
         case .switchComputer: "switchComputer"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
@@ -167,6 +171,12 @@ public enum Action: Equatable, Decodable, Sendable {
                     debugDescription: "expected an AppleScript of at most \(Self.scriptLimit) characters, got \(source.count)")
             }
             self = .appleScript(source)
+        } else if let path = try Self.menuPath(in: c) {
+            // Kept as written: the daemon matches titles loosely (`MenuSearch`).
+            if let problem = MenuPath.problem(in: path) {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("menu"), in: c, debugDescription: problem.message)
+            }
+            self = .menuItem(path)
         } else if let waveform = try c.decodeIfPresent(HapticWaveform.self, forKey: AnyKey("haptic")) {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
@@ -175,8 +185,19 @@ public enum Action: Equatable, Decodable, Sendable {
             self = .switchComputer(computer)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"applescript\": ...}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"applescript\": ...}, {\"menu\": [...]}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
         }
+    }
+
+    /// `menu`'s titles. One string is named here, since Settings shows the path as one line
+    /// (`Format > Font > Bold`) and the config could be written that way by hand.
+    private static func menuPath(in c: KeyedDecodingContainer<AnyKey>) throws -> [String]? {
+        let key = AnyKey("menu")
+        if (try? c.decode(String.self, forKey: key)) != nil {
+            throw DecodingError.dataCorruptedError(forKey: key, in: c,
+                debugDescription: "expected a list of titles, such as [\"Format\", \"Font\", \"Bold\"]")
+        }
+        return try c.decodeIfPresent([String].self, forKey: key)
     }
 
     /// `switchComputer`'s number, within `computerRange`. A fraction is named here: Foundation's
@@ -228,6 +249,76 @@ public enum OpenTarget: Equatable, Sendable {
         case .address(let spec), .path(let spec), .app(let spec): spec
         }
     }
+}
+
+/// A Menu Item action's path: the top-level menu's title, then each submenu's, then the item's,
+/// as the menu bar shows them (`["Format", "Font", "Bold"]`). Settings edits it as one line with
+/// `>` between the titles, as Apple writes a menu path (`Format > Font > Bold`). Data only: the
+/// daemon finds and presses the item (`MenuSearch`).
+public enum MenuPath {
+    /// How many titles a path holds: a menu and an item in it at least (a menu alone is nothing to
+    /// choose), and at most a menu, three submenus and the item.
+    public static let depthRange = 2...5
+    /// How many characters (Swift `Character`s, without the spaces around it) one title holds: a
+    /// window's name in the Window menu is about the longest a menu shows.
+    public static let titleRange = 1...200
+    /// What goes between two titles in the one-line form.
+    public static let separator = " > "
+
+    /// What is wrong with a path. Positions count from 1, the top-level menu.
+    public enum Problem: Equatable, Sendable {
+        /// Fewer titles than `depthRange` allows: the count.
+        case tooFew(Int)
+        /// More titles than `depthRange` allows: the count.
+        case tooMany(Int)
+        /// A title with nothing in it but spaces: its position.
+        case blank(Int)
+        /// A title longer than `titleRange` allows: its position and length.
+        case tooLong(Int, length: Int)
+
+        /// The config error's words, after the field (`buttons.back.menu: …`).
+        public var message: String {
+            switch self {
+            case .tooFew(let count):
+                "expected a menu's title and then its item's, such as [\"Edit\", \"Copy\"], got \(count) title\(count == 1 ? "" : "s")"
+            case .tooMany(let count):
+                "expected at most \(MenuPath.depthRange.upperBound) titles, got \(count)"
+            case .blank(let position):
+                "expected a title at position \(position), got a blank one"
+            case .tooLong(let position, let length):
+                "expected titles of at most \(MenuPath.titleRange.upperBound) characters, got \(length) at position \(position)"
+            }
+        }
+    }
+
+    /// The first thing wrong with `path`, or nil when it can be saved: the count first, then each
+    /// title in order.
+    public static func problem(in path: [String]) -> Problem? {
+        if path.count < depthRange.lowerBound { return .tooFew(path.count) }
+        if path.count > depthRange.upperBound { return .tooMany(path.count) }
+        for (index, title) in path.enumerated() {
+            let length = trimmed(title).count
+            if length < titleRange.lowerBound { return .blank(index + 1) }
+            if length > titleRange.upperBound { return .tooLong(index + 1, length: length) }
+        }
+        return nil
+    }
+
+    /// `path` as one line, titles as written: `Format > Font > Bold`.
+    public static func text(_ path: [String]) -> String { path.joined(separator: separator) }
+
+    /// The titles in one line of text: split at each `>`, each trimmed. An arrow (`->`, as App
+    /// Shortcuts in System Settings takes a path) works as well as `>`. Text with nothing in it is
+    /// no titles; a blank between two separators is a blank title, for `problem(in:)` to name.
+    public static func parse(_ text: String) -> [String] {
+        guard !trimmed(text).isEmpty else { return [] }
+        let parts = text.split(separator: ">", omittingEmptySubsequences: false).map { trimmed(String($0)) }
+        return parts.enumerated().map { index, part in
+            index < parts.count - 1 && part.hasSuffix("-") ? trimmed(String(part.dropLast())) : part
+        }
+    }
+
+    static func trimmed(_ title: String) -> String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
 /// Solaar's HapticWaveForms table plus Logi Options+ breathing/timer effects.

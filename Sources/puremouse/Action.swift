@@ -5,7 +5,9 @@ import PureMouseKit
 extension Action {
     /// Whether performing it posts synthetic events (clicks, keys, scrolls, swipes), which needs
     /// Accessibility. Device actions, `run` (a shell command), `appleScript`, `open`, `runShortcut` and
-    /// `none` do not; `insertText` types, so it does.
+    /// `none` do not; `insertText` types, so it does. `menuItem` posts none, but asks the frontmost
+    /// app through Accessibility, the same permission, so it counts too: without it the button
+    /// stays native and Accessibility is asked for, as for a shortcut.
     var postsEvents: Bool {
         switch self {
         case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .appleScript, .open, .runShortcut, .precisePointer,
@@ -113,6 +115,21 @@ enum SystemActions {
             startAppleScript(source) { line in
                 if let line { Log.error(line) }
             }
+        case .menuItem(let path):
+            chooseMenuItem(path)
+        }
+    }
+
+    /// Chooses `path` in the frontmost app's menu bar (`MenuItemPress`) and returns at once: the
+    /// requests go to the app, which can be slow to answer, so they run off the main thread. A
+    /// missing or disabled item, or a refusal, is logged once.
+    private static func chooseMenuItem(_ path: [String]) {
+        guard let pid = ForegroundApp.shared.frontmostPID() else {
+            Log.error(MenuItemPress.message(path, "no frontmost app"))
+            return
+        }
+        MenuItemPress.start(path, pid: pid) { line in
+            if let line { Log.error(line) }
         }
     }
 
@@ -187,7 +204,7 @@ enum SystemActions {
     // as the trackpad does, independent of the user's keyboard shortcuts.
     private typealias CoreDockSendNotification = @convention(c) (CFString, Int32) -> Int32
     private static let coreDockSend: CoreDockSendNotification? = {
-        // It lives in ApplicationServices, which PureMouse does not otherwise link.
+        // It is private, so it is looked up by name in ApplicationServices.
         let framework = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
         guard let handle = dlopen(framework, RTLD_LAZY),
               let symbol = dlsym(handle, "CoreDockSendNotification") else {

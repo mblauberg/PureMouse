@@ -148,6 +148,7 @@ extension ButtonAction {
         case .runShortcut(let name): ["runShortcut": name]
         case .insertText(let text): ["text": text]
         case .appleScript(let source): ["applescript": source]
+        case .menuItem(let path): ["menu": path]
         case .haptic(let waveform): ["haptic": waveform]
         case .switchComputer(let computer): ["switchComputer": computer]
         case .standard, .mouseDefault, .gesture, .holdAndScroll: "none"

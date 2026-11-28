@@ -50,7 +50,7 @@ struct SheetRequest: Identifiable {
     /// An action with an editor of its own, in the picker's Custom section in this order. A new
     /// one is a case here, its editor in `ActionEditor`, and its `ButtonAction`.
     enum Kind: CaseIterable {
-        case shortcut, script, open, runShortcut, insertText
+        case shortcut, script, open, runShortcut, menuItem, insertText
 
         /// The picker entry's id, which is also the config key of the action the editor starts on
         /// (Run Script's AppleScript; its Shell writes `run`).
@@ -60,6 +60,7 @@ struct SheetRequest: Identifiable {
             case .script: "applescript"
             case .open: "open"
             case .runShortcut: "runShortcut"
+            case .menuItem: "menu"
             case .insertText: "text"
             }
         }
@@ -70,6 +71,7 @@ struct SheetRequest: Identifiable {
             case .script: ScriptSheet.title + "…"
             case .open: OpenSheet.title + "…"
             case .runShortcut: RunShortcutSheet.title + "…"
+            case .menuItem: MenuItemSheet.title + "…"
             case .insertText: InsertTextSheet.title + "…"
             }
         }
@@ -80,6 +82,7 @@ struct SheetRequest: Identifiable {
             case .script: "scroll"
             case .open: "arrow.up.forward.app"
             case .runShortcut: "square.2.layers.3d"
+            case .menuItem: "filemenu.and.selection"
             case .insertText: "text.cursor"
             }
         }
@@ -92,6 +95,7 @@ struct SheetRequest: Identifiable {
             switch (self, action) {
             case (.shortcut, .keys(let spec)), (.script, .appleScript(let spec)), (.script, .run(let spec)),
                  (.open, .open(let spec)), (.runShortcut, .runShortcut(let spec)), (.insertText, .insertText(let spec)): spec
+            case (.menuItem, .menuItem(let path)): MenuPath.text(path)
             default: nil
             }
         }
@@ -101,7 +105,7 @@ struct SheetRequest: Identifiable {
     let target: BindingTarget
     let initial: String
     /// The binding the editor opened on, for an editor that writes more than one form (Run Script
-    /// opens a `run` binding in Shell).
+    /// opens a `run` binding in Shell) or keeps what it opened on (Menu Item's titles).
     let current: ButtonAction
     var id: String { "\(kind)\(target.app ?? "")\(target.button)\(target.direction ?? "")" }
 
@@ -512,6 +516,86 @@ struct ScriptSheet: View {
             language = Language(request.current) ?? .appleScript
             source = request.initial
         }
+    }
+}
+
+/// Edits which item a Menu Item action chooses, typed as one line with `>` between the titles
+/// (`MenuPath`), as Apple writes a menu path. There is no menu browser: listing another app's menus
+/// would need Settings to have Accessibility as well (docs/adr/0009-settings-helper-app.md). Save
+/// writes each title trimmed, and a path saved as it opened keeps its titles exactly as written.
+struct MenuItemSheet: View {
+    static let title = "Menu Item"
+    static let prompt = "Format > Font > Bold"
+    static let caption = "Chooses this item in the app you're using. Put > between a menu and the item in it."
+    static let tooFew = "Enter a menu, then > and the item in it."
+    static let blank = "Enter a name on both sides of each >."
+    static let tooMany = "Use \(MenuPath.depthRange.upperBound) names or fewer."
+    static let tooLong = "Use \(MenuPath.titleRange.upperBound) characters or fewer for each name."
+
+    let request: SheetRequest
+    let save: ([String]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+
+    /// The titles Save writes for `text`: the opened binding's own while the line still reads as it
+    /// opened, so a title with spaces around it, or a `>` in it, is kept; else the line's titles.
+    static func path(for text: String, opened: ButtonAction) -> [String] {
+        if case .menuItem(let path) = opened, text == MenuPath.text(path) { return path }
+        return MenuPath.parse(text)
+    }
+
+    static func isValid(_ text: String, opened: ButtonAction) -> Bool {
+        MenuPath.problem(in: path(for: text, opened: opened)) == nil
+    }
+
+    /// What is wrong with `text`, in words, or nil when it can be saved or nothing is typed yet.
+    static func problem(_ text: String, opened: ButtonAction) -> String? {
+        switch MenuPath.problem(in: path(for: text, opened: opened)) {
+        case nil, .tooFew(0): nil
+        case .tooFew: tooFew
+        case .blank: blank
+        case .tooMany: tooMany
+        case .tooLong: tooLong
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Self.title).font(.headline)
+                Text(request.target.subtitle).foregroundStyle(.secondary)
+            }
+            TextField(Self.prompt, text: $text)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel("Menu and item")
+            if let problem = Self.problem(text, opened: request.current) {
+                Label {
+                    Text(problem)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(Self.caption)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(Self.path(for: text, opened: request.current))
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(!Self.isValid(text, opened: request.current))
+            }
+        }
+        .padding(20)
+        .frame(width: 400)
+        .onAppear { text = request.initial }
     }
 }
 

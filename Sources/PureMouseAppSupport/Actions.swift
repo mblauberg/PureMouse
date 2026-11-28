@@ -22,6 +22,8 @@ public enum ButtonAction: Equatable, Sendable {
     case insertText(String)
     /// The source `{"applescript": …}` runs, as written: Run Script's AppleScript.
     case appleScript(String)
+    /// The titles `{"menu": […]}` chooses, top-level menu first, as written: Menu Item.
+    case menuItem([String])
     case haptic(String)
     /// `{"switchComputer": N}`: the Easy-Switch computer, 1–3 (`Action.computerRange`).
     case switchComputer(Int)
@@ -50,6 +52,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .insertText(text)
             } else if let source = object["applescript"] as? String {
                 self = .appleScript(source)
+            } else if let path = object["menu"] as? [String] {
+                self = .menuItem(path)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
             } else if let computer = object["switchComputer"] as? Int {
@@ -82,6 +86,7 @@ public enum ButtonAction: Equatable, Sendable {
         case .runShortcut(let name): name.isEmpty ? "Run Shortcut" : "Run Shortcut: \(name)"
         case .insertText(let text): Self.insertTextLabel(text)
         case .appleScript(let source): Self.firstLineLabel(source, of: Self.runScript)
+        case .menuItem(let path): Self.menuItemLabel(path)
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .switchComputer(let computer): Self.switchComputerLabel(computer)
         case .gesture: "Hold and Move"
@@ -142,7 +147,8 @@ public enum ButtonAction: Equatable, Sendable {
     /// command with nothing in it reads it alone.
     static let runScript = "Run Script"
 
-    /// How many characters of its first line an Insert Text or AppleScript row shows.
+    /// How many characters of its first line an Insert Text or AppleScript row shows, and of its
+    /// item's title a Menu Item row.
     static let insertTextLabelLimit = 24
 
     /// "Insert Text: Kind regards," for a row (`firstLineLabel`).
@@ -158,6 +164,19 @@ public enum ButtonAction: Equatable, Sendable {
         let cut = first.count > insertTextLabelLimit
         let shown = cut ? String(first.prefix(insertTextLabelLimit - 1)) : first
         return "\(name): " + shown + (cut || lines.count > 1 ? "…" : "")
+    }
+
+    /// Menu Item's name (docs/ui-language.md).
+    static let menuItem = "Menu Item"
+
+    /// "Menu Item: Bold" for a row: the item's title, the path's last, trimmed and cut to
+    /// `insertTextLabelLimit` characters with an ellipsis (the tooltip shows the whole path).
+    /// `menuItem` alone when there is no title to show.
+    static func menuItemLabel(_ path: [String]) -> String {
+        let title = (path.last ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return menuItem }
+        let shown = title.count > insertTextLabelLimit ? String(title.prefix(insertTextLabelLimit - 1)) + "…" : title
+        return "\(menuItem): \(shown)"
     }
 
     /// The label as VoiceOver says it: a shortcut in words ("Shift Command 4"), not glyphs.

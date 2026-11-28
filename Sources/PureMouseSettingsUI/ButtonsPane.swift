@@ -109,6 +109,10 @@ struct ButtonsPane: View {
             if let key = environment["PUREMOUSE_DEV_RUN_SHORTCUT"] {
                 sheet = SheetRequest(kind: .runShortcut, target: BindingTarget(button: key), initial: "Start Focus")
             }
+            if let key = environment["PUREMOUSE_DEV_MENU_ITEM"] {
+                sheet = SheetRequest(kind: .menuItem, target: BindingTarget(button: key),
+                                     current: .menuItem(["Format", "Font", "Bold"]))
+            }
             if let key = environment["PUREMOUSE_DEV_INSERT_TEXT"] {
                 sheet = SheetRequest(kind: .insertText, target: BindingTarget(button: key), initial: "Kind regards,\nMatt")
             }
