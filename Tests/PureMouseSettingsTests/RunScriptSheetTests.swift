@@ -45,6 +45,10 @@ import Testing
 @MainActor @Test func theScriptSheetSaysWhatItRuns() {
     #expect(ScriptSheet.title == "Run Script" && SheetRequest.Kind.script.entryLabel == "Run Script…")
     #expect(ScriptSheet.Language.allCases.map(\.title) == ["AppleScript", "Shell"])
+    // The field and the switch share the sheet, so the field is never named after a segment.
+    #expect(ScriptSheet.Language.allCases.map(\.fieldLabel) == ["Script", "Command"])
+    let titles = Set(ScriptSheet.Language.allCases.map(\.title))
+    #expect(ScriptSheet.Language.allCases.allSatisfy { !titles.contains($0.fieldLabel) })
     #expect(ScriptSheet.appleScriptCaption == "macOS asks before a script controls another app. Output isn't shown.")
     #expect(ScriptSheet.shellCaption == "Runs as your user account. Output isn't shown.")
     #expect(ScriptSheet.tooLong == "Use 4096 characters or fewer.")

@@ -422,10 +422,11 @@ struct ScriptSheet: View {
             }
         }
 
-        /// The text field's name for VoiceOver.
+        /// The text field's name for VoiceOver, never a segment's title: the switch and the field
+        /// sit side by side in the sheet, and two controls must not share a name.
         var fieldLabel: String {
             switch self {
-            case .appleScript: "AppleScript"
+            case .appleScript: "Script"
             case .shell: "Command"
             }
         }
