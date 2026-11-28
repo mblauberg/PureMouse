@@ -5,12 +5,12 @@ import Testing
 
 // Open… (#162): its picker entry, the editor it opens, and what Choose… writes.
 
-@Test func openIsTheLastCustomEntry() {
+@Test func openFollowsTheCommandEntry() {
     let entries = PickerEntry.all(allowsDefault: true, allowsGesture: true)
     let custom = entries.filter { $0.group == "Custom" }
-    #expect(custom.map(\.id) == ["keys", "run", "open"])
-    #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Command…", "Open…"])
-    let open = custom.last
+    #expect(custom.map(\.id) == ["keys", "run", "open", "runShortcut"])
+    #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Command…", "Open…", "Run Shortcut…"])
+    let open = custom.first { $0.id == "open" }
     #expect(open?.kind == .editor(.open))
     #expect(open?.matches(.open("com.apple.Notes")) == true)
     #expect(open?.matches(.run("open -a Notes")) == false)

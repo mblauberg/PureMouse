@@ -244,6 +244,62 @@ config: Config
   apps: [0]
   warnings: [0]
 
+### ok-buttons-run-shortcut
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: nil
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+    shiftScrollsHorizontally: true
+  buttons: [3]
+    back: action
+      action: runShortcut
+        runShortcut: Start Focus
+    forward: action
+      action: navigateForward
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: runShortcut
+          runShortcut: Résumé ✨
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [3]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: runShortcut
+          runShortcut: Résumé ✨
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+    83: action
+      action: runShortcut
+        runShortcut: Start Focus
+    86: action
+      action: navigateForward
+  unknownButtons: [0]
+  apps: [0]
+  warnings: [0]
+
+### err-buttons-run-shortcut-empty
+error: buttons.back.runShortcut: expected a Shortcut's name, as the Shortcuts app shows it
+validate: buttons.back.runShortcut: expected a Shortcut's name, as the Shortcuts app shows it
+
 ### ok-buttons-hold-and-scroll
 config: Config
   dpi: nil

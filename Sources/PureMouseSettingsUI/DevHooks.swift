@@ -9,7 +9,7 @@ import PureMouseAppSupport
 /// button's action picker (`<button>.<trigger>`, such as `forward.hold`, a child row's, with the row
 /// expanded), `PUREMOUSE_DEV_EXPAND=<button>` shows a button's Double-click and Hold rows and
 /// `PUREMOUSE_DEV_SHORTCUT=<button>` its shortcut sheet (`PUREMOUSE_DEV_OPEN=<button>` its Open
-/// sheet, on Mouse › Buttons only). On the Apps pane,
+/// sheet and `PUREMOUSE_DEV_RUN_SHORTCUT=<button>` its Run Shortcut sheet, on Mouse › Buttons only). On the Apps pane,
 /// `PUREMOUSE_DEV_APP=<bundle id>` opens (or adds) that app's page, `PUREMOUSE_DEV_APP_SEGMENT=
 /// buttons|scrolling` shows one of its segments, and `PUREMOUSE_DEV_SHORTCUT=<button>` opens that
 /// button's shortcut editor sheet over it. `PUREMOUSE_DEV_SHORTCUT_TEXT=1` shows that sheet's

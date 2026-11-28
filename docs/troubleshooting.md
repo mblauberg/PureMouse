@@ -29,6 +29,10 @@ the examples below call it `puremouse`.
 - **An `open` action does nothing:** the log says `open "…" exited 1` when no app has that bundle ID
   or the file is gone. `puremouse app` prints the bundle IDs of the apps PureMouse sees, and
   `open -b <bundle ID>` in Terminal shows `open`'s own message.
+- **A `runShortcut` action does nothing:** the log says `runShortcut "…" exited 1` when no Shortcut
+  has that name, which must match the Shortcuts app exactly, or when the Shortcut stopped with an
+  error. `shortcuts run "<name>"` in Terminal shows the Shortcuts tool's own message, and
+  `shortcuts list` prints the names.
 - **A setting has no effect:** check the menu for a config error. A file that does not load leaves
   the previous settings in effect, and the error names the field.
 
