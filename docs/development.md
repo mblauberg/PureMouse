@@ -266,13 +266,16 @@ mouse, two mice, no mouse, paused and off. It needs a debug build of the helper 
 `.build/debug/PureMouseSettings` or `--binary`) and builds nothing itself.
 
 ```sh
-scripts/ui-matrix.sh [--out DIR] [--only NAME] [--binary PATH] [--timeout SECONDS]
+scripts/ui-matrix.sh [--out DIR] [--only NAME] [--config FILE] [--binary PATH] [--timeout SECONDS]
 ```
 
 - It writes `summary.txt` into `--out` (a new or empty folder; by default a timed folder under
   `$TMPDIR`), one line per run with its result. The dumps, captures and logs sit beside it.
 - `--only` takes a row or a fixture by name. `--timeout` (default 120) kills a run that hangs and
   reports it.
+- `--config` gives a file each run starts from, copied afresh before every run, instead of `{}`: for
+  the rows a set config reveals, such as `scripts/fixtures/buttons-triggers.json`. The file is only
+  read.
 - Exit 1 if a dump reports a finding, a run hangs or fails, or a capture (or a sheet's `-sheet.png`)
   is missing. Exit 2 for a usage error or the config guard.
 - Every run is sandboxed. Before anything runs, `HOME`, `CFFIXED_USER_HOME`, `PUREMOUSE_CONFIG`,
@@ -283,6 +286,7 @@ scripts/ui-matrix.sh [--out DIR] [--only NAME] [--binary PATH] [--timeout SECOND
   timed). Run it there only, never on the Mac whose PureMouse you use (AGENTS.md): its windows open
   on screen.
 - `scripts/tests/run.sh ui_matrix` tests the script with a fake helper, so it runs anywhere.
+- CI runs it too ([CI](#ci), the `UI` workflow), so a change can be looked at without a spare Mac.
 - Not in the matrix: the menu app's hooks (`PureMouseMenu`), the keyboard hooks
   (`PUREMOUSE_DEV_KEY`), and the hooks that pick one of a device's controls or arrivals (`FOUND`,
   `BUTTON`, `ARRIVAL`, `MORE`).
@@ -490,6 +494,16 @@ Release notes come from GitHub Releases ([ADR 17](adr/0017-github-releases-is-th
 the app and the dmg), the script tests, and the dmg and `SHA256SUMS` uploaded as an artefact kept for
 7 days. The `linux` job builds and tests the portable targets on Linux ([Linux](#linux)). A newer
 push to a pull request cancels its running checks.
+
+`.github/workflows/ui.yml` (`UI`, job `captures`) runs on pull requests that touch Settings, the
+menu, `PureMouseAppSupport`, the usage text or the matrix itself, and on demand (`workflow_dispatch`,
+with `only` and `config`). On a hosted Mac it runs [the UI matrix](#ui-matrix) for the `one-mouse`
+fixture, once from an empty config and once from each config in `scripts/fixtures`, saves
+`puremouse --help`, and uploads it all as `ui-<sha>`, kept for 7 days. Look at the captures of every
+change to the UI or the console before it merges. The ruleset does not require the job: a dump
+finding fails it so that it shows, without blocking the merge. A screen that a new config field
+reveals needs a fixture in `scripts/fixtures` (or a row) that sets it, or the captures will not
+show it.
 
 - The job named `test` is the check the `main` ruleset requires; rename it only together with the
   ruleset.
