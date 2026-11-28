@@ -119,7 +119,7 @@ struct SwitchComputerSessionTests {
     @Test func aSwitchNotSentGivesBackWhatLettingGoTook() async throws {
         // The gesture button held with nothing to steer frees the pointer; the switch lets go of
         // it, and with nothing sent no reconnect re-applies its raw movement, so the session does.
-        let (h, _) = try await session(#"""
+        let (h, r) = try await session(#"""
             {"buttons": {"gesture": "mute", "back": {"switchComputer": 3}},
              "apps": {"com.example.x": {"buttons": {"gesture": {"click": "none", "up": "volumeUp"}}}}}
             """#, configure: true)
@@ -132,6 +132,7 @@ struct SwitchComputerSessionTests {
         #expect(h.fake.requests(feature: 0x1814, function: 1).isEmpty)
         #expect(h.session.pointerFree.isEmpty && h.fake.control(0xC3)?.rawXY == true)
         await h.release()
+        #expect(r.acted.isEmpty, "the gesture button was let go, so its release clicks nothing")
     }
 
     @Test func aMouseWithoutEasySwitchIsSentNothingAndItIsSaidOncePerSession() async throws {
