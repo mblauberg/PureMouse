@@ -498,7 +498,7 @@ push to a pull request cancels its running checks.
 `.github/workflows/ui.yml` (`UI`, job `captures`) runs on pull requests that touch Settings, the
 menu, `PureMouseAppSupport`, the usage text or the matrix itself, and on demand (`workflow_dispatch`,
 with `only` and `config`). On a hosted Mac it runs [the UI matrix](#ui-matrix) for the `one-mouse`
-fixture, once from an empty config and once from `scripts/fixtures/buttons-triggers.json`, saves
+fixture, once from an empty config and once from each config in `scripts/fixtures`, saves
 `puremouse --help`, and uploads it all as `ui-<sha>`, kept for 7 days. Look at the captures of every
 change to the UI or the console before it merges. The ruleset does not require the job: a dump
 finding fails it so that it shows, without blocking the merge. A screen that a new config field

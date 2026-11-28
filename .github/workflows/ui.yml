@@ -48,25 +48,26 @@ jobs:
           code=0
           .build/debug/puremouse --help > "$RUNNER_TEMP/ui/puremouse-usage.txt" 2>&1 || code=$?
           test "$code" -eq 64
-      # A pull request: every screen with one mouse, from an empty config and from the triggers
-      # fixture (which shows the rows a set config reveals). A dispatch: what its inputs name.
+      # A pull request: every screen with one mouse, from an empty config and then from each config
+      # in scripts/fixtures (which show the rows a set config reveals). A dispatch: what it names.
       - name: Matrix
         env:
           ONLY: ${{ inputs.only }}
           CONFIG: ${{ inputs.config }}
           EVENT: ${{ github.event_name }}
         run: |
-          status=0
+          rc=0
           if [[ $EVENT == workflow_dispatch ]]; then
             args=(--out "$RUNNER_TEMP/ui/matrix" --only "${ONLY:-one-mouse}")
             [[ -n $CONFIG ]] && args+=(--config "$CONFIG")
-            scripts/ui-matrix.sh "${args[@]}" || status=$?
+            scripts/ui-matrix.sh "${args[@]}" || rc=$?
           else
-            scripts/ui-matrix.sh --out "$RUNNER_TEMP/ui/default" --only one-mouse || status=$?
-            scripts/ui-matrix.sh --out "$RUNNER_TEMP/ui/triggers" --only one-mouse \
-              --config scripts/fixtures/buttons-triggers.json || status=$?
+            scripts/ui-matrix.sh --out "$RUNNER_TEMP/ui/default" --only one-mouse || rc=$?
+            for config in scripts/fixtures/*.json; do
+              scripts/ui-matrix.sh --out "$RUNNER_TEMP/ui/${config:t:r}" --only one-mouse --config "$config" || rc=$?
+            done
           fi
-          exit $status
+          exit $rc
         shell: zsh {0}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
