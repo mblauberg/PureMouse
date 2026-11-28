@@ -4,7 +4,8 @@ import PureMouseKit
 
 extension Action {
     /// Whether performing it posts synthetic events (clicks, keys, scrolls, swipes), which needs
-    /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not. Insert Text types, so it does.
+    /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not;
+    /// `insertText` types, so it does.
     var postsEvents: Bool {
         switch self {
         case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .runShortcut, .precisePointer: false
