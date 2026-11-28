@@ -126,8 +126,11 @@ first.
 
 With nothing set, Shift scrolls sideways (`"shift": {"scroll": "sideways"}` built in) wherever the
 wheel already runs through PureMouse, that is while smooth scrolling is on; `"shift": {"scroll":
-"none"}` turns it off. Any other entry set in the file takes the main wheel over, as Hold and Scroll
-does, so it works with smooth scrolling off too and needs Accessibility. `modifiers` may be set at
+"none"}` turns it off. Any entry the file sets to something other than `"none"`, Shift's included,
+takes the main wheel over, as Hold and Scroll does, so it works with smooth scrolling off too and
+needs Accessibility; an entry set back to `"none"` takes nothing over. The key held to choose an
+entry is left off the media keys it presses, so Option with Volume changes the volume rather than
+opening Sound settings. `modifiers` may be set at
 the top level, under `devices.<key>` and under `apps.<bundle id>`, each key on its own on top of the
 wider scope's; in an app PureMouse is off in, the wheel does what macOS does. Settings has the four
 keys in Mouse › Scrolling › Advanced…, each a pop-up of Normal Scrolling, Scroll Sideways, Scroll

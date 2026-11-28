@@ -48,6 +48,9 @@ struct ModifierKeysSessionTests {
         #expect(ModifierKeys.held([.maskCommand, .maskAlphaShift]) == .command)
         #expect(ModifierKeys.held([.maskShift, .maskAlternate]) == nil, "Shift with Option is neither")
         #expect(ModifierKeys.held([.maskControl, .maskSecondaryFn]) == .control)
+        for key in Config.Modifiers.Key.allCases {
+            #expect(ModifierKeys.held(ModifierKeys.mask(key)) == key)
+        }
     }
 
     @Test func withNothingConfiguredShiftScrollsSidewaysAndTheOthersNormally() async throws {
