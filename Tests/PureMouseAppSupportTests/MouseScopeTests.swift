@@ -371,7 +371,7 @@ private func makeModel(config: String = "{}", devices: [Status.Device], defaults
     model.capture.handle(Status.Capture(token: token, state: .pressed, cid: 0xFD, deviceID: "id-M750", model: m750Key))
     #expect(model.scope == scope(m750Key))
     #expect(model.capture.capturedDevice == m750Key)
-    #expect(model.capture.capturedButton == "0x00fd")
+    #expect(model.capture.capturedButton == "dpiButton")  // 0xFD has a name of its own
 }
 
 @MainActor @Test func aPressOnAMouseThePopUpDoesNotListLeavesTheScopeAlone() throws {
