@@ -1018,9 +1018,11 @@ struct SequenceSheet: View {
             Menu {
                 stepCommands(index)
             } label: {
-                Image(systemName: "ellipsis.circle")
+                Image(systemName: "ellipsis.circle").padding(3).contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
+            // A borderless menu ignores its label's padding and leaves a 15 pt target.
+            .menuStyle(.button)
+            .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel("Options for \(Self.stepName(index))")
@@ -1055,7 +1057,8 @@ struct SequenceSheet: View {
         } label: {
             Image(systemName: "plus.circle").font(.title3).padding(3).contentShape(Rectangle())
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .disabled(steps.count >= ActionSequence.stepRange.upperBound)
