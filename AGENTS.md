@@ -33,6 +33,7 @@ swift build && swift test                 # every change; CI runs the same
 swift test --filter <Suite>               # one suite while iterating
 scripts/tests/run.sh [name]               # the build and release scripts' tests
 .build/debug/puremouse probe              # read-only; safe beside the installed daemon
+.build/debug/puremouse record 20          # probe plus 20 s of input, for a trace fixture
 scripts/release.sh --dry-run --version 0.0.0-ci.local   # what CI's bundle step does
 ```
 

@@ -182,3 +182,14 @@ background process reads it to tell two mice of one model apart and keeps it onl
 `status.json`, never in the log or the config
 ([`Sources/puremouse/Identification.swift`](../Sources/puremouse/Identification.swift)). Read the
 output before you paste it into an issue.
+
+## What `puremouse record` prints
+
+`puremouse record [seconds]` prints what `puremouse probe` prints, then the HID++ notifications the
+mouse sends while it runs, each with the seconds since recording started
+([`Sources/puremouse/Record.swift`](../Sources/puremouse/Record.swift)). It only listens: it sends
+the probe's reads and nothing else, and changes nothing on the mouse. A mouse sends a notification
+only for what PureMouse has taken over, so the lines are presses of the buttons it diverts, turns
+of a wheel it handles, movement while a gesture button is held, battery and connection changes.
+Ordinary pointer movement, clicks of the primary buttons and anything you type never reach it, and
+the output has no date or time of day. Read it before you share it.

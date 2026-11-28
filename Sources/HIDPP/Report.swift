@@ -60,7 +60,7 @@ public struct Report: Equatable, Sendable, CustomStringConvertible {
     /// HID++ 1.0 notification (sub-ID 0x40-0x7F, such as 0x41 connection), which puts arbitrary
     /// data in byte 3. Anything else is a reply to another program (`puremouse probe`, Solaar),
     /// marked by its software ID, even a long one at a feature index in 0x40-0x7F.
-    var isEvent: Bool {
+    public var isEvent: Bool {
         softwareID == 0 || (reportID == .short && (0x40..<0x80).contains(featureIndex))
     }
 
