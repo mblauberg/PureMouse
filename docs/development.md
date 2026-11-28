@@ -193,6 +193,7 @@ the full list. The ones used most:
 | `PUREMOUSE_DEV_OPEN=<button>` | A button's Open sheet on Mouse › Buttons, holding `com.apple.Notes` (`OpenSheet`) |
 | `PUREMOUSE_DEV_RUN_SHORTCUT=<button>` | A button's Run Shortcut sheet on Mouse › Buttons, holding `Start Focus` (`RunShortcutSheet`) |
 | `PUREMOUSE_DEV_MENU_ITEM=<button>` | A button's Menu Item sheet on Mouse › Buttons, holding `Format > Font > Bold` (`MenuItemSheet`) |
+| `PUREMOUSE_DEV_SEQUENCE=<button>` | A button's Sequence sheet on Mouse › Buttons, holding four steps: ⌘C, Wait 0.2 s, Open: Notes, ⌘V (`SequenceSheet`) |
 | `PUREMOUSE_DEV_INSERT_TEXT=<button>` | A button's Insert Text sheet on Mouse › Buttons, holding `Kind regards,` and `Matt` on two lines (`InsertTextSheet`) |
 | `PUREMOUSE_DEV_RUN_SCRIPT=<button>` | A button's Run Script sheet on Mouse › Buttons, on AppleScript, holding a three-line `tell application "Music"` script (`ScriptSheet`); `PUREMOUSE_DEV_RUN_SCRIPT_SHELL=1` opens it on Shell instead, holding `open -a Safari` |
 | `PUREMOUSE_DEV_SHORTCUT_TEXT=1` | With `PUREMOUSE_DEV_SHORTCUT`, opens the shortcut sheet with its "Enter as Text…" text field already shown (`ShortcutSheet`) |
@@ -295,7 +296,7 @@ scripts/ui-matrix.sh [--out DIR] [--only NAME] [--config FILE] [--binary PATH] [
   `PUREMOUSE_DAEMON` and `PUREMOUSE_COMPANION_DIR` point into a temporary folder, with a stub daemon
   and the fixture's `status.json`. It refuses if an inherited `PUREMOUSE_CONFIG` or `--out` would
   resolve under `~/.config/puremouse`.
-- The full matrix is 374 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
+- The full matrix is 383 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
   timed). Run it there only, never on the Mac whose PureMouse you use (AGENTS.md): its windows open
   on screen.
 - `scripts/tests/run.sh ui_matrix` tests the script with a fake helper, so it runs anywhere.
@@ -609,7 +610,9 @@ even-odd paths, because `rsvg-convert` rasterises SVG masks in the PDF. The menu
 - **Named button.** Keep `Config.Button` and the menu's `NamedButton` in step (names and CIDs), and
   add the control's display name to `ControlNames` (Kit).
 - **Action.** A case in `Action` and a name in `Action.named` (both in PureMouseKit), handled in
-  `SystemActions.perform`, or `Session.perform` for device actions.
+  `SystemActions.perform`, or `Session.perform` for device actions. A one-shot action is also a
+  Sequence step with no more work (`ActionSequence.Step` decodes any `Action` but `none`, another
+  sequence and a while-held one); add it to `postsEvents` if it needs Accessibility.
 - **Device feature.** A wrapper in `Sources/HIDPP/Features.swift`, applied in `Session.apply()`,
   with event parsing routed in `Session.handle()`, a parse test in `Tests/HIDPPTests`, its behaviour
   in `FakeDevice` and its readback in a probe fixture.

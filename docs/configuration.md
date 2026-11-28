@@ -430,6 +430,7 @@ and right. Existing directions are kept.
 `{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
 `{"runShortcut": "Start Focus"}`, `{"text": "Kind regards,\nMatt"}`,
 `{"applescript": "tell application \"Music\" to playpause"}`, `{"menu": ["Format", "Font", "Bold"]}`,
+`{"sequence": [{"keys": "cmd+c"}, {"wait": 200}, {"keys": "cmd+v"}]}`,
 `{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`, `{"switchComputer": 2}`.
 
 `open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
@@ -531,6 +532,29 @@ come back. Choosing the computer the mouse is on does nothing; so does one the m
 not paired, or beyond its channels. A mouse without Easy-Switch (HID++ 0x1814) is sent nothing,
 and the log says so once per connection. Settings lists **Switch to Computer 1–3** in the Mouse
 group of the action picker, for the computers the mouse reports.
+
+`sequence` performs its steps in order on one press: each step is an action, or a wait in
+milliseconds (`{"wait": 200}`, 0–2000), and the next goes once the one before it has started (an
+`open`, `run` or `menu` step does not wait for its app; a wait gives it time). A sequence holds 1
+to 8 steps, and an optional `label`, at most 60 characters, that Settings shows in place of
+"Sequence: 3 steps":
+
+```json
+"back": {"sequence": [{"keys": "cmd+c"}, {"wait": 200}, {"open": "com.apple.Notes"}, {"wait": 500}, {"keys": "cmd+v"}],
+         "label": "Copy to Notes"}
+```
+
+A step can be any one-shot action, but not `none`, another sequence, or `precisePointer`, which
+lasts while its button is held; `switchComputer` only as the last step, since the mouse is on the
+other computer after it. Anything else is a config error naming the step, counted from 0 as in
+JSON (`buttons.back.sequence[2]: a sequence cannot hold another sequence`,
+`buttons.back.sequence[1].wait: expected a wait of 0–2000 ms, got 5000`). It works wherever an
+action does, and needs Accessibility when one of its steps does. A run lasts at most 10 seconds:
+a step that would start later, or a wait that would end later, is left undone, with one line in
+the log. Each control runs one at a time: a press while its sequence is still running is ignored.
+A run stops, its remaining steps undone, when the mouse disconnects, the config reloads, PureMouse
+pauses or quits, or Universal Control takes the pointer. Settings writes it from **Sequence…** in
+a button's action picker; `puremouse action` does not run one.
 
 `cycleDPI` switches to the next of `dpiPresets` above the current resolution, wrapping to the
 lowest. The choice survives reconnects until a config change alters `dpi` or `dpiPresets`.

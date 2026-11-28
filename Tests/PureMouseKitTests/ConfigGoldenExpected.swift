@@ -510,6 +510,79 @@ config: Config
 error: buttons.back.menu: expected a menu's title and then its item's, such as ["Edit", "Copy"], got 1 title
 validate: buttons.back.menu: expected a menu's title and then its item's, such as ["Edit", "Copy"], got 1 title
 
+### ok-buttons-sequence
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: nil
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+  buttons: [3]
+    back: action
+      action: sequence
+        sequence: ActionSequence
+          steps: [3]
+            -: action
+              action: mute
+            -: wait
+              wait: 200
+            -: action
+              action: open
+                open: app
+                  app: com.apple.Notes
+          label: Notes
+    forward: action
+      action: navigateForward
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [3]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+    83: action
+      action: sequence
+        sequence: ActionSequence
+          steps: [3]
+            -: action
+              action: mute
+            -: wait
+              wait: 200
+            -: action
+              action: open
+                open: app
+                  app: com.apple.Notes
+          label: Notes
+    86: action
+      action: navigateForward
+  unknownButtons: [0]
+  apps: [0]
+  warnings: [0]
+
+### err-buttons-sequence-switch-not-last
+error: buttons.back.sequence[0]: switchComputer can only be the last step: the mouse is on the other computer after it
+validate: buttons.back.sequence[0]: switchComputer can only be the last step: the mouse is on the other computer after it
+
 ### ok-modifiers
 config: Config
   dpi: nil

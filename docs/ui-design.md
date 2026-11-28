@@ -132,7 +132,7 @@ answering a question people have, and a good default means most people never tou
   around the scan. Its allow-list holds at most five lines, each a file, a source
   fragment and a reason, and an entry that no longer matches fails: today the About icon's
   artwork frame, the action picker popover's size (a `List` has none of its own), the slider's
-  width and its readout's minimum width, and the shortcut and Run Script editors' width (small
+  width and its readout's minimum width, and the action editors' width (small
   sheets, narrower than the others). Other sheets share one width
   (`SettingsWindowController.sheetWidth`) and take their height from their content.
 - **Custom shapes are concentric.** Prefer a system container (form section, `GroupBox`). A custom
@@ -178,7 +178,17 @@ Each level has one mechanism, and each label says what it reveals.
   is on.
 - **⌥ alternates** only in the status menu, and each also has a home in Settings (see Status menu).
 - No sheet opens from a sheet; inside a sheet, use disclosures. The editors (keyboard shortcut,
-  Run Script, Open, Run Shortcut, Menu Item, Insert Text) are always sheets, an app's page included: it is a page of the Apps tab, not a sheet.
+  Run Script, Open, Run Shortcut, Menu Item, Insert Text, Sequence) are always sheets, an app's page included: it is a page of the Apps tab, not a sheet.
+- **Sequence** (`SequenceSheet`) lists its steps in a group box, one row each: "Step 1" and the
+  step's action pop-up (the action picker, without None, More Ways to Press, Sequence or the
+  while-held actions; Switch to Computer only on the last step, captioned "Only as the last
+  step." elsewhere) or its wait pop-up (0.1 to 2 s). An Options menu (`ellipsis.circle`, and the
+  row's context menu and accessibility actions) moves a step up or down or removes it; Add Step
+  (Action, Wait) adds one, up to 8. Under the steps are a Name field, which the row shows in place
+  of "Sequence: 3 steps", and the caption or the first problem; Save is off while there is one.
+  Choosing an editor action for a step swaps the sheet's content for that editor (`ActionEditor`,
+  closed through `closeEditor`), whose Cancel or Save comes back to the steps: no second sheet
+  opens. Nothing is written until Save.
 - Every advanced control has a safe default that the pane's Restore Defaults covers.
 - **Restore Defaults** returns the pane's own keys to the one default set
   ([docs/configuration.md#defaults](configuration.md#defaults)), which a first run, Reset All
@@ -467,12 +477,12 @@ Settings
 | Feature | Home |
 |---|---|
 | Ignore repeated clicks | Buttons › Advanced…, per mouse; milliseconds stay in config |
-| Sequence, Action Ring and new action types (#153) | Picker › Custom, one sheet each |
+| Action Ring and new action types (#153) | Picker › Custom, one sheet each (Sequence is built: see Forms and controls) |
 | Receiver pairing | The receiver row's (i), and No Mouse Found when a receiver is present |
 | App Intents | Shortcuts and Spotlight; no Settings UI |
 
-- An editor inside the Sequence or Action Ring sheet swaps that sheet's content; it never opens a
-  second sheet.
+- An editor inside the Action Ring sheet swaps that sheet's content, as the Sequence sheet's do;
+  it never opens a second sheet.
 
 ## Implementation
 

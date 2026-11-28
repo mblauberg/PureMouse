@@ -2,7 +2,7 @@ import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
 /// (`"missionControl"`) or an object with keys, run, open, runShortcut, text, applescript, menu,
-/// haptic, precisePointer or switchComputer.
+/// sequence, haptic, precisePointer or switchComputer.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -61,6 +61,10 @@ public enum Action: Equatable, Decodable, Sendable {
     /// numbered; `computerRange`). Handled by the device session, once per press; nothing is stored
     /// on the mouse, and the person comes back with its Easy-Switch button.
     case switchComputer(Int)
+    /// Performs its steps in order, one-shot actions and waits, on one press
+    /// (`{"sequence": [action, {"wait": 200}, …]}`; Sequence; `ActionSequence`). Run by the device
+    /// session, one run per control at a time.
+    case sequence(ActionSequence)
 
     /// The Easy-Switch computers an action can name: Logitech mice have at most three.
     public static let computerRange = 1...3
@@ -106,6 +110,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .menuItem: "menu"
         case .haptic: "haptic"
         case .switchComputer: "switchComputer"
+        case .sequence: "sequence"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
         }
     }
@@ -113,7 +118,7 @@ public enum Action: Equatable, Decodable, Sendable {
     /// Handled by the device session rather than `SystemActions`.
     public var actsOnDevice: Bool {
         switch self {
-        case .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .switchComputer: true
+        case .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .switchComputer, .sequence: true
         default: false
         }
     }
@@ -177,6 +182,8 @@ public enum Action: Equatable, Decodable, Sendable {
                 throw DecodingError.dataCorruptedError(forKey: AnyKey("menu"), in: c, debugDescription: problem.message)
             }
             self = .menuItem(path)
+        } else if let sequence = try ActionSequence(in: c) {
+            self = .sequence(sequence)
         } else if let waveform = try c.decodeIfPresent(HapticWaveform.self, forKey: AnyKey("haptic")) {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
@@ -185,7 +192,7 @@ public enum Action: Equatable, Decodable, Sendable {
             self = .switchComputer(computer)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"applescript\": ...}, {\"menu\": [...]}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"applescript\": ...}, {\"menu\": [...]}, {\"sequence\": [...]}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
         }
     }
 
@@ -319,6 +326,119 @@ public enum MenuPath {
     }
 
     static func trimmed(_ title: String) -> String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
+/// A Sequence action's steps (#162): one-shot actions and waits, performed in order on one press,
+/// with an optional name for Settings to show (`{"sequence": [...], "label": "Copy to Notes"}`).
+/// A step is any one-shot action but another sequence, `none`, and a while-held action (Precise
+/// Pointer); Switch to Computer only as the last, since the mouse is gone after it. Data only: the
+/// device session runs it (`Session.startSequence`).
+public struct ActionSequence: Equatable, Sendable {
+    public enum Step: Equatable, Sendable {
+        case action(Action)
+        /// A pause before the next step, in milliseconds (`waitRange`).
+        case wait(Int)
+    }
+
+    public var steps: [Step]
+    /// What Settings shows for it in place of "Sequence: 3 steps"; nil when unset. Kept as written.
+    public var label: String?
+
+    /// How many steps a sequence holds: enough for copy, switch app, paste and the waits between.
+    /// More belongs in a Shortcut (Run Shortcut).
+    public static let stepRange = 1...8
+    /// How long one wait lasts, in milliseconds.
+    public static let waitRange = 0...2000
+    /// How long a run lasts at most, waits and steps together: the rest is left undone after it.
+    public static let runLimit: Duration = .seconds(10)
+    /// The most characters (Swift `Character`s) a label holds.
+    public static let labelLimit = 60
+
+    public init(steps: [Step], label: String? = nil) {
+        self.steps = steps
+        self.label = label
+    }
+
+    /// The sequence `c` holds under `sequence`, or nil when it names none. The count, then where
+    /// Switch to Computer is, then the label are checked; a step checks itself (`Step`).
+    init?(in c: KeyedDecodingContainer<AnyKey>) throws {
+        let key = AnyKey("sequence")
+        guard c.contains(key) else { return nil }
+        guard (try? c.nestedUnkeyedContainer(forKey: key)) != nil else {
+            throw DecodingError.dataCorruptedError(forKey: key, in: c,
+                debugDescription: "expected a list of steps, such as [{\"keys\": \"cmd+c\"}, {\"wait\": 200}, {\"keys\": \"cmd+v\"}]")
+        }
+        let steps = try c.decode([Step].self, forKey: key)
+        guard Self.stepRange.contains(steps.count) else {
+            throw DecodingError.dataCorruptedError(forKey: key, in: c,
+                debugDescription: "expected \(Self.stepRange.lowerBound)–\(Self.stepRange.upperBound) steps, got \(steps.count)")
+        }
+        for (index, step) in steps.enumerated().dropLast() {
+            guard case .action(.switchComputer) = step else { continue }
+            throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath + [key, IndexKey(index)],
+                debugDescription: "switchComputer can only be the last step: the mouse is on the other computer after it"))
+        }
+        let labelKey = AnyKey("label")
+        let label = try c.decodeIfPresent(String.self, forKey: labelKey)
+        if let label {
+            guard !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw DecodingError.dataCorruptedError(forKey: labelKey, in: c,
+                    debugDescription: "expected a name to show, or no label")
+            }
+            guard label.count <= Self.labelLimit else {
+                throw DecodingError.dataCorruptedError(forKey: labelKey, in: c,
+                    debugDescription: "expected a label of at most \(Self.labelLimit) characters, got \(label.count)")
+            }
+        }
+        self.init(steps: steps, label: label)
+    }
+
+    /// A list position in an error's field (`sequence[2]`).
+    private struct IndexKey: CodingKey {
+        let intValue: Int?
+        var stringValue: String { "Index \(intValue ?? 0)" }
+        init(_ index: Int) { intValue = index }
+        init?(stringValue: String) { nil }
+        init?(intValue: Int) { self.intValue = intValue }
+    }
+}
+
+extension ActionSequence.Step: Decodable {
+    /// `{"wait": ms}`, or an action a step can be.
+    public init(from decoder: Decoder) throws {
+        if let c = try? decoder.container(keyedBy: AnyKey.self) {
+            let wait = AnyKey("wait")
+            if c.contains(wait) {
+                // A fraction is named here, as for switchComputer: Foundation's own error loses the field.
+                if let number = try? c.decode(Double.self, forKey: wait), number != number.rounded() {
+                    throw DecodingError.dataCorruptedError(forKey: wait, in: c,
+                        debugDescription: "expected a wait in whole milliseconds, not \(number)")
+                }
+                let ms = try c.decode(Int.self, forKey: wait)
+                let range = ActionSequence.waitRange
+                guard range.contains(ms) else {
+                    throw DecodingError.dataCorruptedError(forKey: wait, in: c,
+                        debugDescription: "expected a wait of \(range.lowerBound)–\(range.upperBound) ms, got \(ms)")
+                }
+                self = .wait(ms)
+                return
+            }
+            if c.contains(AnyKey("sequence")) {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("sequence"), in: c,
+                    debugDescription: "a sequence cannot hold another sequence")
+            }
+        }
+        let action = try Action(from: decoder)
+        if action == .none {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                debugDescription: "expected an action or a wait, not none"))
+        }
+        if action.isWhileHeld {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                debugDescription: "\(action.name) works only as a button's click or hold"))
+        }
+        self = .action(action)
+    }
 }
 
 /// Solaar's HapticWaveForms table plus Logi Options+ breathing/timer effects.

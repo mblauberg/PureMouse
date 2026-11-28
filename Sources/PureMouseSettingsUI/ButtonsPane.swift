@@ -113,6 +113,11 @@ struct ButtonsPane: View {
                 sheet = SheetRequest(kind: .menuItem, target: BindingTarget(button: key),
                                      current: .menuItem(["Format", "Font", "Bold"]))
             }
+            if let key = environment["PUREMOUSE_DEV_SEQUENCE"] {
+                let steps: [SequenceStep] = [.action(.keys("cmd+c")), .wait(200), .action(.open("com.apple.Notes")),
+                                             .action(.keys("cmd+v"))]
+                sheet = SheetRequest(kind: .sequence, target: BindingTarget(button: key), current: .sequence(steps, label: nil))
+            }
             if let key = environment["PUREMOUSE_DEV_INSERT_TEXT"] {
                 sheet = SheetRequest(kind: .insertText, target: BindingTarget(button: key), initial: "Kind regards,\nMatt")
             }

@@ -149,6 +149,8 @@ extension ButtonAction {
         case .insertText(let text): ["text": text]
         case .appleScript(let source): ["applescript": source]
         case .menuItem(let path): ["menu": path]
+        case .sequence(let steps, let label):
+            label.map { ["sequence": steps.map(\.json), "label": $0] as [String: Any] } ?? ["sequence": steps.map(\.json)]
         case .haptic(let waveform): ["haptic": waveform]
         case .switchComputer(let computer): ["switchComputer": computer]
         case .standard, .mouseDefault, .gesture, .holdAndScroll: "none"

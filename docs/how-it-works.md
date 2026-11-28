@@ -240,7 +240,7 @@ touches.
 - Idle cost is zero CPU. The optional daily update check is run by the system's
   background-activity scheduler, not a timer of ours. The display link runs only while a scroll is
   gliding. The bounded exceptions are the permission poll, the adoption retries, the reapply
-  retries below and the button deadlines; `IdleCostTests` fails on a new timer or poll in the
+  retries below, the button deadlines and a running sequence's waits; `IdleCostTests` fails on a new timer or poll in the
   daemon sources. The one-shot commands `probe` and `record` each sleep once (to let devices match,
   and for `record`'s length); neither is the daemon.
 - A button's triggers cost nothing until it is pressed. A press arms at most one one-shot deadline
@@ -250,6 +250,15 @@ touches.
   lives only from a press until what it does is decided. A button whose only trigger is its click
   (`PressPlan.immediate`) arms nothing and fires on press as before; Hold and Move arms nothing
   either (movement decides it).
+- A Sequence costs nothing until it runs, and nothing once it ends. A run
+  (`Session+Sequence.swift`) is one entry in `Session.sequences`, keyed by what started it (a
+  button, the thumb wheel or a modifier key's wheel entry), holding the steps Kit decoded and the
+  next one's index. Steps go one after another on the main actor until a wait, which arms one
+  one-shot deadline (`SessionEnvironment.deadline`; a wait of 0 arms none); the entry goes when the
+  last step has gone. Its 10 s limit (`ActionSequence.runLimit`) is a check of the clock before each
+  step and wait, not a timer. A press of a control whose sequence is running is ignored, and
+  `dropHeld` stops every run, cancelling its wait, so none outlives a disconnect, reload, pause,
+  quit or hand-off. A config without a sequence keeps the map empty and passes it by.
 - The reapply retries are one `Session.configure`: 3 attempts, 200 ms apart
   (`SessionEnvironment.reapplyRetryDelay`), each request of an attempt waiting at most 600 ms
   (`reapplyAttemptTimeout`; per request, not per attempt). It starts on an event (wake,
@@ -353,7 +362,7 @@ touches.
   pause is never persisted.
 - Release is guaranteed. Held buttons (`HeldButtons`: a held middle click, Drag Lock's left
   button, a gesture) are dropped, native clicks released, pending presses forgotten with their
-  deadlines and Precise Pointer ended, whenever the mouse's own release may not come: link down,
+  deadlines, Precise Pointer ended and running sequences stopped, whenever the mouse's own release may not come: link down,
   reconnect, reload, pause, quit and the Universal Control hand-off (`Session.dropHeld`). Precise
   Pointer changes only the live DPI, never anything the mouse keeps, and its start and end are
   queued on `Session.deviceActions` with `cycleDPI` and apply, so the end writes back the speed in

@@ -50,7 +50,7 @@ struct SheetRequest: Identifiable {
     /// An action with an editor of its own, in the picker's Custom section in this order. A new
     /// one is a case here, its editor in `ActionEditor`, and its `ButtonAction`.
     enum Kind: CaseIterable {
-        case shortcut, script, open, runShortcut, menuItem, insertText
+        case shortcut, script, open, runShortcut, menuItem, insertText, sequence
 
         /// The picker entry's id, which is also the config key of the action the editor starts on
         /// (Run Script's AppleScript; its Shell writes `run`).
@@ -62,6 +62,7 @@ struct SheetRequest: Identifiable {
             case .runShortcut: "runShortcut"
             case .menuItem: "menu"
             case .insertText: "text"
+            case .sequence: "sequence"
             }
         }
 
@@ -73,6 +74,7 @@ struct SheetRequest: Identifiable {
             case .runShortcut: RunShortcutSheet.title + "…"
             case .menuItem: MenuItemSheet.title + "…"
             case .insertText: InsertTextSheet.title + "…"
+            case .sequence: SequenceSheet.title + "…"
             }
         }
 
@@ -84,6 +86,7 @@ struct SheetRequest: Identifiable {
             case .runShortcut: "square.2.layers.3d"
             case .menuItem: "filemenu.and.selection"
             case .insertText: "text.cursor"
+            case .sequence: "list.number"
             }
         }
 
@@ -96,6 +99,8 @@ struct SheetRequest: Identifiable {
             case (.shortcut, .keys(let spec)), (.script, .appleScript(let spec)), (.script, .run(let spec)),
                  (.open, .open(let spec)), (.runShortcut, .runShortcut(let spec)), (.insertText, .insertText(let spec)): spec
             case (.menuItem, .menuItem(let path)): MenuPath.text(path)
+            // The steps come from `current`; the value is the name.
+            case (.sequence, .sequence(_, let label)): label ?? ""
             default: nil
             }
         }
@@ -122,6 +127,23 @@ struct SheetRequest: Identifiable {
     }
 }
 
+extension EnvironmentValues {
+    /// Where an action editor goes when it closes, set while it stands in for a Sequence's steps
+    /// (`SequenceSheet`): back to them. Nil for an editor that is a sheet of its own.
+    @Entry var closeEditor: (@MainActor () -> Void)? = nil
+}
+
+/// Closes an action editor: its sheet, or, inside the Sequence sheet, back to the steps
+/// (`closeEditor`). The editors call it as they would `dismiss`.
+struct CloseEditor: DynamicProperty {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.closeEditor) private var back
+
+    @MainActor func callAsFunction() {
+        if let back { back() } else { dismiss() }
+    }
+}
+
 /// Records a keyboard shortcut. The recorder leads; typing it as the config spells it is behind
 /// "Enter as Text…", or shows once a recording ends on modifiers alone (`ShortcutRecorder`).
 struct ShortcutSheet: View {
@@ -133,7 +155,7 @@ struct ShortcutSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
+    private var dismiss = CloseEditor()
 
     @State private var recorder = ShortcutRecorder()
     @State private var typed = ""
@@ -451,7 +473,7 @@ struct ScriptSheet: View {
 
     let request: SheetRequest
     let save: (ButtonAction) -> Void
-    @Environment(\.dismiss) private var dismiss
+    private var dismiss = CloseEditor()
     @State private var language = Language.appleScript
     @State private var source = ""
 
@@ -534,7 +556,7 @@ struct MenuItemSheet: View {
 
     let request: SheetRequest
     let save: ([String]) -> Void
-    @Environment(\.dismiss) private var dismiss
+    private var dismiss = CloseEditor()
     @State private var text = ""
 
     /// The titles Save writes for `text`: the opened binding's own while the line still reads as it
@@ -609,7 +631,7 @@ struct OpenSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
+    private var dismiss = CloseEditor()
     @State private var spec = ""
 
     private var trimmed: String { spec.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -690,7 +712,7 @@ struct RunShortcutSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
+    private var dismiss = CloseEditor()
     @State private var name = ""
     /// The person's Shortcuts; nil until `shortcuts list` answers.
     @State private var library: [String]?
@@ -770,7 +792,7 @@ struct InsertTextSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
+    private var dismiss = CloseEditor()
     @State private var text = ""
 
     /// Whether `text` can be saved: something to type, within the cap Kit enforces.
@@ -816,5 +838,255 @@ struct InsertTextSheet: View {
         .padding(20)
         .frame(width: 400)
         .onAppear { text = request.initial }
+    }
+}
+
+/// Edits a Sequence: its steps in order, each an action or a wait, and an optional name its row
+/// shows. A step's action comes from the action picker; one with an editor of its own (Keyboard
+/// Shortcut…, Run Script…) swaps this sheet's content for that editor, whose Save and Cancel come
+/// back to the steps, so no second sheet opens (docs/ui-design.md, Disclosure). Every change is
+/// held until Save.
+struct SequenceSheet: View {
+    static let title = "Sequence"
+    static let caption = "Runs the steps in order, for 10 seconds at most."
+    static let namePrompt = "Name, such as Copy to Notes"
+    static let empty = "Add a step."
+    static let unchosen = "Choose an action for each step."
+    static let switchNotLast = "Switch to Computer can only be the last step."
+    static let nameTooLong = "Use \(ActionSequence.labelLimit) characters or fewer for the name."
+    static let full = "Up to \(ActionSequence.stepRange.upperBound) steps."
+    /// The waits the pop-up offers, in milliseconds; a hand-written one is added to them.
+    static let waits = [100, 200, 300, 500, 1000, 1500, 2000]
+    static let newWait = 200
+
+    /// A step whose action's editor stands in for the steps.
+    private struct StepEditor {
+        let index: Int
+        let request: SheetRequest
+    }
+
+    let request: SheetRequest
+    let save: (ButtonAction) -> Void
+    private var dismiss = CloseEditor()
+    @Environment(AppModel.self) private var model
+    @State private var steps: [SequenceStep] = []
+    @State private var name = ""
+    @State private var loaded = false
+    /// The step whose action picker is open.
+    @State private var picking: Int?
+    @State private var editing: StepEditor?
+
+    /// The steps `action` holds, or one step to choose for a new sequence.
+    static func steps(of action: ButtonAction) -> [SequenceStep] {
+        if case .sequence(let steps, _) = action, !steps.isEmpty { return steps }
+        return [.action(.standard)]
+    }
+
+    /// What keeps `steps` and `name` from being saved, in words, or nil when they can be.
+    static func problem(_ steps: [SequenceStep], name: String) -> String? {
+        if steps.isEmpty { return empty }
+        for step in steps {
+            if case .action(let action) = step, action == .standard || action == .named("none") { return unchosen }
+        }
+        for step in steps.dropLast() {
+            if case .action(.switchComputer) = step { return switchNotLast }
+        }
+        if trimmed(name).count > ActionSequence.labelLimit { return nameTooLong }
+        return nil
+    }
+
+    /// The problem the sheet shows under the steps: a step still to choose, or none at all, only
+    /// keeps Save dimmed, since a new sequence starts that way.
+    static func shownProblem(_ steps: [SequenceStep], name: String) -> String? {
+        let problem = problem(steps, name: name)
+        return problem == empty || problem == unchosen ? nil : problem
+    }
+
+    static func trimmed(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// The binding Save writes: the steps, and the name trimmed, or none.
+    static func action(_ steps: [SequenceStep], name: String) -> ButtonAction {
+        let name = trimmed(name)
+        return .sequence(steps, label: name.isEmpty ? nil : name)
+    }
+
+    /// The wait pop-up's choices: `waits`, and `ms` among them when it is not one.
+    static func waitChoices(including ms: Int) -> [Int] {
+        waits.contains(ms) ? waits : (waits + [ms]).sorted()
+    }
+
+    /// "Step 2": the row's label, and the name VoiceOver gives its controls.
+    static func stepName(_ index: Int) -> String { "Step \(index + 1)" }
+
+    /// What a step's editor says it is for: "For step 2 of this sequence in Safari."
+    static func target(ofStep index: Int, in target: BindingTarget) -> BindingTarget {
+        BindingTarget(button: target.button, direction: target.direction, app: target.app,
+                      label: "step \(index + 1) of this sequence", appName: target.appName)
+    }
+
+    var body: some View {
+        if let editing {
+            ActionEditor(request: editing.request) { action, _ in
+                if steps.indices.contains(editing.index) { steps[editing.index] = .action(action) }
+            }
+            .environment(\.closeEditor, { self.editing = nil })
+        } else {
+            stepsView
+        }
+    }
+
+    private var stepsView: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Self.title).font(.headline)
+                Text(request.target.subtitle).foregroundStyle(.secondary)
+            }
+            GroupBox {
+                VStack(spacing: 0) {
+                    ForEach(steps.indices, id: \.self) { index in
+                        if index > 0 { Divider() }
+                        row(index)
+                    }
+                }
+            }
+            HStack {
+                addMenu
+                if steps.count >= ActionSequence.stepRange.upperBound {
+                    Text(Self.full).foregroundStyle(.secondary)
+                }
+            }
+            TextField(Self.namePrompt, text: $name)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel("Name")
+            if let problem = Self.shownProblem(steps, name: name) {
+                Label {
+                    Text(problem)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(Self.caption)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(Self.action(steps, name: name))
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(Self.problem(steps, name: name) != nil)
+            }
+        }
+        .padding(20)
+        .frame(width: 400)
+        .onAppear {
+            // Once: coming back from a step's editor appears again, with the edits to keep.
+            guard !loaded else { return }
+            loaded = true
+            steps = Self.steps(of: request.current)
+            name = request.initial
+        }
+    }
+
+    /// A step: its label, its action's pop-up or its wait, and a menu that moves or removes it.
+    private func row(_ index: Int) -> some View {
+        HStack {
+            Text(Self.stepName(index))
+            Spacer()
+            switch steps[index] {
+            case .action(let action):
+                ActionButton(action: action, allowsDefault: false, allowsGesture: false,
+                             isPresented: Binding(get: { picking == index }, set: { picking = $0 ? index : nil }),
+                             choose: { entry in choose(entry, at: index) },
+                             accessibilityName: Self.stepName(index),
+                             scope: request.target.app == nil ? model.scope : .global,
+                             row: .step(index, of: steps.count),
+                             app: request.target.app)
+            case .wait(let ms):
+                Picker(Self.stepName(index), selection: Binding(get: { ms }, set: { steps[index] = .wait($0) })) {
+                    ForEach(Self.waitChoices(including: ms), id: \.self) { Text(SequenceStep.waitLabel($0)).tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            Menu {
+                stepCommands(index)
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel("Options for \(Self.stepName(index))")
+            .help("Moves or removes this step")
+        }
+        .padding(.vertical, 4)
+        .contextMenu { stepCommands(index) }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Move Up") { move(index, by: -1) }
+        .accessibilityAction(named: "Move Down") { move(index, by: 1) }
+        .accessibilityAction(named: "Remove Step") { remove(index) }
+    }
+
+    @ViewBuilder private func stepCommands(_ index: Int) -> some View {
+        Button("Move Up") { move(index, by: -1) }
+            .disabled(index == 0)
+        Button("Move Down") { move(index, by: 1) }
+            .disabled(index == steps.count - 1)
+        Divider()
+        Button("Remove Step") { remove(index) }
+    }
+
+    /// Add Step: an action, whose picker then opens, or a wait.
+    private var addMenu: some View {
+        Menu {
+            Button("Action") {
+                steps.append(.action(.standard))
+                let index = steps.count - 1
+                DispatchQueue.main.async { picking = index }
+            }
+            Button("Wait") { steps.append(.wait(Self.newWait)) }
+        } label: {
+            Image(systemName: "plus.circle").font(.title3).padding(3).contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(steps.count >= ActionSequence.stepRange.upperBound)
+        .accessibilityLabel("Add Step")
+        .help("Adds an action or a wait at the end")
+    }
+
+    private func choose(_ entry: PickerEntry, at index: Int) {
+        guard steps.indices.contains(index) else { return }
+        switch entry.kind {
+        case .set(let action):
+            steps[index] = .action(action)
+        case .editor(let kind):
+            var current = ButtonAction.standard
+            if case .action(let action) = steps[index] { current = action }
+            let step = SheetRequest(kind: kind, target: Self.target(ofStep: index, in: request.target), current: current)
+            // Once the popover has closed.
+            DispatchQueue.main.async { editing = StepEditor(index: index, request: step) }
+        case .gesture, .holdAndScroll, .trigger:
+            break  // never offered for a step
+        }
+    }
+
+    private func move(_ index: Int, by offset: Int) {
+        let destination = index + offset
+        guard steps.indices.contains(index), steps.indices.contains(destination) else { return }
+        steps.swapAt(index, destination)
+    }
+
+    private func remove(_ index: Int) {
+        guard steps.indices.contains(index) else { return }
+        steps.remove(at: index)
     }
 }
