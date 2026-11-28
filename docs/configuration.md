@@ -99,10 +99,39 @@ in effect) and the log names the field.
 | `horizontalSpeed` | 1 | 0.1–10 | Thumb wheel distance; 1 is about 360 px per turn when scrolling slowly |
 | `acceleration` | 1 | 0–10 | Extra distance when scrolling fast (1.5× at 5 notches/s, 3× at 17, up to 8×); 0 is linear |
 | `smoothingMs` | 125 | 0–2000 | How long the glide lasts. Most of each movement finishes within about 100 ms anyway, so longer values give a softer landing rather than lag. 0 scrolls immediately |
-| `shiftScrollsHorizontally` | true | | Shift + wheel scrolls sideways |
 
 `scrollWheel.inverted` and `thumbWheel.inverted` keep their meaning relative to the system's
-natural-scrolling setting.
+natural-scrolling setting. Shift and the wheel scroll sideways while PureMouse scrolls; that is
+now a [Modifier Keys](#modifier-keys) entry (`smoothScroll.shiftScrollsHorizontally` was removed
+in 0.7 and is an unknown key, ignored).
+
+## Modifier Keys
+
+`modifiers` says what the main wheel does while you hold one modifier key alone and turn it:
+
+```json
+"modifiers": {
+  "option": { "scroll": "slow" },
+  "command": { "scroll": "zoom" },
+  "control": { "scroll": { "up": "missionControl", "down": "appExpose" } }
+}
+```
+
+The keys are `shift`, `option`, `command` and `control`, each with one field, `scroll`, which takes
+Hold and Scroll's values ([`scroll`](#buttons-actions-and-gestures): `volume`, `zoom`, `tabs`,
+`spaces`, `sideways`, `slow` or `{"up": action, "down": action}`, paced the same way) or `"none"`,
+Normal Scrolling. An entry matches its key alone: with Shift and Option held, neither Shift's nor
+Option's entry applies and the wheel scrolls as usual. A button held for Hold and Scroll comes
+first.
+
+With nothing set, Shift scrolls sideways (`"shift": {"scroll": "sideways"}` built in) wherever the
+wheel already runs through PureMouse, that is while smooth scrolling is on; `"shift": {"scroll":
+"none"}` turns it off. Any other entry set in the file takes the main wheel over, as Hold and Scroll
+does, so it works with smooth scrolling off too and needs Accessibility. `modifiers` may be set at
+the top level, under `devices.<key>` and under `apps.<bundle id>`, each key on its own on top of the
+wider scope's; in an app PureMouse is off in, the wheel does what macOS does. Settings has the four
+keys in Mouse › Scrolling › Advanced…, each a pop-up of Normal Scrolling, Scroll Sideways, Scroll
+Slowly, Zoom, Volume, Tabs and Spaces (Custom for `{up, down}`, which only the file sets).
 
 Smooth scrolling needs a wheel PureMouse can take over: a high-resolution wheel (HID++ 0x2121, and
 0x2150 for a thumb wheel) or a notched one (0x2130, as on the Signature Plus M750 and the MX
@@ -159,8 +188,8 @@ leaving the set's Back, Forward and gesture. Neither touches `apps`.
 ## Per-app settings
 
 `apps` maps an app's bundle ID to the settings that differ in that app. Only `enabled`, `buttons`,
-`thumbWheel` (`action`, `left`, `right`, `step` and `reversed`; not `inverted`) and `smoothScroll`
-can differ; the rest write to the mouse and stay global. An app's `reversed` defaults to the global
+`thumbWheel` (`action`, `left`, `right`, `step` and `reversed`; not `inverted`), `smoothScroll` and
+`modifiers` can differ; the rest write to the mouse and stay global. An app's `reversed` defaults to the global
 one; Settings › Apps shows it as the **Swap directions** switch, which reads as Everywhere's until the app sets it
 ("Set for this app.", with a **Use Mouse Setting** link that removes the key).
 
@@ -280,11 +309,11 @@ of the same model share a key, and so share its settings. A model ID of all zero
 never a key.
 
 An entry may set `dpi`, `dpiPresets`, `scrollWheel`, `thumbWheel` (`inverted` too), `smoothScroll`,
-`buttons` and `gesture`, plus a `name` for your own reference, which PureMouse ignores. `apps`,
+`modifiers`, `buttons` and `gesture`, plus a `name` for your own reference, which PureMouse ignores. `apps`,
 `universalControl` and `notifications` stay top level; in an entry they are skipped with a warning.
 
 An entry changes only what it names, as an app entry does: the buttons it lists (a trigger table per
-trigger), the `scrollWheel`, `thumbWheel`, `smoothScroll` and `gesture` keys it sets, and `dpi`;
+trigger), the `scrollWheel`, `thumbWheel`, `smoothScroll`, `modifiers` and `gesture` keys it sets, and `dpi`;
 `dpiPresets` replaces the whole list. Precedence is the top level, then `devices.<key>`, then
 `apps.<bundle id>`: a mouse with an entry uses the entry over the top level, and the top-level
 `apps` over that. An app that binds `forward` overrides the entry's `forward` in that app, while

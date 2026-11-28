@@ -91,6 +91,7 @@ final class TraceReplay {
         environment.frontmostApp = { nil }
         environment.appUnderPointer = { nil }
         environment.doubleClickSeconds = { 0.4 }
+        environment.heldModifier = { nil }  // a trace records the mouse, not the keyboard
         return environment
     }
 

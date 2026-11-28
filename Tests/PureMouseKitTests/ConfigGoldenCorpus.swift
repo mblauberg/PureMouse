@@ -35,6 +35,13 @@ enum ConfigGoldenCorpus {
         ("err-buttons-insert-text-empty", #"""
 {"buttons": {"back": {"text": ""}}}
 """#),
+        ("ok-modifiers", #"""
+{"modifiers": {"shift": {"scroll": "none"}, "option": {"scroll": "slow"}, "control": {"scroll": {"down": "appExpose"}}},
+ "apps": {"com.apple.Safari": {"modifiers": {"command": {"scroll": "tabs"}}}}}
+"""#),
+        ("err-modifiers-unknown-key", #"""
+{"modifiers": {"fn": {"scroll": "slow"}}}
+"""#),
         ("ok-buttons-hold-and-scroll", #"""
 {"buttons": {"back": {"click": "navigateBack", "scroll": "spaces"}, "forward": {"scroll": {"up": "volumeUp", "down": "mute"}}}}
 """#),

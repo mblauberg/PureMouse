@@ -406,7 +406,8 @@ cost. Planned or built (epic #114):
   `smoothScroll.acceleration` with `smoothingMs` Feel, and each alone Acceleration or Glide;
   `smoothScroll.enabled` Smooth Scrolling; `scrollWheel.inverted` Reverse Direction;
   `scrollWheel.mode` Wheel Mode; `scrollWheel.smartShiftThreshold` SmartShift; `thumbWheel.*` and
-  `smoothScroll.horizontalSpeed` Thumb Wheel; `buttons.*` Button Action; `gesture.*` Hold and Move;
+  `smoothScroll.horizontalSpeed` Thumb Wheel; `modifiers.*` Modifier Keys; `buttons.*` Button Action;
+  `gesture.*` Hold and Move;
   `notifications.lowBattery` Low Battery Notification; `universalControl.handOff` Universal Control;
   an app entry added or removed whole, App Settings; anything mixed or not listed, Changes. The
   history lives only in the Settings helper: the menu bar app keeps none. Two different
@@ -452,8 +453,7 @@ Settings
 ├─ Mouse [Buttons | Scrolling | Pointer]
 │   ├─ Buttons: Advanced… gains Ignore repeated clicks (the click, Double-click and Hold rows are
 │   │           built: see Layout)
-│   ├─ Scrolling: Advanced… gains Modifier Keys (Shift, Option, Command, Control) in place of
-│   │             "Hold Shift to scroll sideways"
+│   ├─ Scrolling: unchanged (Modifier Keys is built: see Layout)
 │   └─ Pointer: unchanged
 ├─ Apps: app page gains Modifier Keys on Scrolling, collapsed
 └─ About: unchanged
@@ -640,7 +640,7 @@ Where the rules above live in `Sources/PureMouseSettingsUI` and `Sources/PureMou
 | General | Status (the PureMouse row: a Pause switch with Active or Paused beside it, or Off with a Start button; one row per mouse the daemon knows, with its connection, battery and computer, or that its settings are being applied or were not, and an (i) that opens About This Mouse; active notices), Open at login, Show in menu bar, Low battery notifications (while macOS has them off, Open Notification Settings… in place of the switch, whose choice is kept), Permissions (status only) | Advanced… sheet: Work with Universal Control, Config file (Open, Show in Finder), Copy settings (Export…, Import…; the File menu has Export Settings… and Import Settings…), Log, Reset All Settings…. The Settings app's File menu has Export Settings… and Import Settings… |
 | Mouse header | Buttons, Scrolling, Pointer segments; mouse pop-up with two or more mice or any `devices` entry; Find by Pressing… and the device card on Buttons | — |
 | Mouse › Buttons | One row per button, its pop-up the click action (the gesture button reads "Mission Control") | Double-click and Hold child rows (one disclosure per button, only once wanted from More Ways to Press at the foot of the click's picker or once one applies; collapsed, the caption sums them up, "Double-click: Mission Control. Hold: Precise Pointer."; the Double-click row's caption states the wait, "Single clicks wait 0.5 s for a second click."); Hold and Move's directions under its Hold row (choosing it expands the row); Other controls (disclosure: named controls and bound ones, see Device card); Advanced… sheet, only while some button anywhere is Hold and Move: gesture Distance and Repeat |
-| Mouse › Scrolling | Smooth scrolling, Feel, Speed; Main Wheel: Reverse direction, Wheel mode, SmartShift; Thumb Wheel: Action (Turn left/right when Custom); each when the mouse has it | Advanced… sheet, each row only when it applies: Acceleration, Glide, Hold Shift to scroll sideways (dimmed while smooth scrolling is off); Switches at (while SmartShift is on); thumb wheel Reverse direction (when it scrolls here or in some app), Swap directions and Turn distance (when it has actions), Speed (when it scrolls) |
+| Mouse › Scrolling | Smooth scrolling, Feel, Speed; Main Wheel: Reverse direction, Wheel mode, SmartShift; Thumb Wheel: Action (Turn left/right when Custom); each when the mouse has it | Advanced… sheet, each row only when it applies: Acceleration, Glide (dimmed while smooth scrolling is off); Switches at (while SmartShift is on); Modifier Keys: Shift, Option, Command and Control, each a pop-up of Normal Scrolling and Hold and Scroll's values (Shift reads Scroll Sideways while smooth scrolling is on and nothing is set; Custom only for a file's `{up, down}`); thumb wheel Reverse direction (when it scrolls here or in some app), Swap directions and Turn distance (when it has actions), Speed (when it scrolls) |
 | Mouse › Pointer | Pointer speed slider (Slow/Fast, no readout); collapsed Exact value with secondary DPI; Presets summary row; all only when the mouse can adjust its speed (else one "Not supported by this mouse." row, unless a value is set) | Exact value (disclosure); Edit Presets… sheet (also opened from the menu) |
 | Apps | App list whose rows name the areas each app changes, Add App (bordered pull-down) in the footer, routing note; empty state with an Add App… button that opens the Applications panel | Each app opens as a page (‹ Apps, Buttons \| Scrolling) whose first row is **Use PureMouse in this app** (off dims every row below in either segment, which stay open to look at, and the list row reads "Off"); on it, Double-click and Hold rows, other controls and more thumb wheel options are disclosures, and the editors are sheets |
 | About | Icon, name, version, Check for Updates, Check for updates automatically (switch), links, Support PureMouse | — |

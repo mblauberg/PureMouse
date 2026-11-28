@@ -131,6 +131,7 @@ public final class UndoHistory {
             case "horizontalSpeed": return "Thumb Wheel"
             default: return nil
             }
+        case "modifiers": return "Modifier Keys"
         case "scrollWheel":
             switch path.dropFirst().first {
             case "inverted": return "Reverse Direction"

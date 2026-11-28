@@ -37,13 +37,15 @@ public struct ScrollingLayout {
         case reverseDirection, wheelMode, smartShift
         case thumbWheelAction
         // In the Advanced… sheet.
-        case acceleration, glide, shiftScrollsSideways
+        case acceleration, glide
         case switchesAt
+        /// Modifier Keys: the four keys' rows, one group (`ModifierKeyChoice`).
+        case modifierKeys
         case thumbWheel(ThumbWheelAdvancedRow)
 
         public static var allCases: [Row] {
             [.smoothScrolling, .feel, .speed, .reverseDirection, .wheelMode, .smartShift, .thumbWheelAction,
-             .acceleration, .glide, .shiftScrollsSideways, .switchesAt]
+             .acceleration, .glide, .switchesAt, .modifierKeys]
                 + ThumbWheelAdvancedRow.allCases.map(Row.thumbWheel)
         }
     }
@@ -65,11 +67,13 @@ public struct ScrollingLayout {
     public func availability(_ row: Row) -> ControlAvailability {
         let (needs, key): ([ControlAvailability.Capability], [String]) = switch row {
         // The switch and the glide also shape the thumb wheel's scrolling.
-        case .smoothScrolling, .feel, .acceleration, .glide, .shiftScrollsSideways:
+        case .smoothScrolling, .feel, .acceleration, .glide:
             ([\.smoothScroll, \.thumbWheel], ["smoothScroll"])
         case .speed: ([\.smoothScroll], ["smoothScroll", "speed"])
         // The main wheel PureMouse can take over, which it then reverses itself if need be.
         case .reverseDirection: ([\.smoothScroll], ["scrollWheel", "inverted"])
+        // The main wheel PureMouse takes over while a key's entry needs it.
+        case .modifierKeys: ([\.smoothScroll], ["modifiers"])
         case .wheelMode: ([\.smartShift], ["scrollWheel", "mode"])
         case .smartShift, .switchesAt: ([\.smartShift], ["scrollWheel", "smartShiftThreshold"])
         case .thumbWheelAction, .thumbWheel: ([\.thumbWheel], ["thumbWheel"])
@@ -107,12 +111,14 @@ public struct ScrollingLayout {
     public var isEmpty: Bool { smoothScrollingRows.isEmpty && mainWheelRows.isEmpty && !showsThumbWheel }
 
     /// The Advanced… sheet's groups, likewise.
-    public var advancedSmoothScrollingRows: [Row] { [.acceleration, .glide, .shiftScrollsSideways].filter(shows) }
+    public var advancedSmoothScrollingRows: [Row] { [.acceleration, .glide].filter(shows) }
+    public var showsModifierKeys: Bool { shows(.modifierKeys) }
     public var advancedMainWheelRows: [Row] { [.switchesAt].filter(shows) }
     public var advancedThumbWheelRows: [Row] { ThumbWheelAdvancedRow.allCases.map(Row.thumbWheel).filter(shows) }
 
     /// Advanced… is drawn only when its sheet would have a row.
     public var hasAdvanced: Bool {
         !(advancedSmoothScrollingRows.isEmpty && advancedMainWheelRows.isEmpty && advancedThumbWheelRows.isEmpty)
+            || showsModifierKeys
     }
 }

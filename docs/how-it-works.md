@@ -115,10 +115,16 @@ Synthetic scrolls skip the system's natural-scrolling flip, so `ScrollEngine` ap
 re-reading the setting at the start of each burst.
 
 The wheels are diverted only when PureMouse can post events (Accessibility); diverting without it
-silences them. Both are diverted when any scope (global or an app) scrolls smoothly or binds Hold
-and Scroll (`Session.holdScrolls`), and the thumb wheel alone when any scope gives it actions
-(`Session.applyWheels`). While a button whose plan is Hold and Scroll (`PressPlan.Hold.scroll`) is
-held, its main-wheel movement goes to `Session.heldWheel` instead of the engine: the first movement
+silences them. Both are diverted when any scope (global or an app) scrolls smoothly, binds Hold
+and Scroll or sets a Modifier Keys entry (`Session.holdScrolls`, `Config.Modifiers.takesOverWheel`),
+and the thumb wheel alone when any scope gives it actions (`Session.applyWheels`). Each main-wheel
+movement is offered to `Session.claimedWheel` before the engine: a held button's Hold and Scroll
+first, then the modifier key held alone (`Session.modifierWheel`), read from the session's combined
+keyboard state at that movement (`ModifierKeys.held`), so nothing listens for keys in between, and
+looked up in the app under the pointer only while a key is held. The built-in Shift entry applies
+wherever the wheel already runs through PureMouse, and in no app PureMouse is off in. While a
+button whose plan is Hold and Scroll (`PressPlan.Hold.scroll`) is held, its main-wheel movement goes
+to `Session.heldWheel` instead of the engine: the first movement
 marks the press done, so its release does not click; a pair steps through a `ThumbStepper` with the
 thumb wheel's pacing, one action per notch, and sideways and slow go through `ScrollEngine.wheel`.
 The hold ends at the release and whenever held buttons are dropped (`dropHeld`). Where the scope in effect

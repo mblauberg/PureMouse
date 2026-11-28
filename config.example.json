@@ -4,6 +4,7 @@
   "scrollWheel": { "inverted": false, "mode": "ratchet", "smartShiftThreshold": 30 },
   "thumbWheel": { "action": "zoom", "reversed": false },
   "smoothScroll": { "speed": 1.0, "acceleration": 1.0, "smoothingMs": 125 },
+  "modifiers": { "option": { "scroll": "slow" }, "command": { "scroll": "zoom" } },
   "buttons": {
     "back": "navigateBack",
     "forward": "default",

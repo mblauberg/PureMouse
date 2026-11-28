@@ -14,7 +14,6 @@ final class ScrollEngine {
         var horizontalSpeed = 1.0
         var acceleration = 1.0
         var smoothing: Duration = .milliseconds(125)
-        var shiftScrollsHorizontally = true
         /// Directions relative to the system scroll direction, as with the hardware invert bits.
         var invertVertical = false
         var invertHorizontal = false
@@ -66,7 +65,8 @@ final class ScrollEngine {
     }
 
     /// Main-wheel movement in device units: `perNotch` per notch, positive away from the user.
-    /// Hold and Scroll turns it `sideways` or scales its distance (`scale`, Scroll Slowly).
+    /// Hold and Scroll and Modifier Keys turn it `sideways` or scale its distance (`scale`, Scroll
+    /// Slowly).
     func wheel(_ units: Int, perNotch: Int, sideways: Bool = false, scale: Double = 1) {
         let now = self.now()
         beginBurstIfIdle(now)
@@ -74,8 +74,8 @@ final class ScrollEngine {
         let notches = Double(units) / Double(perNotch) * direction(inverted: profile.invertVertical)
         let pixels = notches * Self.pixelsPerNotch * profile.speed * scale
             * wheelAcceleration.gain(notches: notches, at: now)
-        if sideways || profile.shiftScrollsHorizontally && CGEventSource.flagsState(.combinedSessionState).contains(.maskShift) {
-            scroll(dx: pixels)  // shift + wheel up scrolls left, as on other platforms
+        if sideways {
+            scroll(dx: pixels)  // wheel up scrolls left, as Shift and the wheel do on other platforms
         } else {
             scroll(dy: pixels)
         }

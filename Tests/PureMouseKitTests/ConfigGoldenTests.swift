@@ -41,10 +41,13 @@ import Testing
             // `Config.devices` came after the capture; an empty one is left out so configs without
             // `devices` keep their golden output (DeviceConfigTests covers the entries).
             // Fields added later still are left out at their defaults for the same reason: the
-            // trigger table's `doubleClick` and `hold`, and `holdMs` and `doubleClickMs` (#158).
-            let later = ["doubleClick": "none", "hold": "none", "holdMs": "350", "doubleClickMs": "nil"]
+            // trigger table's `doubleClick` and `hold`, and `holdMs` and `doubleClickMs` (#158),
+            // and Modifier Keys' `modifiers` at its built-in entry and `setsModifiers` (#161).
+            let later = ["doubleClick": "none", "hold": "none", "holdMs": "350", "doubleClickMs": "nil",
+                         "setsModifiers": "false"]
             let children = mirror.children.filter { $0.label != "devices" || !Mirror(reflecting: $0.value).children.isEmpty }
                 .filter { $0.label != "clickIsUnset" }  // likewise, at either value (TriggerSessionTests covers it)
+                .filter { ($0.value as? Config.Modifiers) != .builtIn }
                 .filter { child in child.label.flatMap { later[$0] } != "\(child.value)".replacingOccurrences(of: "Optional(", with: "") }
             return nested(String(name), children.map { ($0.label ?? "_", $0.value) })
         default:

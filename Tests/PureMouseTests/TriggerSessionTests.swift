@@ -69,6 +69,7 @@ final class TriggerRecorder {
                         postLeft: { self.left.append($0); return true })
         }
         environment.doubleClickSeconds = { [unowned self] in doubleClickSeconds }
+        environment.heldModifier = { nil }
         return environment
     }
 }

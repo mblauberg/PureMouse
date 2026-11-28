@@ -10,7 +10,7 @@ extension Config {
     /// reference, which is ignored; anything else is ignored with a warning. Public so the menu
     /// bar app's `ConfigTree` writes under a device only what the decoder reads.
     public static let deviceSections: Set = [
-        "dpi", "dpiPresets", "scrollWheel", "thumbWheel", "smoothScroll", "buttons", "gesture",
+        "dpi", "dpiPresets", "scrollWheel", "thumbWheel", "smoothScroll", "modifiers", "buttons", "gesture",
     ]
 
     /// The settings for the mouse with this device key (lowercase, as `deviceKey` gives it): its

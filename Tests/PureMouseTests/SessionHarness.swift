@@ -168,9 +168,12 @@ final class ScrollRecorder {
     var naturalScrolling = true
 
     var environment: SessionEnvironment {
-        SessionEnvironment(canPostEvents: true, configureRetryDelay: .milliseconds(1),
-                           frameClock: { self.frames }, postScroll: { self.posts.append(($0, $1)) },
-                           naturalScrolling: { self.naturalScrolling })
+        var environment = SessionEnvironment(canPostEvents: true, configureRetryDelay: .milliseconds(1),
+                                             frameClock: { self.frames }, postScroll: { self.posts.append(($0, $1)) },
+                                             naturalScrolling: { self.naturalScrolling })
+        // No key held, whatever the machine running the tests has down.
+        environment.heldModifier = { nil }
+        return environment
     }
 
     /// Records a posted scroll, for an environment built around another recorder's.

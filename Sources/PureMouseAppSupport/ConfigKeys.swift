@@ -46,6 +46,7 @@ extension ConfigTree {
     public mutating func restoreScrollingDefaults() {
         set(nil, at: ["smoothScroll"])
         set(nil, at: ["scrollWheel"])
+        set(nil, at: ["modifiers"])
         for key in ["inverted", "reversed"] + ThumbWheelChoice.keys { set(nil, at: ["thumbWheel", key]) }
     }
 

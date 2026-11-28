@@ -1,10 +1,11 @@
 import Foundation
 
-// Per-app settings: `"apps": {"<bundle id>": {"buttons": …, "thumbWheel": …, "smoothScroll": …}}`.
-// Each app's sections are decoded on top of the global ones, so an app names only what differs:
-// the buttons it lists (and, for a gesture, the directions it lists), the thumb wheel keys it sets,
-// the smooth scrolling keys it sets. Everything else (DPI, wheel mode, inversion, gesture
-// distance) writes to the mouse or is read once, so it stays global.
+// Per-app settings: `"apps": {"<bundle id>": {"buttons": …, "thumbWheel": …, "smoothScroll": …,
+// "modifiers": …}}`. Each app's sections are decoded on top of the global ones, so an app names
+// only what differs: the buttons it lists (and, for a gesture, the directions it lists), the thumb
+// wheel keys it sets, the smooth scrolling keys it sets and the modifier keys it sets. Everything
+// else (DPI, wheel mode, inversion, gesture distance) writes to the mouse or is read once, so it
+// stays global.
 
 extension Config {
     /// What applies in one app (or everywhere): bindings, thumb wheel and smooth scrolling.
@@ -14,6 +15,7 @@ extension Config {
         public var bindings: [UInt16: Binding]
         public var thumbWheel: ThumbWheel
         public var smoothScroll: SmoothScroll?
+        public var modifiers = Modifiers.builtIn
         /// The controls the app's `buttons` names, `"default"` ones included (no entry in `bindings`:
         /// native while the app is frontmost); every other binding is the global one.
         public var buttons: Set<UInt16> = []
@@ -21,11 +23,13 @@ extension Config {
         public var setsButtons = false
         public var setsThumbWheel = false
         public var setsSmoothScroll = false
+        public var setsModifiers = false
     }
 
     /// The settings that apply everywhere no app entry matches.
     public var global: AppSettings {
-        AppSettings(bindings: bindings, thumbWheel: thumbWheel ?? ThumbWheel(), smoothScroll: smoothScroll)
+        AppSettings(bindings: bindings, thumbWheel: thumbWheel ?? ThumbWheel(), smoothScroll: smoothScroll,
+                    modifiers: modifiers)
     }
 
     /// The settings for the app with this bundle ID, or nil when no entry names it. Bundle IDs
@@ -40,7 +44,7 @@ extension Config {
     }
 
     /// The sections an app may set; anything else in an app entry is ignored with a warning.
-    static let appSections: Set = ["enabled", "buttons", "thumbWheel", "smoothScroll"]
+    static let appSections: Set = ["enabled", "buttons", "thumbWheel", "smoothScroll", "modifiers"]
 
     mutating func decodeApps(_ c: KeyedDecodingContainer<AnyKey>) throws {
         let base = global
@@ -85,6 +89,10 @@ extension Config {
                 app.setsSmoothScroll = true
                 let smooth = try entry.nestedContainer(keyedBy: AnyKey.self, forKey: AnyKey("smoothScroll"))
                 app.smoothScroll = try SmoothScroll(smooth, base: base.smoothScroll ?? SmoothScroll())
+            }
+            if let section = try entry.nestedContainerIfPresent(forKey: AnyKey("modifiers")) {
+                app.setsModifiers = true
+                app.modifiers = try Modifiers(section, base: base.modifiers)
             }
             let folded = id.lowercased()
             if apps[folded] != nil { warnings.append("apps.\(id) repeats another entry; the last one applies") }
