@@ -74,3 +74,11 @@ let package = Package(
         ),
     ]
 )
+
+// Linux builds the parts that need no Apple framework, so `swift build && swift test` also runs in a
+// Linux container (a cloud agent's, or CI's `linux` job): the HID++ protocol without its IOKit
+// transport, and the config model. macOS builds everything; docs/development.md, Linux.
+#if os(Linux)
+let linuxTargets: Set<String> = ["HIDPP", "HIDPPTesting", "PureMouseKit", "HIDPPTests", "PureMouseKitTests"]
+package.targets.removeAll { !linuxTargets.contains($0.name) }
+#endif
