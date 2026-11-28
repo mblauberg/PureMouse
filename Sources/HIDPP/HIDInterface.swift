@@ -1,3 +1,5 @@
+// IOKit only: the Linux build (docs/development.md, Linux) leaves the HID transport out.
+#if canImport(IOKit)
 import Foundation
 import IOKit.hid
 
@@ -152,3 +154,4 @@ extension IOHIDDevice {
         IOHIDDeviceGetProperty(self, key as CFString) as? T
     }
 }
+#endif

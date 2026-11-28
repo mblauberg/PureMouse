@@ -1,4 +1,21 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+// The Linux build (docs/development.md, Linux) has no CoreGraphics: the two types a keystroke
+// holds, with Darwin's raw values, so specs parse and compare the same. Nothing posts them there.
+public typealias CGKeyCode = UInt16
+
+public struct CGEventFlags: OptionSet, Hashable, Sendable {
+    public let rawValue: UInt64
+    public init(rawValue: UInt64) { self.rawValue = rawValue }
+    public static let maskShift = Self(rawValue: 0x2_0000)
+    public static let maskControl = Self(rawValue: 0x4_0000)
+    public static let maskAlternate = Self(rawValue: 0x8_0000)
+    public static let maskCommand = Self(rawValue: 0x10_0000)
+    public static let maskNumericPad = Self(rawValue: 0x20_0000)
+    public static let maskSecondaryFn = Self(rawValue: 0x80_0000)
+}
+#endif
 
 /// A key plus modifiers, parsed from specs like `"cmd+shift+4"`, `"ctrl+left"` or `"f11"`.
 /// Key names follow the US ANSI layout. The daemon posts it (`Keystroke.post`).

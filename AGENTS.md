@@ -36,6 +36,10 @@ scripts/tests/run.sh [name]               # the build and release scripts' tests
 scripts/release.sh --dry-run --version 0.0.0-ci.local   # what CI's bundle step does
 ```
 
+On Linux (a cloud container) the same two commands build and test only the portable targets,
+`HIDPP` and `PureMouseKit`; everything else needs macOS, so CI's `test` job is the gate
+([development.md, Linux](docs/development.md#linux)).
+
 There is no linter; the compiler and the tests are the checks. Running a dev daemon, the menu or
 Settings from a build, the dev hooks and screenshots are in
 [development.md](docs/development.md#test).

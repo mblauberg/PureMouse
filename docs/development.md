@@ -67,6 +67,23 @@ keychain in the search list, restore it with the command in the script's header
 run it on a spare Mac (the workshop), not in CI; it never touches `/Applications` or the real login
 agents.
 
+### Linux
+
+On Linux, `Package.swift` keeps only the targets that need no Apple framework: `HIDPP` (the
+protocol, without its IOKit transport `HIDInterface.swift`), `PureMouseKit`, `HIDPPTesting` and
+their tests. `swift build && swift test` then runs about 190 tests in seconds, which is the loop
+a cloud agent's Linux container has. It is a quick check, not a substitute: the daemon, the menu,
+Settings and the script tests need macOS, and CI's `test` job stays the gate. CI's `linux` job runs
+the Linux build so it cannot rot.
+
+- Use Swift 6.3.3, CI's Swift. The `linux` job pins the `swift:6.3.3-noble` image by digest; bump it
+  together with CI's Xcode.
+- Portable code stays portable: `PureMouseKit` is data only and `HIDPP` protocol only, so neither
+  needs more than Foundation. A Darwin-only line in either goes behind `#if canImport(…)`, as
+  `Keystroke`'s CoreGraphics types and `FileLock`'s tilde path do.
+- `ConfigGoldenTests` is skipped on Linux: the golden holds Darwin Foundation's wording for
+  invalid JSON, which Linux words differently. Regenerate it on a Mac.
+
 ## Measuring input cost
 
 `scripts/measure-input.sh [seconds]` measures the daemon in still and moving windows (default 20
@@ -441,8 +458,8 @@ Release notes come from GitHub Releases ([ADR 17](adr/0017-github-releases-is-th
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: build, `swift test`, the
 `release.sh --dry-run` (the universal bundle signed ad hoc, `verify-bundle.sh`, `check-size.sh` on
 the app and the dmg), the script tests, and the dmg and `SHA256SUMS` uploaded as an artefact kept for
-7 days. A newer push to a pull request cancels its
-running checks.
+7 days. The `linux` job builds and tests the portable targets on Linux ([Linux](#linux)). A newer
+push to a pull request cancels its running checks.
 
 - The job named `test` is the check the `main` ruleset requires; rename it only together with the
   ruleset.

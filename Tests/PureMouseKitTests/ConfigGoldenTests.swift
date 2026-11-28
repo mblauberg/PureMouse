@@ -83,7 +83,15 @@ import Testing
             + "enum ConfigGoldenExpected {\n    static let text = #\(quotes)\n\(text)\n\(quotes)#\n}\n"
     }
 
-    @Test func decodedValuesAndMessagesMatchTheGolden() throws {
+    /// The golden holds Darwin Foundation's wording for invalid JSON, which Linux words differently.
+    #if canImport(Darwin)
+    static let foundationMatchesTheGolden = true
+    #else
+    static let foundationMatchesTheGolden = false
+    #endif
+
+    @Test(.enabled(if: foundationMatchesTheGolden, "Darwin Foundation's JSON error wording"))
+    func decodedValuesAndMessagesMatchTheGolden() throws {
         let actual = try Self.current()
         if ProcessInfo.processInfo.environment["PUREMOUSE_UPDATE_GOLDEN"] == "1" {
             try Self.source(of: actual).write(to: Self.goldenURL, atomically: true, encoding: .utf8)
