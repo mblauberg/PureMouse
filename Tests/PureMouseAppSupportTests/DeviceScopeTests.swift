@@ -757,7 +757,7 @@ private func fingerprint(_ kit: Config) -> String {
     let modifiers = kit.modifiers.scroll.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }
     return [
         "dpi \(kit.dpi as Any)", "presets \(kit.dpiPresets)", "wheel \(wheel as Any)", "thumb \(thumb as Any)",
-        "smooth \(smooth as Any)", "modifiers \(modifiers) \(kit.modifiers.isConfigured)", "gesture \(kit.gesture.distanceMm) \(kit.gesture.repeatIntervalMs)",
+        "smooth \(smooth as Any)", "modifiers \(modifiers) \(kit.modifiers.takesOverWheel)", "gesture \(kit.gesture.distanceMm) \(kit.gesture.repeatIntervalMs)",
         kit.buttons.keys.sorted().map { "button \($0) \(describe(kit.buttons[$0]))" }.joined(separator: "\n"),
         kit.bindings.keys.sorted().map { "binding \($0) \(describe(kit.bindings[$0]))" }.joined(separator: "\n"),
     ].joined(separator: "\n")

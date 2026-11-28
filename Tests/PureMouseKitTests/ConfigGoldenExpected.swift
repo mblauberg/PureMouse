@@ -34,7 +34,7 @@ config: Config
           down: zoomOut
       option: slow
       shift: sideways
-    isConfigured: true
+    shiftIsBuiltIn: true
   buttons: [4]
     back: action
       action: navigateBack
@@ -125,7 +125,7 @@ config: Config
               down: zoomOut
           option: slow
           shift: sideways
-        isConfigured: true
+        shiftIsBuiltIn: true
       buttons: {83, 86}
       setsButtons: true
       setsThumbWheel: false
@@ -173,7 +173,7 @@ config: Config
               down: zoomOut
           option: slow
           shift: sideways
-        isConfigured: true
+        shiftIsBuiltIn: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: false
@@ -462,7 +462,7 @@ config: Config
           up: none
           down: appExpose
       option: slow
-    isConfigured: true
+    shiftIsBuiltIn: false
   buttons: [3]
     back: action
       action: navigateBack
@@ -533,7 +533,7 @@ config: Config
               up: none
               down: appExpose
           option: slow
-        isConfigured: true
+        shiftIsBuiltIn: false
       buttons: {}
       setsButtons: false
       setsThumbWheel: false

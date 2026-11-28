@@ -21,7 +21,7 @@ import Testing
     @Test func withNothingConfiguredShiftScrollsSidewaysWithoutTakingTheWheel() throws {
         let config = try decode("{}")
         #expect(config.modifiers.scroll == [.shift: .sideways])
-        #expect(!config.modifiers.isConfigured && !config.modifiers.takesOverWheel)
+        #expect(config.modifiers.shiftIsBuiltIn && !config.modifiers.takesOverWheel)
         #expect(config.global.modifiers == config.modifiers)
     }
 
@@ -46,9 +46,29 @@ import Testing
         let safari = try #require(config.settings(forApp: "com.apple.Safari"))
         #expect(safari.setsModifiers && safari.modifiers.scroll.isEmpty)
         #expect(!safari.modifiers.takesOverWheel, "nothing left to do")
-        // Turning Shift's built-in entry off is configuring, but leaves nothing to take over for.
+        // Turning Shift's built-in entry off leaves nothing to take over for.
         let off = try decode(#"{"modifiers": {"shift": {"scroll": "none"}}}"#).modifiers
-        #expect(off.isConfigured && !off.takesOverWheel)
+        #expect(!off.shiftIsBuiltIn && !off.takesOverWheel)
+    }
+
+    @Test func normalScrollingForAnotherKeyLeavesTheWheelAlone() throws {
+        // Settings writes "none" when a key goes back to Normal Scrolling; with Shift still the
+        // built-in entry, nothing the file set is in effect, so the wheel is not taken over.
+        let top = try decode(#"{"modifiers": {"option": {"scroll": "none"}}}"#)
+        #expect(top.modifiers.scroll == [.shift: .sideways] && !top.modifiers.takesOverWheel)
+        let app = try #require(try decode(#"""
+            {"apps": {"com.apple.Safari": {"modifiers": {"option": {"scroll": "none"}}}}}
+            """#).settings(forApp: "com.apple.Safari"))
+        #expect(!app.modifiers.takesOverWheel)
+        let mouse = try decode(#"""
+            {"modifiers": {"option": {"scroll": "slow"}},
+             "devices": {"m406900000001": {"modifiers": {"option": {"scroll": "none"}}}}}
+            """#)
+        #expect(mouse.modifiers.takesOverWheel)
+        #expect(!mouse.forDevice("m406900000001").modifiers.takesOverWheel)
+        // Setting Shift outright, even to its built-in value, does take the wheel over.
+        let shift = try decode(#"{"modifiers": {"shift": {"scroll": "sideways"}}}"#).modifiers
+        #expect(!shift.shiftIsBuiltIn && shift.takesOverWheel)
     }
 
     @Test func layersPerKeyThroughTheMouseThenTheApp() throws {
