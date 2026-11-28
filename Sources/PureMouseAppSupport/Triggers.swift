@@ -92,8 +92,9 @@ extension ConfigTree {
     }
 
     /// Sets a trigger other than the click: `doubleClick`, `hold`, one of Hold and Move's
-    /// directions, or one of Hold and Scroll's Custom actions (`HoldScrollChoice.trigger`). A hold form replaces the other. `.standard` ("Same as …") removes the scope's
-    /// own (both hold forms, on the Hold row). "No Action" (`"none"`) removes it at the top level,
+    /// directions, or one of Hold and Scroll's Custom actions (`HoldScrollChoice.trigger`). A hold
+    /// form replaces the others. `.standard` ("Same as …") removes the scope's own (every hold
+    /// form, on the Hold row). "No Action" (`"none"`) removes it at the top level,
     /// and on a mouse or in an app writes `"none"` where the wider table sets it, so it is off there.
     public mutating func bindTrigger(_ button: String, _ trigger: String, to action: ButtonAction,
                                      in scope: ConfigScope = .global, inheriting: [ConfigScope] = [.global]) {
