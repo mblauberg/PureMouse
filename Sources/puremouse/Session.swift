@@ -50,12 +50,17 @@ final class Session {
     /// Smooth scrolling profiles of the apps that set it, by lowercased bundle ID.
     let appProfiles: [String: ScrollEngine.Profile]
     let globalProfile: ScrollEngine.Profile
-    /// Scrolling in an app that is turned off: no speed, acceleration, smoothing or Shift effect.
+    /// Modifier Keys where no app entry matches, and by lowercased bundle ID for the apps that set
+    /// them; whether any scope has an entry at all, so the keys are read only then.
+    let globalModifiers: Config.Modifiers
+    let appModifiers: [String: Config.Modifiers]
+    let hasModifierEntries: Bool
+    /// Scrolling in an app that is turned off: no speed, acceleration, smoothing or modifier key.
     /// The wheels' invert bits are the mouse's own setting, as pointer speed and wheel mode are,
     /// so they stay.
     var offProfile: ScrollEngine.Profile {
         ScrollEngine.Profile(speed: 1, horizontalSpeed: 1, acceleration: 0, smoothing: .zero,
-                             shiftScrollsHorizontally: false, invertVertical: globalProfile.invertVertical,
+                             invertVertical: globalProfile.invertVertical,
                              invertHorizontal: globalProfile.invertHorizontal)
     }
     /// Controls a previous session diverted that this one no longer binds; released on apply.
@@ -66,7 +71,8 @@ final class Session {
     let scroll: ScrollEngine?
     /// Whether any scope scrolls smoothly, so the main wheel is diverted too.
     let smoothAnywhere: Bool
-    /// Whether any scope binds Hold and Scroll, which takes the main wheel over too.
+    /// Whether any scope binds Hold and Scroll or configures a modifier key, which takes the main
+    /// wheel over too.
     let holdScrolls: Bool
     /// Whether the wheels may be diverted to PureMouse, by this session or one it replaced, so
     /// `restore` must hand them back even if this session's config never diverts them.
@@ -94,6 +100,9 @@ final class Session {
     /// Hold and Scroll: the button held now whose plan scrolls, and its step counter once the
     /// wheel has turned (`Session.heldWheel`).
     var scrollHold: ScrollHold?
+    /// Modifier Keys: the key held alone while the wheel last turned and its step counter, so a
+    /// pair keeps its pacing until the key changes (`Session.modifierWheel`).
+    var modifierStepper: (key: Config.Modifiers.Key, stepper: ThumbStepper)?
     /// A pause this long ends a thumb-wheel movement, like the wheel's own stop report.
     static let thumbGap: Duration = .milliseconds(500)
     var recognizer: GestureRecognizer
@@ -254,16 +263,21 @@ final class Session {
         hasDisabledApps = config.apps.values.contains { !$0.enabled }
         globalProfile = Self.profile(global, config)
         appProfiles = config.apps.filter { $0.value.setsSmoothScroll }.mapValues { Self.profile($0, config) }
+        globalModifiers = global.modifiers
+        appModifiers = config.apps.filter { $0.value.setsModifiers }.mapValues(\.modifiers)
+        hasModifierEntries = scopes.contains { !$0.modifiers.scroll.isEmpty }
         thumbSettings = global.thumbWheel
         releasing = inherited.diverted.subtracting(bound.keys)
         needsDiversionScan = inherited.fresh
         persistentControls = inherited.persistentControls
         state = inherited.state
-        // The wheels come to PureMouse when any scope scrolls smoothly or binds Hold and Scroll; the
-        // thumb wheel alone when any scope gives it actions. Either way scrolling then runs here.
+        // The wheels come to PureMouse when any scope scrolls smoothly, binds Hold and Scroll or
+        // configures a modifier key; the thumb wheel alone when any scope gives it actions. Either
+        // way scrolling then runs here, and the built-in Shift entry applies with it.
         smoothAnywhere = scopes.contains { $0.smoothScroll?.enabled == true }
         holdScrolls = scopes.contains { scope in
-            scope.bindings.values.contains { if case .gesture(let table) = $0 { table.scroll != nil } else { false } }
+            scope.modifiers.takesOverWheel
+                || scope.bindings.values.contains { if case .gesture(let table) = $0 { table.scroll != nil } else { false } }
         }
         let thumbActions = scopes.contains { $0.thumbWheel.mode != .scroll }
         scroll = smoothAnywhere || holdScrolls || thumbActions ? ScrollEngine(profile: globalProfile, clock: environment.frameClock(), post: environment.postScroll,
@@ -424,7 +438,6 @@ final class Session {
         let smooth = settings.smoothScroll?.enabled == true
         return ScrollEngine.Profile(speed: s.speed, horizontalSpeed: s.horizontalSpeed, acceleration: s.acceleration,
                                     smoothing: smooth ? .milliseconds(s.smoothingMs) : .zero,
-                                    shiftScrollsHorizontally: s.shiftScrollsHorizontally,
                                     invertVertical: config.scrollWheel?.inverted ?? false,
                                     invertHorizontal: config.thumbWheel?.inverted ?? false)
     }

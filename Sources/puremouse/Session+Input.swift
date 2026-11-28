@@ -58,13 +58,13 @@ extension Session {
         case HiResWheel.id:
             switch HiResWheel.parse(function: report.function, params: report.params) {
             case .scroll(let delta, _):
-                if !heldWheel(delta, perNotch: wheelMultiplier) { scroll?.wheel(delta, perNotch: wheelMultiplier) }
+                if !claimedWheel(delta, perNotch: wheelMultiplier) { scroll?.wheel(delta, perNotch: wheelMultiplier) }
             case .ratchet(let engaged): Log.debug("\(name): ratchet \(engaged ? "engaged" : "released")")
             case nil: break
             }
         case LowResWheel.id:
             if case .scroll(let notches) = LowResWheel.parse(function: report.function, params: report.params),
-               !heldWheel(notches, perNotch: 1) {
+               !claimedWheel(notches, perNotch: 1) {
                 scroll?.wheel(notches, perNotch: 1)
             }
         case ThumbWheel.id:
@@ -308,33 +308,70 @@ extension Session {
         thumbLast = nil
     }
 
-    /// Hold and Scroll: main-wheel movement while a button whose plan scrolls is held, in device
-    /// units (`perNotch` per notch, positive away from the user). The first movement claims the
-    /// press, so its release does not click. A pair performs one action per notch, paced as the
-    /// thumb wheel's are; sideways and slow scroll through the engine. False when no such button is
-    /// held, and the wheel scrolls as usual.
+    /// Main-wheel movement in device units (`perNotch` per notch, positive away from the user)
+    /// that something other than scrolling claims: a held button's Hold and Scroll first, then the
+    /// modifier key held alone. False when neither does, and the wheel scrolls as usual.
+    func claimedWheel(_ units: Int, perNotch: Int) -> Bool {
+        heldWheel(units, perNotch: perNotch) || modifierWheel(units, perNotch: perNotch)
+    }
+
+    /// Hold and Scroll: movement while a button whose plan scrolls is held. The first movement
+    /// claims the press, so its release does not click. False when no such button is held.
     func heldWheel(_ units: Int, perNotch: Int) -> Bool {
         guard var hold = scrollHold, presses[hold.cid] != nil else { return false }
         if presses[hold.cid]?.stage == .down {
             Log.debug("\(name): hold and scroll \(ControlNames.describe(hold.cid))")
             presses[hold.cid]?.stage = .done
         }
-        switch hold.scroll {
+        let step = wheel(units, perNotch: perNotch, as: hold.scroll, stepper: &hold.stepper)
+        scrollHold = hold
+        if let step { for _ in 0..<step.count { perform(step.action) } }
+        return true
+    }
+
+    /// Modifier Keys: movement while one modifier key alone is held and the scope under the
+    /// pointer has an entry for it. A pair keeps its pacing while the key stays the same.
+    func modifierWheel(_ units: Int, perNotch: Int) -> Bool {
+        guard hasModifierEntries, let key = environment.heldModifier() else {
+            modifierStepper = nil
+            return false
+        }
+        guard let entry = modifiersUnderPointer().scroll[key] else { return false }
+        var stepper = modifierStepper?.key == key ? modifierStepper?.stepper : nil
+        let step = wheel(units, perNotch: perNotch, as: entry, stepper: &stepper)
+        modifierStepper = stepper.map { (key, $0) }
+        if let step { for _ in 0..<step.count { perform(step.action) } }
+        return true
+    }
+
+    /// The modifier entries of the app under the pointer, or everywhere's; none in an app that is
+    /// turned off, which scrolls as macOS does. The app is looked up only while a key is held.
+    private func modifiersUnderPointer() -> Config.Modifiers {
+        guard !appModifiers.isEmpty || hasDisabledApps,
+              let app = environment.appUnderPointer(), let scoped = config.settings(forApp: app) else { return globalModifiers }
+        return scoped.enabled ? appModifiers[app.lowercased()] ?? globalModifiers : Config.Modifiers(scroll: [:])
+    }
+
+    /// Hold and Scroll's and Modifier Keys' one meaning of a wheel movement: sideways and slow
+    /// scroll through the engine; a pair returns its action and how many times to perform it, one
+    /// per notch, paced as the thumb wheel's are. The caller stores `stepper` before performing.
+    private func wheel(_ units: Int, perNotch: Int, as scroll: Config.HoldScroll,
+                       stepper: inout ThumbStepper?) -> (action: Action, count: Int)? {
+        switch scroll {
         case .sideways:
-            scroll?.wheel(units, perNotch: perNotch, sideways: true)
+            self.scroll?.wheel(units, perNotch: perNotch, sideways: true)
         case .slow:
-            scroll?.wheel(units, perNotch: perNotch, scale: Config.HoldScroll.slowFactor)
+            self.scroll?.wheel(units, perNotch: perNotch, scale: Config.HoldScroll.slowFactor)
         case .actions(let up, let down):
             // A way with no action is not counted, so it cannot hold the other way's pacing back.
             let action = units > 0 ? up : down
             guard action != .none else { break }
-            var stepper = hold.stepper ?? ThumbStepper(threshold: perNotch, pacing: ThumbStepper.pacing(left: down, right: up))
-            let steps = stepper.add(units)
-            hold.stepper = stepper
-            scrollHold = hold
-            for _ in 0..<abs(steps) { perform(action) }
+            var counter = stepper ?? ThumbStepper(threshold: perNotch, pacing: ThumbStepper.pacing(left: down, right: up))
+            let steps = counter.add(units, at: environment.now())
+            stepper = counter
+            return (action, abs(steps))
         }
-        return true
+        return nil
     }
 
     private func moved(dx: Int, dy: Int) {

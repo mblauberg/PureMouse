@@ -1,4 +1,5 @@
 import PureMouseAppSupport
+import PureMouseKit
 import SwiftUI
 
 /// Mouse › Scrolling: smooth scrolling, the main wheel and the thumb wheel's action, each row only
@@ -279,14 +280,22 @@ private struct ScrollingAdvancedSheet: View {
                                         availability: layout.availability(.glide),
                                         standing: model.standing(of: [["smoothScroll", "smoothingMs"]], in: target))
                         }
-                        if layout.shows(.shiftScrollsSideways) {
-                            shiftSideways(layout.availability(.shiftScrollsSideways))
-                        }
                     }
                     .disabled(!config.smoothScrollEnabled(in: scope))
                 }
                 if layout.shows(.switchesAt) {
                     Section("Main Wheel") { switchesAt(layout.availability(.switchesAt)) }
+                }
+                if layout.showsModifierKeys {
+                    Section {
+                        ForEach(Config.Modifiers.Key.allCases, id: \.self) { key in
+                            modifierKey(key, layout.availability(.modifierKeys))
+                        }
+                    } header: {
+                        Text("Modifier Keys")
+                    } footer: {
+                        Text("What the wheel does while you hold one of these keys alone.")
+                    }
                 }
                 if !layout.advancedThumbWheelRows.isEmpty {
                     Section("Thumb Wheel") {
@@ -302,18 +311,32 @@ private struct ScrollingAdvancedSheet: View {
         }
     }
 
-    private func shiftSideways(_ availability: ControlAvailability) -> some View {
-        let path = ["smoothScroll", "shiftScrollsHorizontally"]
+    /// One key's row: Normal Scrolling or one of Hold and Scroll's values. `{up, down}`, which only
+    /// the file sets, shows as Custom and is replaced by any other choice.
+    private func modifierKey(_ key: Config.Modifiers.Key, _ availability: ControlAvailability) -> some View {
         let scope = model.scope, target = model.scopeTarget
-        let standing = model.standing(of: [path], in: target)
+        let title = ModifierKeyChoice.title(key)
+        let value = ModifierKeyChoice.value(key, in: model.config, scope: scope)
+        let standing = model.standing(of: ModifierKeyChoice.paths(key), in: target)
         let note = standing.note
-        return Toggle(isOn: Binding(get: { model.config.resolvedBool(path, in: scope) ?? true },
-                                    set: { on in model.update(in: target) { $0.set(on, at: path, in: scope) } })) {
-            RowLabel("Hold Shift to scroll sideways", availability: availability, note: note)
+        return LabeledContent {
+            Picker(title, selection: Binding(get: { value }, set: { new in
+                model.update(in: target) { ModifierKeyChoice.choose(new, for: key, in: &$0, scope: scope) }
+            })) {
+                ForEach(ModifierKeyChoice.values, id: \.self) { Text(ModifierKeyChoice.label($0)).tag($0) }
+                if value == ModifierKeyChoice.customValue {
+                    Text("Custom").tag(ModifierKeyChoice.customValue)
+                }
+            }
+            .labelsHidden()
+            .fixedSize()
+            .accessibilityLabel(title)
+            .accessibilityValue(standing.spoken(value == ModifierKeyChoice.customValue
+                ? "Custom" : ModifierKeyChoice.label(value)))
+        } label: {
+            RowLabel(title, availability: availability, note: note)
         }
         .overridable(note, help: nil)
-        .accessibilityLabel("Hold Shift to scroll sideways")
-        .accessibilityValue(standing.spoken(ScrollingPane.spoken(model.config.resolvedBool(path, in: scope) ?? true)))
     }
 
     /// The SmartShift threshold: how fast a scroll frees the wheel.

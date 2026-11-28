@@ -88,7 +88,6 @@ import Testing
         #expect(offProfile.horizontalSpeed == 1.0)
         #expect(offProfile.acceleration == 0.0)
         #expect(offProfile.smoothing == .zero)
-        #expect(offProfile.shiftScrollsHorizontally == false)
         #expect(offProfile.invertVertical == false)
         #expect(offProfile.invertHorizontal == false)
 
@@ -121,7 +120,7 @@ import Testing
         env.appUnderPointer = { "COM.VALVESOFTWARE.DOTA2" }  // regardless of case
         let config = try SessionHarness.config("""
             {"scrollWheel": {"inverted": true}, "thumbWheel": {"inverted": true},
-             "smoothScroll": {"speed": 2.0, "acceleration": 2.0, "smoothingMs": 300, "shiftScrollsHorizontally": true},
+             "smoothScroll": {"speed": 2.0, "acceleration": 2.0, "smoothingMs": 300},
              "apps": {"com.valvesoftware.dota2": {"enabled": false}}}
             """)
         let h = try await SessionHarness(config: config, environment: env)
@@ -129,7 +128,6 @@ import Testing
         let profile = h.session.profileUnderPointer()
         #expect(profile.speed == 1 && profile.horizontalSpeed == 1 && profile.acceleration == 0)
         #expect(profile.smoothing == .zero)
-        #expect(!profile.shiftScrollsHorizontally)
         #expect(profile.invertVertical && profile.invertHorizontal)
     }
 

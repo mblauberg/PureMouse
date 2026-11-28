@@ -26,7 +26,15 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
+  modifiers: Modifiers
+    scroll: [3]
+      command: actions
+        actions: (up: Action, down: Action)
+          up: zoomIn
+          down: zoomOut
+      option: slow
+      shift: sideways
+    isConfigured: true
   buttons: [4]
     back: action
       action: navigateBack
@@ -109,7 +117,15 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
+      modifiers: Modifiers
+        scroll: [3]
+          command: actions
+            actions: (up: Action, down: Action)
+              up: zoomIn
+              down: zoomOut
+          option: slow
+          shift: sideways
+        isConfigured: true
       buttons: {83, 86}
       setsButtons: true
       setsThumbWheel: false
@@ -149,7 +165,15 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
+      modifiers: Modifiers
+        scroll: [3]
+          command: actions
+            actions: (up: Action, down: Action)
+              up: zoomIn
+              down: zoomOut
+          option: slow
+          shift: sideways
+        isConfigured: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: false
@@ -192,7 +216,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [4]
     back: action
       action: open
@@ -256,7 +279,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: runShortcut
@@ -300,6 +322,108 @@ config: Config
 error: buttons.back.runShortcut: expected a Shortcut's name, as the Shortcuts app shows it
 validate: buttons.back.runShortcut: expected a Shortcut's name, as the Shortcuts app shows it
 
+### ok-modifiers
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: nil
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+  modifiers: Modifiers
+    scroll: [2]
+      control: actions
+        actions: (up: Action, down: Action)
+          up: none
+          down: appExpose
+      option: slow
+    isConfigured: true
+  buttons: [3]
+    back: action
+      action: navigateBack
+    forward: action
+      action: navigateForward
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [3]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+    83: action
+      action: navigateBack
+    86: action
+      action: navigateForward
+  unknownButtons: [0]
+  apps: [1]
+    com.apple.safari: AppSettings
+      enabled: true
+      bindings: [3]
+        195: gesture
+          gesture: Gesture
+            click: missionControl
+            up: missionControl
+            down: appExpose
+            left: spaceLeft
+            right: spaceRight
+            scroll: nil
+        83: action
+          action: navigateBack
+        86: action
+          action: navigateForward
+      thumbWheel: ThumbWheel
+        inverted: nil
+        reversed: false
+        mode: scroll
+        step: 3
+      smoothScroll: SmoothScroll
+        enabled: true
+        speed: 1.0
+        horizontalSpeed: 1.0
+        acceleration: 1.0
+        smoothingMs: 125.0
+      modifiers: Modifiers
+        scroll: [3]
+          command: actions
+            actions: (up: Action, down: Action)
+              up: previousTab
+              down: nextTab
+          control: actions
+            actions: (up: Action, down: Action)
+              up: none
+              down: appExpose
+          option: slow
+        isConfigured: true
+      buttons: {}
+      setsButtons: false
+      setsThumbWheel: false
+      setsSmoothScroll: false
+      setsModifiers: true
+  warnings: [0]
+
+### err-modifiers-unknown-key
+error: modifiers.fn: unknown modifier key; use shift, option, command or control
+validate: modifiers.fn: unknown modifier key; use shift, option, command or control
+
 ### ok-buttons-hold-and-scroll
 config: Config
   dpi: nil
@@ -312,7 +436,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: gesture
       gesture: Gesture
@@ -436,7 +559,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -624,7 +746,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -684,7 +805,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {83}
       setsButtons: true
       setsThumbWheel: false
@@ -704,7 +824,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -764,7 +883,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: false
@@ -783,7 +901,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -831,7 +948,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -879,7 +995,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {195}
       setsButtons: true
       setsThumbWheel: false
@@ -905,7 +1020,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 300.0
-    shiftScrollsHorizontally: true
   buttons: [4]
     back: action
       action: navigateBack
@@ -974,7 +1088,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 300.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1007,7 +1120,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 300.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1049,7 +1161,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 300.0
-        shiftScrollsHorizontally: true
       buttons: {195, 196, 83}
       setsButtons: true
       setsThumbWheel: false
@@ -1085,7 +1196,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 300.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1111,7 +1221,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1174,7 +1283,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1208,7 +1316,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1242,7 +1349,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1276,7 +1382,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1302,7 +1407,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1365,7 +1469,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1399,7 +1502,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: true
@@ -1433,7 +1535,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {83}
       setsButtons: true
       setsThumbWheel: false
@@ -1452,7 +1553,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1512,7 +1612,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: false
@@ -1531,7 +1630,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1591,7 +1689,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: false
       setsThumbWheel: false
@@ -1622,7 +1719,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 125.0
-        shiftScrollsHorizontally: true
       buttons: {}
       setsButtons: true
       setsThumbWheel: true
@@ -1650,7 +1746,6 @@ config: Config
     horizontalSpeed: 10.0
     acceleration: 10.0
     smoothingMs: 2000.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1701,7 +1796,6 @@ config: Config
     horizontalSpeed: 0.1
     acceleration: 0.0
     smoothingMs: 0.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1749,7 +1843,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [5]
     0x53: action
       action: none
@@ -1813,7 +1906,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [6]
     back: action
       action: navigateBack
@@ -1870,7 +1962,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1918,7 +2009,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -1966,7 +2056,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [4]
     back: action
       action: navigateBack
@@ -2032,7 +2121,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [6]
     00fd: action
       action: mute
@@ -2102,7 +2190,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [5]
     back: action
       action: playPause
@@ -2158,7 +2245,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [6]
     back: action
       action: navigateBack
@@ -2208,7 +2294,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [6]
     0xzz: action
       action: none
@@ -2268,7 +2353,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [4]
     back: action
       action: navigateBack
@@ -2320,7 +2404,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2376,7 +2459,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2424,7 +2506,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2484,7 +2565,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 350.0
-    shiftScrollsHorizontally: true
   buttons: [5]
     0x00fd: action
       action: cycleDPI
@@ -2556,7 +2636,6 @@ config: Config
         horizontalSpeed: 1.0
         acceleration: 1.0
         smoothingMs: 350.0
-        shiftScrollsHorizontally: true
       buttons: {195, 83}
       setsButtons: true
       setsThumbWheel: true
@@ -2575,7 +2654,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2623,7 +2701,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2674,7 +2751,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2725,7 +2801,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2776,7 +2851,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2824,7 +2898,6 @@ config: Config
     horizontalSpeed: 2.5
     acceleration: 3.0
     smoothingMs: 200.0
-    shiftScrollsHorizontally: false
   buttons: [3]
     back: action
       action: navigateBack
@@ -2872,7 +2945,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2920,7 +2992,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -2972,7 +3043,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3024,7 +3094,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3079,7 +3148,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3131,7 +3199,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3186,7 +3253,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3241,7 +3307,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3300,7 +3365,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3355,7 +3419,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3403,7 +3466,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
@@ -3451,7 +3513,6 @@ config: Config
     horizontalSpeed: 1.0
     acceleration: 1.0
     smoothingMs: 125.0
-    shiftScrollsHorizontally: true
   buttons: [3]
     back: action
       action: navigateBack
