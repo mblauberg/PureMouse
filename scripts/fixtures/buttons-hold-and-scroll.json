@@ -1,0 +1,9 @@
+{
+  "buttons": {
+    "back": { "click": "navigateBack", "scroll": { "up": "volumeUp", "down": "mute" } },
+    "forward": { "click": "navigateForward", "scroll": "spaces" }
+  },
+  "apps": {
+    "com.apple.Safari": { "buttons": { "forward": { "scroll": "tabs" } } }
+  }
+}

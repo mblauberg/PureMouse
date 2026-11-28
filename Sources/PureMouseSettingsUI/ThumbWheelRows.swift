@@ -365,7 +365,7 @@ struct ThumbWheelRows: View {
     private func choose(_ entry: PickerEntry, for target: BindingTarget, current: ButtonAction) {
         switch entry.kind {
         case .set(let action): apply(action, to: target)
-        case .gesture, .trigger: break
+        case .gesture, .holdAndScroll, .trigger: break
         case .editor(let kind):
             DispatchQueue.main.async { sheet = SheetRequest(kind: kind, target: target, current: current) }
         }

@@ -4,7 +4,8 @@ import SwiftUI
 /// A button's rows on Mouse › Buttons (All Mice or one mouse) and on an app's Buttons (#158, ADR 24).
 /// The pop-up always holds the click. Double-click and Hold are child rows under one disclosure
 /// triangle, there only once wanted (More Ways to Press, at the foot of the click's picker) or once
-/// they do something; Hold and Move's directions sit under its Hold row. Collapsed, the row's
+/// they do something; Hold and Move's directions, or Hold and Scroll's value, sit under its Hold
+/// row. Collapsed, the row's
 /// caption sums them up; expanded, the rows replace it.
 struct TriggerRows: View {
     let key: String
@@ -22,6 +23,9 @@ struct TriggerRows: View {
     let offersMouseDefault: Bool
     /// The live double-click interval, for the Double-click row's caption.
     let doubleClickMs: Int
+    /// What each notch does while Hold and Scroll is Custom (`ConfigTree.holdScrollActions`), for
+    /// the Scroll up and Scroll down rows.
+    var scrollActions: (up: ButtonAction, down: ButtonAction) = (.named("none"), .named("none"))
     var scope = ConfigScope.global
     /// The bundle ID of the app whose pack actions the pickers offer (an app's page).
     var app: String?
@@ -109,7 +113,90 @@ struct TriggerRows: View {
         .padding(.leading, childIndent)
         if child.name == "hold" {
             ForEach(state.directions, id: \.name) { direction in directionRow(direction) }
+            holdScrollRows
         }
+    }
+
+    // MARK: Hold and Scroll
+
+    /// Hold and Scroll's child row, while the Hold row is that form (here or wider), and for Custom
+    /// the Scroll up and Scroll down rows under it.
+    @ViewBuilder
+    private var holdScrollRows: some View {
+        let reading = HoldScrollChoice.reading(of: state)
+        if let effective = reading.effective {
+            let target = BindingTarget(button: key, direction: "hold")
+            let title = HoldScrollChoice.title
+            let spoken = BindingTarget(button: key, direction: "scroll").title + spokenSuffix
+            let value = source.map {
+                InheritedValue(own: reading.own, inherited: reading.inherited ?? effective, source: $0)
+            }
+            let note = value?.note { choose(Self.sameAs, target, state.hold.own) }
+            LabeledContent {
+                if let value {
+                    InheritedPicker(title: spoken, value: value, options: HoldScrollChoice.menu,
+                                    label: { HoldScrollChoice.label($0) }) { new in
+                        if let new { chooseHoldScroll(new, target) } else { choose(Self.sameAs, target, state.hold.own) }
+                    }
+                } else {
+                    // The house pop-up: a bare `Picker` draws the stepper-style control and speaks
+                    // its title twice.
+                    PopUpMenu(text: HoldScrollChoice.label(effective)) {
+                        Picker(spoken, selection: Binding(get: { effective }, set: { chooseHoldScroll($0, target) })) {
+                            ForEach(HoldScrollChoice.menu, id: \.self) { Text(HoldScrollChoice.label($0)).tag($0) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    }
+                    .accessibilityLabel(spoken)
+                    .accessibilityValue(HoldScrollChoice.label(effective))
+                }
+            } label: {
+                RowLabel(title, note: note, spokenTitle: spoken)
+            }
+            .overridable(note, help: nil)
+            .padding(.leading, childIndent + 16)
+            if reading.isCustom {
+                ForEach(HoldScrollChoice.directions, id: \.self) { direction in scrollActionRow(direction) }
+            }
+        }
+    }
+
+    /// A value chosen in Hold and Scroll's pop-up, written as the Hold row's own.
+    private func chooseHoldScroll(_ value: String, _ target: BindingTarget) {
+        let action = ButtonAction.holdAndScroll(value)
+        choose(PickerEntry(id: "holdAndScroll.\(value)", label: HoldScrollChoice.label(value), group: nil, kind: .set(action)),
+               target, state.hold.own)
+    }
+
+    /// Scroll up or Scroll down, a pop-up of actions as the thumb wheel's Turn left and Turn right.
+    @ViewBuilder
+    private func scrollActionRow(_ direction: String) -> some View {
+        let target = BindingTarget(button: key, direction: HoldScrollChoice.trigger(direction))
+        let action = direction == "up" ? scrollActions.up : scrollActions.down
+        let id = "\(key).\(target.direction ?? "")"
+        LabeledContent {
+            ActionButton(
+                action: action,
+                allowsDefault: false,
+                allowsGesture: false,
+                isPresented: Binding(get: { presented == id }, set: { open in
+                    presented = open ? id : nil
+                    if open { opened(target) }
+                }),
+                choose: { entry in pick(entry, for: target, current: action) },
+                accessibilityName: target.title + spokenSuffix,
+                sameAsInherited: nil,
+                spokenInherited: nil,
+                source: source ?? InheritedScope.mouseSettings,
+                scope: scope,
+                // Kit takes a while-held action only as a click or a hold.
+                row: PickerEntry.Row(trigger: HoldScrollChoice.trigger(direction), allowsWhileHeld: false),
+                app: app)
+        } label: {
+            RowLabel(HoldScrollChoice.directionTitle(direction), spokenTitle: target.title + spokenSuffix)
+        }
+        .padding(.leading, childIndent + 32)
     }
 
     @ViewBuilder
@@ -159,7 +246,7 @@ struct TriggerRows: View {
             expanded.insert(key)
             let id = "\(key).\(trigger)"
             DispatchQueue.main.async { presented = id }
-        case .gesture:
+        case .gesture, .holdAndScroll:
             expanded.insert(key)
             choose(entry, BindingTarget(button: key, direction: "hold"), current)
         case .set(let action):

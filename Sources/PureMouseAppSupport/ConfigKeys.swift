@@ -123,7 +123,7 @@ extension ConfigTree {
         case .named(let name): set(name, at: path, in: scope)
         case .keys, .run, .open, .runShortcut, .haptic: set(binding.json, at: path, in: scope)
         case .gesture: bindHoldAndMove(button, in: scope)
-        case .holdAndScroll: break  // a hold form, not a binding of its own
+        case .holdAndScroll: break  // a hold form (`bindTrigger`), not a binding of its own
         }
     }
 
