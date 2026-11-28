@@ -44,12 +44,16 @@ final class ScrollEngine {
     private let clock: FrameClock
     /// Where whole-pixel scrolls go, as `dx`, `dy`.
     private let post: (Int, Int) -> Void
+    /// The time a movement arrives, for acceleration and bursts; a replay supplies its own.
+    private let now: () -> ContinuousClock.Instant
 
     init(profile: Profile, clock: FrameClock, post: @escaping (Int, Int) -> Void,
-         naturalScrolling: @escaping () -> Bool = { SystemScrollSettings.naturalScrolling }) {
+         naturalScrolling: @escaping () -> Bool = { SystemScrollSettings.naturalScrolling },
+         now: @escaping () -> ContinuousClock.Instant = { .now }) {
         self.profile = profile
         self.clock = clock
         self.post = post
+        self.now = now
         readNaturalScrolling = naturalScrolling
         self.naturalScrolling = naturalScrolling()
         // Smoothing is the time the glide takes to come to rest, about three time constants.
@@ -64,7 +68,7 @@ final class ScrollEngine {
     /// Main-wheel movement in device units: `perNotch` per notch, positive away from the user.
     /// Hold and Scroll turns it `sideways` or scales its distance (`scale`, Scroll Slowly).
     func wheel(_ units: Int, perNotch: Int, sideways: Bool = false, scale: Double = 1) {
-        let now = ContinuousClock.now
+        let now = self.now()
         beginBurstIfIdle(now)
         // Classic direction: positive scrolls content toward its top.
         let notches = Double(units) / Double(perNotch) * direction(inverted: profile.invertVertical)
@@ -80,7 +84,7 @@ final class ScrollEngine {
     /// Thumb-wheel movement in device units, `perRotation` per full turn. The raw sign already
     /// matches the horizontal axis (positive scrolls content toward its left edge).
     func thumb(_ units: Int, perRotation: Int, nativeSteps: Int) {
-        let now = ContinuousClock.now
+        let now = self.now()
         beginBurstIfIdle(now)
         let rotations = Double(units) / Double(perRotation) * direction(inverted: profile.invertHorizontal)
         // Accelerate on the wheel's native detents so both wheels share one speed scale.

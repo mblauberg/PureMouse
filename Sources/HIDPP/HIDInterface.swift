@@ -82,6 +82,8 @@ public final class HIDInterface: HIDPPTransport {
 public final class HIDMonitor {
     public var onAttach: ((HIDInterface) -> Void)?
     public var onDetach: ((HIDInterface) -> Void)?
+    /// Sees every HID++ report before its interface routes it: `puremouse record` listens here.
+    public var onReport: ((HIDInterface, Report) -> Void)?
     public private(set) var interfaces: [HIDInterface] = []
 
     private let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -145,7 +147,9 @@ public final class HIDMonitor {
     }
 
     private func received(_ report: Report, from device: IOHIDDevice) {
-        interfaces.first { $0.device == device }?.deliver(report)
+        guard let interface = interfaces.first(where: { $0.device == device }) else { return }
+        onReport?(interface, report)
+        interface.deliver(report)
     }
 }
 
