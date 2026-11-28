@@ -115,8 +115,13 @@ Synthetic scrolls skip the system's natural-scrolling flip, so `ScrollEngine` ap
 re-reading the setting at the start of each burst.
 
 The wheels are diverted only when PureMouse can post events (Accessibility); diverting without it
-silences them. Both are diverted when any scope (global or an app) scrolls smoothly, and the
-thumb wheel alone when any scope gives it actions (`Session.applyWheels`). Where the scope in effect
+silences them. Both are diverted when any scope (global or an app) scrolls smoothly or binds Hold
+and Scroll (`Session.holdScrolls`), and the thumb wheel alone when any scope gives it actions
+(`Session.applyWheels`). While a button whose plan is Hold and Scroll (`PressPlan.Hold.scroll`) is
+held, its main-wheel movement goes to `Session.heldWheel` instead of the engine: the first movement
+marks the press done, so its release does not click; a pair steps through a `ThumbStepper` with the
+thumb wheel's pacing, one action per notch, and sideways and slow go through `ScrollEngine.wheel`.
+The hold ends at the release and whenever held buttons are dropped (`dropHeld`). Where the scope in effect
 does not scroll smoothly, a diverted wheel still scrolls, with zero smoothing. Only the wheels a
 mouse has are taken over, each through its `Session.Wheel.feature`; a new wheel feature is a `Wheel`
 case, not a second list. Smooth scrolling needs a main wheel, 0x2121 else 0x2130

@@ -90,8 +90,13 @@ extension ConfigTree {
         return action == .mouseDefault && scope == .global ? .standard : action
     }
 
+    /// A trigger's JSON as its row reads it: `scroll` is Hold and Scroll, the rest actions.
+    static func triggerValue(_ json: Any?, _ trigger: String) -> ButtonAction {
+        trigger == "scroll" ? ButtonAction.holdAndScroll(json: json) ?? .standard : ButtonAction(json: json)
+    }
+
     public func gestureBinding(_ button: String, _ direction: String, in scope: ConfigScope = .global) -> ButtonAction {
-        ButtonAction(json: self[entryPrefix(for: scope) + ["buttons", buttonKey(button, in: scope), direction]])
+        Self.triggerValue(self[entryPrefix(for: scope) + ["buttons", buttonKey(button, in: scope), direction]], direction)
     }
 
     /// Binds a button to a bare action, which replaces its whole binding (the Click row writes
@@ -117,6 +122,7 @@ extension ConfigTree {
         case .named(let name): set(name, at: path, in: scope)
         case .keys, .run, .open, .haptic: set(binding.json, at: path, in: scope)
         case .gesture: bindHoldAndMove(button, in: scope)
+        case .holdAndScroll: break  // a hold form, not a binding of its own
         }
     }
 
@@ -137,9 +143,9 @@ extension ConfigTree {
             set(native ? [String: Any]() : ["click": bare], at: ["buttons", button], in: scope)
         }
         let own = self[entryPrefix(for: scope) + ["buttons", button]] as? [String: Any]
-        // A direction is Hold and Move, the hold form that replaces `hold`.
-        if Gesture.directions.contains(direction), binding != .standard, own?["hold"] != nil {
-            set(nil, at: ["buttons", button, "hold"], in: scope)
+        // A direction is Hold and Move, the hold form that replaces `hold` and `scroll`.
+        if Gesture.directions.contains(direction), binding != .standard {
+            for key in ["hold", "scroll"] where own?[key] != nil { set(nil, at: ["buttons", button, key], in: scope) }
         }
         switch binding {
         case .standard:
@@ -154,7 +160,7 @@ extension ConfigTree {
                 at: path, in: scope)
         case .named(let name): set(name, at: path, in: scope)
         case .keys, .run, .open, .haptic: set(binding.json, at: path, in: scope)
-        case .gesture, .mouseDefault: break
+        case .gesture, .mouseDefault, .holdAndScroll: break
         }
     }
 

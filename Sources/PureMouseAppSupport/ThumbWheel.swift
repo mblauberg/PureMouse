@@ -146,7 +146,7 @@ extension ButtonAction {
         case .run(let command): ["run": command]
         case .open(let spec): ["open": spec]
         case .haptic(let waveform): ["haptic": waveform]
-        case .standard, .mouseDefault, .gesture: "none"
+        case .standard, .mouseDefault, .gesture, .holdAndScroll: "none"
         }
     }
 }

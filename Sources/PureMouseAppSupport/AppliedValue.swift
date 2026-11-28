@@ -33,7 +33,7 @@ extension ConfigTree {
     /// level's): `.standard` when neither sets it.
     func resolvedGestureBinding(_ button: String, _ direction: String, in scope: ConfigScope) -> ButtonAction {
         guard scope.deviceKey != nil else { return gestureBinding(button, direction, in: scope) }
-        return ButtonAction(json: resolved(["buttons", button, direction], in: scope))
+        return Self.triggerValue(resolved(["buttons", button, direction], in: scope), direction)
     }
 
     /// The thumb wheel's choice as `scope` resolves it. A mouse's `action`, `left` or `right`

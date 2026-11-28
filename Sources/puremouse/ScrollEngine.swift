@@ -62,14 +62,15 @@ final class ScrollEngine {
     }
 
     /// Main-wheel movement in device units: `perNotch` per notch, positive away from the user.
-    func wheel(_ units: Int, perNotch: Int) {
+    /// Hold and Scroll turns it `sideways` or scales its distance (`scale`, Scroll Slowly).
+    func wheel(_ units: Int, perNotch: Int, sideways: Bool = false, scale: Double = 1) {
         let now = ContinuousClock.now
         beginBurstIfIdle(now)
         // Classic direction: positive scrolls content toward its top.
         let notches = Double(units) / Double(perNotch) * direction(inverted: profile.invertVertical)
-        let pixels = notches * Self.pixelsPerNotch * profile.speed
+        let pixels = notches * Self.pixelsPerNotch * profile.speed * scale
             * wheelAcceleration.gain(notches: notches, at: now)
-        if profile.shiftScrollsHorizontally, CGEventSource.flagsState(.combinedSessionState).contains(.maskShift) {
+        if sideways || profile.shiftScrollsHorizontally && CGEventSource.flagsState(.combinedSessionState).contains(.maskShift) {
             scroll(dx: pixels)  // shift + wheel up scrolls left, as on other platforms
         } else {
             scroll(dy: pixels)

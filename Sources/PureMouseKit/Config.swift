@@ -367,9 +367,9 @@ public struct Config: Decodable, Sendable {
         /// A trigger table. Named for the gesture object it grew from, which is the same table.
         case gesture(Gesture)
 
-        /// A trigger table: `click`, `doubleClick`, and one hold form, `hold` or the Hold and Move
-        /// directions (`up`, `down`, `left`, `right`). A trigger left out is `.none`, or, decoded
-        /// over a wider table, that table's (`init(_:base:)`).
+        /// A trigger table: `click`, `doubleClick`, and one hold form: `hold`, the Hold and Move
+        /// directions (`up`, `down`, `left`, `right`) or Hold and Scroll (`scroll`). A trigger left
+        /// out is `.none`, or, decoded over a wider table, that table's (`init(_:base:)`).
         public struct Gesture: Decodable, Sendable, Equatable {
             public var click: Action = .none
             /// The table names no click, here or in the wider table it is laid over: a quick tap
@@ -385,12 +385,15 @@ public struct Config: Decodable, Sendable {
             /// Fires once the button has been held `Config.holdMs`; while set, the click fires on
             /// release, and not at all after a hold.
             public var hold: Action = .none
+            /// Hold and Scroll: what the main wheel does while the button is held. The first wheel
+            /// movement claims the press, so the release does not click.
+            public var scroll: HoldScroll?
 
-            /// The table's keys. `scroll` (Hold and Scroll, #161) is reserved: a table naming it is
-            /// rejected rather than read as an action.
-            public static let triggers = ["click", "doubleClick", "hold", "up", "down", "left", "right"]
+            /// The table's keys.
+            public static let triggers = ["click", "doubleClick", "hold", "up", "down", "left", "right", "scroll"]
             public static let directions = ["up", "down", "left", "right"]
-            public static let reserved = ["scroll"]
+            /// The keys of the three hold forms; a table has one of them.
+            public static let holdForms = ["hold", "scroll"] + directions
 
             public init() {}
 
@@ -399,20 +402,20 @@ public struct Config: Decodable, Sendable {
             }
 
             /// The triggers `c` names, the rest from `base` (or none). A hold form replaces the
-            /// other: `hold` clears `base`'s directions and a direction clears its `hold`, since a
-            /// button has one hold form; `c` naming both is an error at `hold`.
+            /// others: `hold` clears `base`'s directions and `scroll`, a direction clears its `hold`
+            /// and `scroll`, and `scroll` clears both, since a button has one hold form; `c` naming
+            /// two is an error at the first of `hold` and `scroll` it names.
             init(_ c: KeyedDecodingContainer<AnyKey>, base: Gesture?) throws {
                 if let base { self = base }
                 for key in c.allKeys where !Self.triggers.contains(key.stringValue) {
-                    let detail = Self.reserved.contains(key.stringValue)
-                        ? "Hold and Scroll is not available yet"
-                        : "unknown trigger; use \(Self.triggers.joined(separator: ", "))"
-                    throw DecodingError.dataCorruptedError(forKey: key, in: c, debugDescription: detail)
+                    throw DecodingError.dataCorruptedError(forKey: key, in: c,
+                        debugDescription: "unknown trigger; use \(Self.triggers.joined(separator: ", "))")
                 }
                 let names = Set(c.allKeys.map(\.stringValue))
-                if names.contains("hold"), !names.isDisjoint(with: Self.directions) {
-                    throw DecodingError.dataCorruptedError(forKey: AnyKey("hold"), in: c,
-                        debugDescription: "a button has one hold form: remove hold, or up, down, left and right")
+                let forms = [names.contains("hold"), names.contains("scroll"), !names.isDisjoint(with: Self.directions)]
+                if forms.filter({ $0 }).count > 1 {
+                    throw DecodingError.dataCorruptedError(forKey: AnyKey(names.contains("hold") ? "hold" : "scroll"), in: c,
+                        debugDescription: "a button has one hold form: hold, scroll, or up, down, left and right")
                 }
                 func action(_ key: String, _ fallback: Action, whileHeld: Bool = false) throws -> Action {
                     guard let action = try c.decodeIfPresent(Action.self, forKey: AnyKey(key)) else { return fallback }
@@ -427,14 +430,22 @@ public struct Config: Decodable, Sendable {
                 doubleClick = try action("doubleClick", doubleClick)
                 if names.contains("hold") {
                     (up, down, left, right) = (.none, .none, .none, .none)
+                    scroll = nil
+                } else if names.contains("scroll") {
+                    (up, down, left, right) = (.none, .none, .none, .none)
+                    hold = .none
                 } else if !names.isDisjoint(with: Self.directions) {
                     hold = .none
+                    scroll = nil
                 }
                 hold = try action("hold", hold, whileHeld: true)
                 up = try action("up", up)
                 down = try action("down", down)
                 left = try action("left", left)
                 right = try action("right", right)
+                if names.contains("scroll") {
+                    scroll = try c.decode(HoldScroll.self, forKey: AnyKey("scroll"))
+                }
             }
 
             /// Whether a direction is set: the button is Hold and Move, held with its pointer
@@ -478,8 +489,72 @@ public struct Config: Decodable, Sendable {
         /// An object naming any trigger (or a reserved one) is a table; `Gesture` rejects any other
         /// key in it, naming that key.
         private static func isGesture(_ keys: [AnyKey]) -> Bool {
-            let tableKeys = Set(Gesture.triggers + Gesture.reserved)
+            let tableKeys = Set(Gesture.triggers)
             return keys.contains { tableKeys.contains($0.stringValue) }
+        }
+    }
+
+    /// Hold and Scroll (#161, ADR 24): what the main wheel does while a button is held. In JSON a
+    /// name, `volume`, `zoom`, `tabs`, `spaces` (the thumb wheel's pairs), `sideways` or `slow`, or
+    /// `{"up": action, "down": action}`. Up is the wheel turned away from you, whatever the scroll
+    /// direction settings: they turn scrolling, not actions.
+    public enum HoldScroll: Equatable, Decodable, Sendable {
+        /// One action per notch: `up` for each notch away from you, `down` for each toward you.
+        case actions(up: Action, down: Action)
+        /// The wheel scrolls sideways, as Shift and the wheel do.
+        case sideways
+        /// The wheel scrolls at `slowFactor` of its speed.
+        case slow
+
+        /// The wheel's distance while `slow`.
+        public static let slowFactor = 1.0 / 3
+
+        /// The named values. Up raises volume and zooms in; for tabs and Spaces up goes back (the
+        /// previous tab, the Space to the left), as scrolling up goes back through a page.
+        public static let named: [String: HoldScroll] = [
+            "volume": .actions(up: .volumeUp, down: .volumeDown),
+            "zoom": .actions(up: .zoomIn, down: .zoomOut),
+            "tabs": .actions(up: .previousTab, down: .nextTab),
+            "spaces": .actions(up: .spaceLeft, down: .spaceRight),
+            "sideways": .sideways,
+            "slow": .slow,
+        ]
+
+        /// The config name of a named value, or nil for `{up, down}` that names none.
+        public var name: String? { Self.named.first { $0.value == self }?.key }
+
+        public init(from decoder: Decoder) throws {
+            if let name = try? decoder.singleValueContainer().decode(String.self) {
+                guard let value = Self.named[name] else {
+                    throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                        debugDescription: "unknown scroll “\(name)”; use \(Self.named.keys.sorted().joined(separator: ", ")) or {\"up\": ..., \"down\": ...}"))
+                }
+                self = value
+                return
+            }
+            let c = try decoder.container(keyedBy: AnyKey.self)
+            for key in c.allKeys where !["up", "down"].contains(key.stringValue) {
+                throw DecodingError.dataCorruptedError(forKey: key, in: c, debugDescription: "use up and down")
+            }
+            func action(_ key: String) throws -> Action {
+                guard let action = try c.decodeIfPresent(Action.self, forKey: AnyKey(key)) else { return .none }
+                if action.isWhileHeld {
+                    throw DecodingError.dataCorruptedError(forKey: AnyKey(key), in: c,
+                        debugDescription: "\(action.name) works only as a button's click or hold")
+                }
+                return action
+            }
+            let up = try action("up"), down = try action("down")
+            guard up != .none || down != .none else {
+                throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                    debugDescription: "expected up, down or both"))
+            }
+            self = .actions(up: up, down: down)
+        }
+
+        /// The actions it can perform: a pair's, or none for scrolling.
+        public var actions: [Action] {
+            if case .actions(let up, let down) = self { [up, down] } else { [] }
         }
     }
 
