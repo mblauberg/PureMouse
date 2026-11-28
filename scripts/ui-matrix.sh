@@ -65,6 +65,7 @@ matrix=(
     "app-buttons         shots  PANE=apps APP=com.apple.Safari APP_SEGMENT=buttons"
     "app-forward-open    shots  PANE=apps APP=com.apple.Safari APP_SEGMENT=buttons EXPAND=forward"
     "app-scrolling       shots  PANE=apps APP=com.apple.Safari APP_SEGMENT=scrolling"
+    "app-modifiers-open  shots  PANE=apps APP=com.apple.Safari APP_SEGMENT=scrolling EXPAND=modifiers"
     "app-shortcut        shots  PANE=apps APP=com.apple.Safari SHORTCUT=middle"
     "all-views           ax"
 )

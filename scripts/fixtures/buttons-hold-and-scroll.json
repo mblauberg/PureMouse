@@ -3,7 +3,11 @@
     "back": { "click": "navigateBack", "scroll": { "up": "volumeUp", "down": "mute" } },
     "forward": { "click": "navigateForward", "scroll": "spaces" }
   },
+  "modifiers": { "option": { "scroll": "slow" } },
   "apps": {
-    "com.apple.Safari": { "buttons": { "forward": { "scroll": "tabs" } } }
+    "com.apple.Safari": {
+      "buttons": { "forward": { "scroll": "tabs" } },
+      "modifiers": { "command": { "scroll": "zoom" }, "control": { "scroll": { "up": "previousTab", "down": "nextTab" } } }
+    }
   }
 }
