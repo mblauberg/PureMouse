@@ -2,7 +2,7 @@ import PureMouseAppSupport
 import SwiftUI
 
 extension View {
-    /// Hosts the shortcut or command editor `request` asks for as a sheet over this view. The
+    /// Hosts the action editor `request` asks for as a sheet over this view. The
     /// editors are sheets wherever they open from, an app's page included (docs/ui-design.md,
     /// Disclosure).
     func actionEditorSheet(_ request: Binding<SheetRequest?>,
@@ -20,6 +20,7 @@ private struct ActionEditor: View {
         switch request.kind {
         case .shortcut: ShortcutSheet(request: request) { save(.keys($0), request.target) }
         case .command: CommandSheet(request: request) { save(.run($0), request.target) }
+        case .open: OpenSheet(request: request) { save(.open($0), request.target) }
         }
     }
 }

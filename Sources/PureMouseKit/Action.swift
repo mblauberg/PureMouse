@@ -1,7 +1,7 @@
 import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
-/// (`"missionControl"`) or an object with keys, run or haptic.
+/// (`"missionControl"`) or an object with keys, run, open or haptic.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -36,6 +36,8 @@ public enum Action: Equatable, Decodable, Sendable {
     case haptic(HapticWaveform)
     case keys(Keystroke)
     case run(String)
+    /// Opens an app, a file or folder, or a web address, as Finder would (`OpenTarget`).
+    case open(OpenTarget)
     /// Slows the pointer while its button is held: the live DPI drops to `dpi` (snapped to the
     /// mouse's steps), or to half the speed in effect when nil, and returns when the button is let
     /// go. Handled by the device session; only a click or a hold can be one (`isWhileHeld`).
@@ -69,6 +71,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .precisePointer: "precisePointer"
         case .keys: "keys"
         case .run: "run"
+        case .open: "open"
         case .haptic: "haptic"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
         }
@@ -100,13 +103,58 @@ public enum Action: Equatable, Decodable, Sendable {
             self = .keys(keystroke)
         } else if let command = try c.decodeIfPresent(String.self, forKey: AnyKey("run")) {
             self = .run(command)
+        } else if let spec = try c.decodeIfPresent(String.self, forKey: AnyKey("open")) {
+            guard let target = OpenTarget(spec) else {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("open"), in: c,
+                    debugDescription: "expected a bundle ID (com.apple.Notes), a path (~/Documents) or a web address (https://…)")
+            }
+            self = .open(target)
         } else if let waveform = try c.decodeIfPresent(HapticWaveform.self, forKey: AnyKey("haptic")) {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
             self = .precisePointer(dpi: dpi)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"haptic\": ...} or {\"precisePointer\": ...}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"haptic\": ...} or {\"precisePointer\": ...}"))
+        }
+    }
+}
+
+/// What an `open` action opens, read from its one string the way a person writes it: `://` means a
+/// web address, a leading `/` or `~` a file or folder, and anything else an app's bundle ID.
+public enum OpenTarget: Equatable, Sendable {
+    /// Any URL with a scheme and `://`, such as `https://example.com`; opened in its default app.
+    case address(String)
+    /// A file or folder; `~` stands for the home folder.
+    case path(String)
+    /// An app, by bundle ID (`com.apple.Notes`), wherever it is installed.
+    case app(String)
+
+    /// Nil for an empty spec, or one that is none of the three (a bundle ID is letters, digits,
+    /// hyphens and underscores in at least two parts joined by dots, so "Notes" is rejected rather
+    /// than failing on every press).
+    public init?(_ spec: String) {
+        let spec = spec.trimmingCharacters(in: .whitespacesAndNewlines)
+        if spec.contains("://") {
+            guard let scheme = spec.split(separator: ":", maxSplits: 1).first, !scheme.isEmpty,
+                  scheme.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "+-.".contains($0)) }),
+                  spec.count > scheme.count + 3 else { return nil }
+            self = .address(spec)
+        } else if spec.hasPrefix("/") || spec.hasPrefix("~") {
+            self = .path(spec)
+        } else {
+            let parts = spec.split(separator: ".", omittingEmptySubsequences: false)
+            guard parts.count >= 2, parts.allSatisfy({ part in
+                !part.isEmpty && part.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "-_".contains($0)) }
+            }) else { return nil }
+            self = .app(spec)
+        }
+    }
+
+    /// The string as the config writes it.
+    public var spec: String {
+        switch self {
+        case .address(let spec), .path(let spec), .app(let spec): spec
         }
     }
 }

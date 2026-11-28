@@ -4,10 +4,10 @@ import PureMouseKit
 
 extension Action {
     /// Whether performing it posts synthetic events (clicks, keys, scrolls, swipes), which needs
-    /// Accessibility. Device actions, `run` (a shell command) and `none` do not.
+    /// Accessibility. Device actions, `run` (a shell command), `open` and `none` do not.
     var postsEvents: Bool {
         switch self {
-        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .precisePointer: false
+        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .precisePointer: false
         default: true
         }
     }
@@ -74,6 +74,8 @@ enum SystemActions {
             keystroke.post()
         case .run(let command):
             run(command)
+        case .open(let target):
+            open(target)
         }
     }
 
@@ -116,6 +118,39 @@ enum SystemActions {
         }
     }
 
+    /// Opens `target` with `/usr/bin/open`, as Finder would, and returns at once. A failure (no app
+    /// with that bundle ID, no such file) is logged once, when `open` ends; its output is discarded.
+    private static func open(_ target: OpenTarget) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        process.arguments = openArguments(for: target)
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        let spec = target.spec
+        process.terminationHandler = { process in
+            if let message = exitMessage(spec, status: process.terminationStatus,
+                                         reason: process.terminationReason, verb: "open") {
+                Log.error(message)
+            }
+        }
+        do {
+            try process.run()
+        } catch {
+            Log.error("open \"\(shown(spec))\": \(error)")
+        }
+    }
+
+    /// `open`'s arguments for `target`. Each is one argument, never a shell word, and none can be
+    /// read as an option: a path starts with `/` once `~` is expanded, an address with its scheme,
+    /// and a bundle ID follows `-b`.
+    nonisolated static func openArguments(for target: OpenTarget) -> [String] {
+        switch target {
+        case .address(let address): [address]
+        case .path(let path): [(path as NSString).expandingTildeInPath]
+        case .app(let bundleID): ["-b", bundleID]
+        }
+    }
+
     /// `/bin/sh -c command` with stdout and stderr on /dev/null: a command's output must not reach
     /// the daemon's log, which only the daemon's own writes are counted and rotated by.
     nonisolated static func shell(_ command: String) -> Process {
@@ -127,14 +162,15 @@ enum SystemActions {
         return process
     }
 
-    /// The log line for a command that ended badly, or nil when it exited 0.
+    /// The log line for a command (or, with `verb` "open", what `open` was given) that ended badly,
+    /// or nil when it exited 0.
     nonisolated static func exitMessage(_ command: String, status: Int32,
-                                        reason: Process.TerminationReason) -> String? {
+                                        reason: Process.TerminationReason, verb: String = "run") -> String? {
         switch reason {
         case .exit where status == 0: nil
-        case .exit: "run \"\(shown(command))\" exited \(status)"
-        case .uncaughtSignal: "run \"\(shown(command))\" ended by signal \(status)"
-        @unknown default: "run \"\(shown(command))\" ended (\(status))"
+        case .exit: "\(verb) \"\(shown(command))\" exited \(status)"
+        case .uncaughtSignal: "\(verb) \"\(shown(command))\" ended by signal \(status)"
+        @unknown default: "\(verb) \"\(shown(command))\" ended (\(status))"
         }
     }
 

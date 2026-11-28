@@ -46,11 +46,63 @@ struct BindingTarget: Hashable {
 }
 
 struct SheetRequest: Identifiable {
-    enum Kind { case shortcut, command }
+    /// An action with an editor of its own, in the picker's Custom section in this order. A new
+    /// one is a case here, its editor in `ActionEditor`, and its `ButtonAction`.
+    enum Kind: CaseIterable {
+        case shortcut, command, open
+
+        /// The picker entry's id, which is also the action's config key.
+        var entryID: String {
+            switch self {
+            case .shortcut: "keys"
+            case .command: "run"
+            case .open: "open"
+            }
+        }
+
+        var entryLabel: String {
+            switch self {
+            case .shortcut: "Keyboard Shortcut…"
+            case .command: "Run Command…"
+            case .open: OpenSheet.title + "…"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .shortcut: "keyboard"
+            case .command: "terminal"
+            case .open: "arrow.up.forward.app"
+            }
+        }
+
+        /// Whether `action` is this editor's, so the picker marks the entry and the editor starts from it.
+        func edits(_ action: ButtonAction) -> Bool { value(of: action) != nil }
+
+        /// What the editor starts from: `action`'s own value when it is this kind's, else nothing.
+        func value(of action: ButtonAction) -> String? {
+            switch (self, action) {
+            case (.shortcut, .keys(let spec)), (.command, .run(let spec)), (.open, .open(let spec)): spec
+            default: nil
+            }
+        }
+    }
+
     let kind: Kind
     let target: BindingTarget
     let initial: String
     var id: String { "\(kind)\(target.app ?? "")\(target.button)\(target.direction ?? "")" }
+
+    init(kind: Kind, target: BindingTarget, initial: String) {
+        self.kind = kind
+        self.target = target
+        self.initial = initial
+    }
+
+    /// The editor for `kind`, starting from `current` when it is that kind's action.
+    init(kind: Kind, target: BindingTarget, current: ButtonAction) {
+        self.init(kind: kind, target: target, initial: kind.value(of: current) ?? "")
+    }
 }
 
 /// Records a keyboard shortcut. The recorder leads; typing it as the config spells it is behind
@@ -357,5 +409,86 @@ struct CommandSheet: View {
         .padding(20)
         .frame(width: 400)
         .onAppear { command = request.initial }
+    }
+}
+
+/// Edits what an Open action opens: an app, a file or folder, or a web address (`OpenTarget`).
+/// Choose… picks an app, file or folder in the standard open panel; an address is typed.
+struct OpenSheet: View {
+    static let title = "Open"
+    static let prompt = "com.apple.Notes, ~/Documents or https://…"
+    static let caption = "An app, file, folder or web address. Choose an app to open it wherever it's installed."
+    static let invalid = "Enter an app's bundle ID, a path that starts with / or ~, or a web address."
+
+    let request: SheetRequest
+    let save: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var spec = ""
+
+    private var trimmed: String { spec.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var isValid: Bool { OpenTarget(trimmed) != nil }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Self.title).font(.headline)
+                Text(request.target.subtitle).foregroundStyle(.secondary)
+            }
+            HStack {
+                TextField(Self.prompt, text: $spec)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("App, file, folder or web address")
+                Button("Choose…") { choose() }
+                    .accessibilityLabel("Choose an app, file or folder")
+            }
+            if trimmed.isEmpty || isValid {
+                Text(Self.caption)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Label {
+                    Text(Self.invalid)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(trimmed)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(!isValid)
+            }
+        }
+        .padding(20)
+        .frame(width: 400)
+        .onAppear { spec = request.initial }
+    }
+
+    /// The open panel, as a window of its own: a sheet never opens from a sheet
+    /// (docs/ui-design.md, Disclosure).
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Choose"
+        panel.message = "Choose an app, file or folder to open."
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        spec = Self.spec(for: url)
+    }
+
+    /// An app by its bundle ID, so it opens wherever it is installed later; anything else by its
+    /// path, with `~` for the home folder.
+    static func spec(for url: URL) -> String {
+        if url.pathExtension == "app", let id = Bundle(url: url)?.bundleIdentifier, OpenTarget(id) != nil { return id }
+        return Format.tildePath(url.path)
     }
 }

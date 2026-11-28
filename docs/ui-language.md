@@ -131,6 +131,7 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | Thumb wheel steps per action | Turn distance; caption says what it does ("How far to turn before the action repeats.") | Turn per action, "wheel steps" |
 | Scroll acceleration | a strength, shown without a unit (Off … Strong) | "1.0×" |
 | A shell command bound to a control | Run Command (action and sheet title; "Run Command…" in the picker) | Run Shell Command |
+| Opening an app, file, folder or web address | Open (sheet title; "Open…" in the picker); a row reads "Open: Notes", "Open: Downloads", "Open: example.com"; the sheet's button is Choose… | Launch, Open App, Open URL |
 | Capturing a shortcut | Record Shortcut, then "Recording…" while it listens; "Enter as Text…" (a button, which then shows the text field) for typing | "Click to record", "Or enter it" |
 | Thumb wheel actions the other way round | Swap directions ("Swaps what turning left and right does."); an app's page shows it as "Swap directions" under Scrolling | Reverse direction (for actions), Reversed, Normal direction |
 | SmartShift threshold | Switches at (Slower … Faster) | Threshold, Sooner/Later |
@@ -168,7 +169,7 @@ code says, so "Run Command" stays until Run Script… replaces it.
 | Modifier plus wheel | Modifier Keys (section); rows Shift, Option, Command, Control; values Normal Scrolling, Scroll Sideways, Scroll Slowly, Zoom, Volume … | modifier scroll |
 | Debounce | Ignore repeated clicks ("For a worn button that clicks twice.") | debounce, chatter |
 | Host switching | Switch to Computer 2 (the command; the status words are in the Glossary) | host, channel, slot |
-| New actions | Open…, Run Shortcut…, Menu Item…, Insert Text…, Run Script… (AppleScript \| Shell), Sequence… (Add Step, Wait), Action Ring… | Run Command, Type Text, Launch, Macro, Workflow |
+| New actions | Run Shortcut…, Menu Item…, Insert Text…, Run Script… (AppleScript \| Shell), Sequence… (Add Step, Wait), Action Ring… | Run Command, Type Text, Launch, Macro, Workflow |
 | Receiver | Logi Bolt receiver, Unifying receiver; Pair a Mouse…, Unpair… | dongle, link |
 
 Picker actions use verbs and never "toggle" ("Mute or Unmute Microphone"). Captions state the cost

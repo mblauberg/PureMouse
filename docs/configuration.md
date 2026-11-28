@@ -395,8 +395,21 @@ and right. Existing directions are kept.
 `navigateBack`, `navigateForward`, `toggleScrollMode`, `cycleDPI`, `playPause`, `nextTrack`,
 `previousTrack`, `volumeUp`, `volumeDown`, `mute`, `middleClick`, `brightnessUp`, `brightnessDown`,
 `nextTab`, `previousTab`, `zoomIn`, `zoomOut`, `precisePointer`, `dragLock`, `none`,
-`{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"haptic": "sharpStateChange"}`,
-`{"precisePointer": 400}`.
+`{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
+`{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`.
+
+`open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
+one string says which: one with `://` is a web address (`"https://example.com"`, or another app's
+link such as `"obsidian://open?vault=Notes"`), one that starts with `/` or `~` a file or folder
+(`"~/Downloads"`), and anything else an app's bundle ID (`"com.apple.Notes"`, which opens the app
+wherever it is installed; `puremouse app` prints the bundle IDs). A value that is none of these,
+such as `"Notes"`, is a config error naming the field (`buttons.back.open`). It works wherever an
+action does (a button, a trigger, a Hold and Move direction, the thumb wheel's `left` and `right`,
+in every scope), needs no Accessibility, and is run as `/usr/bin/open` with the value as one
+argument, never through a shell. If `open` fails (no app with that bundle ID, no such file), the
+log says so once with its first 80 characters. Settings writes it from **Open…** in a button's
+action picker: type the value, or **Choose…** an app (saved as its bundle ID), file or folder (saved
+as its path, with `~` for your home folder).
 
 `run` starts the command with `/bin/sh -c`, as you, and does not wait for it. Its output is
 discarded; a command that exits non-zero is logged once with its first 80 characters and its exit

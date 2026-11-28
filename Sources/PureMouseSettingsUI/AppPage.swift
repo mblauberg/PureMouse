@@ -184,13 +184,9 @@ struct AppPage: View {
         case .set(let action): apply(action, to: target)
         case .gesture: apply(.gesture, to: target)
         case .trigger: break  // `TriggerRows` adds the row
-        case .shortcut:
-            let initial = if case .keys(let spec) = current { spec } else { "" }
+        case .editor(let kind):
             // Let the picker's popover close before the editor's sheet opens.
-            DispatchQueue.main.async { editor = SheetRequest(kind: .shortcut, target: target, initial: initial) }
-        case .command:
-            let initial = if case .run(let command) = current { command } else { "" }
-            DispatchQueue.main.async { editor = SheetRequest(kind: .command, target: target, initial: initial) }
+            DispatchQueue.main.async { editor = SheetRequest(kind: kind, target: target, current: current) }
         }
     }
 

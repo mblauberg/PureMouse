@@ -115,9 +115,7 @@ extension ConfigTree {
         // no wider scope, so there the key is just removed (above).
         case .mouseDefault: set(Config.Binding.nativeValue, at: path, in: scope)
         case .named(let name): set(name, at: path, in: scope)
-        case .keys(let spec): set(["keys": spec], at: path, in: scope)
-        case .run(let command): set(["run": command], at: path, in: scope)
-        case .haptic(let waveform): set(["haptic": waveform], at: path, in: scope)
+        case .keys, .run, .open, .haptic: set(binding.json, at: path, in: scope)
         case .gesture: bindHoldAndMove(button, in: scope)
         }
     }
@@ -155,9 +153,7 @@ extension ConfigTree {
             set((own?.keys.filter { $0 != direction } ?? []).isEmpty || defaultsSet(direction, of: button) ? "none" : nil,
                 at: path, in: scope)
         case .named(let name): set(name, at: path, in: scope)
-        case .keys(let spec): set(["keys": spec], at: path, in: scope)
-        case .run(let command): set(["run": command], at: path, in: scope)
-        case .haptic(let waveform): set(["haptic": waveform], at: path, in: scope)
+        case .keys, .run, .open, .haptic: set(binding.json, at: path, in: scope)
         case .gesture, .mouseDefault: break
         }
     }

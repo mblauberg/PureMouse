@@ -366,12 +366,8 @@ struct ThumbWheelRows: View {
         switch entry.kind {
         case .set(let action): apply(action, to: target)
         case .gesture, .trigger: break
-        case .shortcut:
-            let initial = if case .keys(let spec) = current { spec } else { "" }
-            DispatchQueue.main.async { sheet = SheetRequest(kind: .shortcut, target: target, initial: initial) }
-        case .command:
-            let initial = if case .run(let command) = current { command } else { "" }
-            DispatchQueue.main.async { sheet = SheetRequest(kind: .command, target: target, initial: initial) }
+        case .editor(let kind):
+            DispatchQueue.main.async { sheet = SheetRequest(kind: kind, target: target, current: current) }
         }
     }
 
