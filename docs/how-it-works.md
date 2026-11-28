@@ -122,7 +122,9 @@ and the thumb wheel alone when any scope gives it actions (`Session.applyWheels`
 movement is offered to `Session.claimedWheel` before the engine: a held button's Hold and Scroll
 first, then the modifier key held alone (`Session.modifierWheel`), read from the session's combined
 keyboard state at that movement (`ModifierKeys.held`), so nothing listens for keys in between, and
-looked up in the app under the pointer only while a key is held. The built-in Shift entry applies
+looked up in the app under the pointer only while a key is held, once per movement: the entries
+are kept while the same key turns the wheel again within `Session.thumbGap`
+(`Session.modifierScope`), since the lookup asks the window server. The built-in Shift entry applies
 wherever the wheel already runs through PureMouse, and in no app PureMouse is off in. While a
 button whose plan is Hold and Scroll (`PressPlan.Hold.scroll`) is held, its main-wheel movement goes
 to `Session.heldWheel` instead of the engine: the first movement

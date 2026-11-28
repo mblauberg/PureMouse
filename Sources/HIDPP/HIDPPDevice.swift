@@ -45,6 +45,9 @@ public final class HIDPPDevice {
     }
 
     private var featureIndices: [UInt16: UInt8] = [0x0000: 0]
+    /// `featureIndices` the other way round, for routing every report the device sends
+    /// (`feature(at:)`) without a scan.
+    private var featureIDs: [UInt8: UInt16] = [0: 0x0000]
     private var absentFeatures: Set<UInt16> = []
     private var pending: Pending?
     private var nextSoftwareID: UInt8
@@ -163,6 +166,7 @@ public final class HIDPPDevice {
             throw HIDPPError.featureNotSupported(feature)
         }
         featureIndices[feature] = featureIndex
+        featureIDs[featureIndex] = feature
         return featureIndex
     }
 
@@ -176,7 +180,7 @@ public final class HIDPPDevice {
     /// The cached feature ID at `featureIndex`, for routing events. Only features already
     /// resolved through `featureIndex(of:)` are known.
     public func feature(at featureIndex: UInt8) -> UInt16? {
-        featureIndices.first { $0.value == featureIndex }?.key
+        featureIDs[featureIndex]
     }
 
     /// Whether the device has `feature`: false if it says not, throws if it does not answer.
