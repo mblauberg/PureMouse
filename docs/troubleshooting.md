@@ -33,6 +33,11 @@ the examples below call it `puremouse`.
   has that name, which must match the Shortcuts app exactly, or when the Shortcut stopped with an
   error. `shortcuts run "<name>"` in Terminal shows the Shortcuts tool's own message, and
   `shortcuts list` prints the names.
+- **A `text` (Insert Text) action types nothing, or the wrong thing:** it posts keyboard events, so
+  it needs Accessibility, and without it the button stays native. macOS blocks synthetic typing
+  while a password field has focus (secure input). A few apps, remote desktops and games ignore
+  typed text that arrives at once. Line breaks press Return and tabs press Tab, which an app may
+  treat as send or next field.
 - **A setting has no effect:** check the menu for a config error. A file that does not load leaves
   the previous settings in effect, and the error names the field.
 

@@ -427,7 +427,7 @@ touches.
   at feature index 0x41, on a receiver slot or a Bluetooth mouse, routes to its feature.
 - A control is diverted only if one of its bindings can be performed (`Session.bound`,
   `Config.Binding.isPerformable`): device actions, `run`, `open`, `runShortcut` and `none` always can; an action that
-  posts events (click, key, swipe, scroll, media) needs Accessibility; a gesture needs one
+  posts events (click, key, typed text, swipe, scroll, media) needs Accessibility; a gesture needs one
   direction that can act. Without the permission such a button stays native instead of being taken
   and doing nothing, and the log says so once. The permission is read once per process, so a grant
   restarts the daemon (`Daemon.pollPermissions`) and its new sessions divert as normal.

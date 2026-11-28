@@ -29,6 +29,12 @@ enum ConfigGoldenCorpus {
         ("err-buttons-run-shortcut-empty", #"""
 {"buttons": {"back": {"runShortcut": " "}}}
 """#),
+        ("ok-buttons-insert-text", #"""
+{"buttons": {"back": {"text": "Kind regards,\nMatt"}, "gesture": {"up": {"text": "Résumé ✨"}}}}
+"""#),
+        ("err-buttons-insert-text-empty", #"""
+{"buttons": {"back": {"text": ""}}}
+"""#),
         ("ok-buttons-hold-and-scroll", #"""
 {"buttons": {"back": {"click": "navigateBack", "scroll": "spaces"}, "forward": {"scroll": {"up": "volumeUp", "down": "mute"}}}}
 """#),

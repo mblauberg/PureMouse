@@ -164,6 +164,8 @@ An `open` action passes the app, file, folder or web address you wrote to `/usr/
 argument and without a shell; a failure is logged the same way. A `runShortcut` action passes the
 Shortcut's name to `/usr/bin/shortcuts run` the same way. Settings runs `/usr/bin/shortcuts list`
 when you open its **Run Shortcut…** editor, to offer your Shortcuts by name; the list is not kept.
+An Insert Text (`text`) action types the text you wrote in your config as keyboard events, in
+whichever app has focus; PureMouse keeps it only in your config and never logs it.
 
 ## What `puremouse probe` prints
 
