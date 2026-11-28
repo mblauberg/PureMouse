@@ -136,6 +136,9 @@ enum MenuAction {
     case setDPI(Int)
     /// Pointer Speed under `devices.<device>`, for that mouse only.
     case setDeviceDPI(Int, device: String)
+    /// Easy-Switch: moves the mouse with this device key (nil: the one mouse online, which has
+    /// none) to computer N, 1-based. The daemon sends it; the menu never opens the mouse.
+    case switchComputer(Int, device: String?)
     case start
     case setPaused(Bool)
     case reloadConfig
@@ -211,6 +214,11 @@ enum MenuPlan {
         // Disabled while every mouse answering reports it has no pointer speed to set.
         let noneOffers = state.devices.contains(where: \.online) && onlineMice(state.devices).isEmpty
         rows.append(.item(MenuItem(title: "Pointer Speed", enabled: running && !noneOffers, submenu: pointerRows(state))))
+        // Only while a mouse answering now reports host switching (the daemon reports none while paused).
+        let switching = running && !state.paused ? easySwitchMice(state.devices) : []
+        if !switching.isEmpty {
+            rows.append(.item(MenuItem(title: easySwitchTitle, submenu: easySwitchRows(switching))))
+        }
 
         // Start, Pause and Resume share one slot, so nothing below them moves between states.
         rows.append(.separator)
@@ -308,6 +316,50 @@ enum MenuPlan {
             guard let key = device.deviceKey else { return true }
             return seen.insert(key).inserted
         }
+    }
+
+    static let easySwitchTitle = "Easy-Switch"
+
+    /// The mice Easy-Switch lists: those answering now that report host switching
+    /// (`EasySwitch.offers`), the first of each device key, as the request is aimed by key, and a
+    /// mouse with no key only when it is the one mouse online (`EasySwitch.canAsk`).
+    static func easySwitchMice(_ devices: [Status.Device]) -> [Status.Device] {
+        var seen = Set<String>()
+        return devices.filter { device in
+            guard EasySwitch.offers(device), EasySwitch.canAsk(device, among: devices) else { return false }
+            guard let key = device.deviceKey else { return true }
+            return seen.insert(key).inserted
+        }
+    }
+
+    /// Each computer as "Computer 2 · MacBook Air": this Mac checked and disabled, an empty
+    /// channel "Not Paired" and disabled, any other a switch. With two or more mice, a section
+    /// header per mouse, whose name VoiceOver adds to each row.
+    static func easySwitchRows(_ mice: [Status.Device]) -> [MenuRow] {
+        var rows: [MenuRow] = []
+        let sections = mice.count >= 2
+        for mouse in mice {
+            if sections { rows.append(.sectionHeader(mouse.name)) }
+            for computer in EasySwitch.computers(mouse) {
+                let title = computerTitle(computer)
+                var spoken = title.replacing(" · ", with: ", ")
+                if sections { spoken += ", \(mouse.name)" }
+                rows.append(.item(MenuItem(title: title, checked: computer.current, enabled: computer.canSwitch,
+                                           spoken: spoken == title ? nil : spoken,
+                                           action: computer.canSwitch ? .switchComputer(computer.number, device: mouse.deviceKey) : nil)))
+            }
+        }
+        return rows
+    }
+
+    /// "Computer 1 · This Mac", "Computer 2 · MacBook Air", "Computer 3 · Not Paired", or "Computer 2"
+    /// where the mouse names nothing.
+    static func computerTitle(_ computer: EasySwitch.Computer) -> String {
+        let title = "Computer \(computer.number)"
+        if computer.current { return title + " · This Mac" }
+        if let name = computer.name { return title + " · " + name }
+        if computer.paired == false { return title + " · Not Paired" }
+        return title
     }
 
     private static func pointerRows(_ state: MenuState) -> [MenuRow] {

@@ -60,9 +60,12 @@ struct PickerEntry: Identifiable, Equatable {
     /// entry that removes the own binding, worded by its source, and Mouse Default then writes
     /// `"default"` as the scope's own value; but not while the wider scope already is Mouse Default
     /// (that is "Same as …" then), unless it is `current`. `haptics`: whether to list the haptic
-    /// waveforms (`ControlAvailability`). `row`: the trigger row it opens from (`Row`).
+    /// waveforms (`ControlAvailability`). `computers`: Switch to Computer 1, 2 and 3 in turn, at
+    /// the foot of the Mouse section (`switchComputerAvailability`); none when empty. `row`: the
+    /// trigger row it opens from (`Row`).
     static func all(allowsDefault: Bool, allowsGesture: Bool, inherited: InheritedValue<String>? = nil,
-                    haptics: Bool = true, current: ButtonAction = .standard, row: Row = .click, app: String? = nil) -> [PickerEntry] {
+                    haptics: Bool = true, computers: [ControlAvailability] = [], current: ButtonAction = .standard,
+                    row: Row = .click, app: String? = nil) -> [PickerEntry] {
         var entries: [PickerEntry] = []
         if let inherited {
             entries.append(PickerEntry(id: "inherit", label: inherited.entry, detail: "(\(inherited.inherited))", group: nil,
@@ -112,6 +115,15 @@ struct PickerEntry: Identifiable, Equatable {
                 }
                 entries.append(entry)
             }
+            if group.title == Self.switchComputerGroup {
+                for (index, availability) in computers.enumerated() where availability.isShown {
+                    let computer = index + 1
+                    entries.append(PickerEntry(id: "switchComputer.\(computer)",
+                                               label: ButtonAction.switchComputerLabel(computer), group: group.title,
+                                               kind: .set(.switchComputer(computer)), symbol: Self.switchComputerSymbol,
+                                               caption: availability.caption))
+                }
+            }
         }
         if haptics {
             for name in ActionCatalog.hapticNames {
@@ -141,6 +153,9 @@ struct PickerEntry: Identifiable, Equatable {
     }
 
     static let holdAndMoveSymbol = "arrow.up.and.down.and.arrow.left.and.right"
+    /// Switch to Computer N sits at the foot of this section.
+    static let switchComputerGroup = "Mouse"
+    static let switchComputerSymbol = "desktopcomputer"
     static let holdAndScrollSymbol = "arrow.up.arrow.down"
 
     /// Why Precise Pointer is off on a Click row whose Double-click or Hold does something: it would
@@ -656,6 +671,20 @@ struct ActionButton: View {
     /// The haptic waveforms, unless the mouse is known to have no motor; a bound one still shows.
     private var offersHaptics: Bool { Self.offersHaptics(for: action, devices: model.capabilityDevices(in: scope)) }
 
+    /// Switch to Computer 1, 2 and 3, each where a deciding mouse has that computer; a bound one
+    /// still shows, with the caption.
+    private var offeredComputers: [ControlAvailability] {
+        Self.switchComputerAvailability(for: action, devices: model.capabilityDevices(in: scope))
+    }
+
+    /// Switch to Computer N's availability for N = 1, 2, 3 (`ControlAvailability.switchComputer`),
+    /// for `devices` (`AppModel.capabilityDevices(in:)`) with `action` bound.
+    static func switchComputerAvailability(for action: ButtonAction, devices: [Status.Device]) -> [ControlAvailability] {
+        Action.computerRange.map { computer in
+            ControlAvailability.switchComputer(computer, devices: devices, configured: action == .switchComputer(computer))
+        }
+    }
+
     /// Whether the picker lists the haptic waveforms for `devices` (`AppModel.capabilityDevices(in:)`):
     /// unless one is known to lack the motor, or when `action` is a waveform already bound.
     static func offersHaptics(for action: ButtonAction, devices: [Status.Device]) -> Bool {
@@ -679,7 +708,8 @@ struct ActionButton: View {
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             ActionPicker(current: action,
                          entries: PickerEntry.all(allowsDefault: allowsDefault, allowsGesture: allowsGesture,
-                                                  inherited: inherited, haptics: offersHaptics, current: action, row: row, app: app),
+                                                  inherited: inherited, haptics: offersHaptics, computers: offeredComputers,
+                                                  current: action, row: row, app: app),
                          app: app,
                          focusSearch: openedFromKeyboard) { entry in
                 isPresented = false

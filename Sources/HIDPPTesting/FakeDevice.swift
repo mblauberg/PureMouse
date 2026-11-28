@@ -203,6 +203,10 @@ public final class FakeDevice {
             guard let i = p.first, Int(i) < firmware.count else { return FakeTransport.error(to: r, code: 2) }
             return reply(firmware[Int(i)])
         case (0x1814, 0) where !hosts.isEmpty: return reply([UInt8(hosts.count), UInt8(currentHost), 0])
+        case (0x1814, 1) where !hosts.isEmpty:  // setCurrentHost: the mouse moves to that host
+            guard let i = p.first, Int(i) < hosts.count else { return FakeTransport.error(to: r, code: 2) }
+            currentHost = Int(i)
+            return reply([])
         case (0x1815, 0) where !hosts.isEmpty:
             return reply([hostNames ? 1 : 0, 0, UInt8(hosts.count), UInt8(currentHost)])  // flags, reserved, count, current
         case (0x1815, 1) where !hosts.isEmpty:

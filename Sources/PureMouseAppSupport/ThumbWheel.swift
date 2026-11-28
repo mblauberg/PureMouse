@@ -148,6 +148,7 @@ extension ButtonAction {
         case .runShortcut(let name): ["runShortcut": name]
         case .insertText(let text): ["text": text]
         case .haptic(let waveform): ["haptic": waveform]
+        case .switchComputer(let computer): ["switchComputer": computer]
         case .standard, .mouseDefault, .gesture, .holdAndScroll: "none"
         }
     }

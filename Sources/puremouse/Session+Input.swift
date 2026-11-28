@@ -389,6 +389,10 @@ extension Session {
             held.toggleDragLock()
             return
         }
+        if case .switchComputer(let computer) = action {
+            switchComputer(computer)
+            return
+        }
         guard action.actsOnDevice else {
             environment.performSystem(action)
             return
@@ -404,6 +408,66 @@ extension Session {
             }
             // An action's lookup may be the first answer about a feature apply never needed.
             capabilitiesMayHaveChanged()
+        }
+    }
+
+    /// Switch to Computer N (1-based): moves the mouse to that Easy-Switch channel, once. Held
+    /// buttons are let go first, since their releases would go to the other computer, and
+    /// Precise Pointer's restore is queued ahead of the switch; then every device action already
+    /// queued finishes before it is sent. The computer it is on is nothing to do, and a mouse
+    /// without Easy-Switch (0x1814) is sent nothing, said once. Nothing is stored on the mouse:
+    /// its Easy-Switch button brings it back. Both a button and the menu's request come here.
+    func switchComputer(_ computer: Int) {
+        guard !finished, !switchingComputer, Action.computerRange.contains(computer),
+              !noticed.contains(.switchUnsupported) else { return }
+        let index = computer - 1
+        if state.hosts?.current == index {
+            Log.debug("\(name): already on computer \(computer)")
+            return
+        }
+        switchingComputer = true
+        dropHeld()
+        deviceActions.enqueue { [self] in
+            defer { switchingComputer = false }
+            guard !finished else { return }
+            await sendSwitch(to: index)
+            capabilitiesMayHaveChanged()
+        }
+    }
+
+    private func sendSwitch(to index: Int) async {
+        let computer = index + 1
+        do {
+            guard try await device.hasFeature(ChangeHost.id) else {
+                notice(.switchUnsupported, "switchComputer needs Easy-Switch, which this mouse lacks")
+                return
+            }
+            try ensureOpen()
+            let info: ChangeHost.Info
+            do {
+                info = try await ChangeHost.info(device)
+            } catch where Self.isDeviceAnswer(error) {
+                // Listed but refused (the M750's): no channel to switch to.
+                notice(.switchUnsupported, "switchComputer needs Easy-Switch, which this mouse does not answer: \(error)")
+                return
+            }
+            guard index < info.count else {
+                notice(.computerMissing(computer), "switchComputer \(computer) ignored; the mouse has \(info.count) computers")
+                return
+            }
+            guard index != info.current else {
+                Log.debug("\(name): already on computer \(computer)")
+                return
+            }
+            if let slots = state.hosts?.slots, index < slots.count, slots[index].paired == false {
+                Log.info("\(name): switchComputer \(computer) ignored; no computer is paired there")
+                return
+            }
+            try ensureOpen()
+            try await ChangeHost.setCurrentHost(device, index: index)
+            Log.info("\(name): switched to computer \(computer)")
+        } catch {
+            if !stops(error) { Log.error("\(name): switching to computer \(computer) failed: \(error)") }
         }
     }
 

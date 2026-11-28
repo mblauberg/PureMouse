@@ -116,6 +116,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case .toggleSmoothScrolling: model.update { $0.smoothScrollEnabled.toggle() }
         case .setDPI(let dpi): model.setDPI(dpi)
         case let .setDeviceDPI(dpi, key): model.setPointerSpeed(dpi, device: key)
+        case let .switchComputer(computer, key): model.switchComputer(computer, device: key)
         case .start: action.command.map { model.perform($0) }
         case .setPaused(let paused): model.setPaused(paused)
         case .reloadConfig: model.reloadDaemonConfig()

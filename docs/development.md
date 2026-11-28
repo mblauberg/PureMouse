@@ -184,7 +184,7 @@ the full list. The ones used most:
 | `PUREMOUSE_DEV_HIDDEN=1` | The menu app runs as if Show in menu bar were off: resident, no status item (`Locations.showsInMenuBar`) |
 | `PUREMOUSE_DEV_MENU=1` | Opens the status menu over a plain backdrop, since its glass shows whatever is behind it, without Settings or the updates question beside it; `PUREMOUSE_DEV_MENU_OPTION=1` builds it as if ⌥ were held, its alternates standing in for the items they replace |
 | `PUREMOUSE_DEV_MICE=2` | The menu shows two mice online (a fixture, over whatever the daemon reports), so Pointer Speed has two sections; its preset rows and Edit Presets… do nothing, so they can never write `devices.mb034…` into a live config |
-| `PUREMOUSE_DEV_SUBMENU=pointer` | The menu shows Pointer Speed's rows as the menu itself, to capture the submenu without hovering (with `PUREMOUSE_DEV_MENU=1`, and `PUREMOUSE_DEV_MICE=2` for the sections) |
+| `PUREMOUSE_DEV_SUBMENU=pointer\|easySwitch` | The menu shows Pointer Speed's or Easy-Switch's rows as the menu itself, to capture the submenu without hovering (with `PUREMOUSE_DEV_MENU=1`, and `PUREMOUSE_DEV_MICE=2` for the sections). The fixture mice report Easy-Switch computers, and choosing one does nothing |
 | `PUREMOUSE_DEV_ICON=<directory>` | Writes the menu bar icon's running, paused, off, attention and paused-attention states as `<state>@1x.png` and `<state>@2x.png` and exits, before reading a config or a status (`DevHooks.writeIcons`) |
 | `PUREMOUSE_DEV_PANE=<pane>` | Opens a tab (`general`, `mouse`, `apps`, `about`) or a Mouse segment (`buttons`, `scrolling`, `pointer`) |
 | `PUREMOUSE_DEV_PICKER=<button>` | A button's action picker on Mouse › Buttons; with `PUREMOUSE_DEV_APP`, on the app's Buttons page. `<button>.doubleClick` or `<button>.hold` opens that child row's picker, expanding the row |
@@ -215,7 +215,11 @@ Back Hold and Scroll's Custom pair (Volume Up, Mute) and Forward Spaces, with Ta
 Safari, and Modifier Keys: Option Scroll Slowly for all mice, and in Safari Command Zoom and Control a
 Custom `{up, down}` ([#161](https://github.com/mblauberg/PureMouse/issues/161)); the matrix's
 `buttons-back-open` and `app-forward-open` rows show their child rows, and `app-modifiers-open` the
-app's Modifier Keys rows. Every file there must decode without a warning
+app's Modifier Keys rows. `buttons-switch-computer.json` binds Switch to Computer
+([#163](https://github.com/mblauberg/PureMouse/issues/163)) to the wheel press, Forward's hold and both
+ways of the thumb wheel; the matrix's mice report Easy-Switch computers in their `status.json`
+(`hosts`), so About This Mouse shows its Switch buttons and the picker lists the computers. Every file
+there must decode without a warning
 (`ScriptFixturesTests`). For the Buttons captures and
 AX dump of [#158](https://github.com/mblauberg/PureMouse/issues/158), on the spare Mac:
 

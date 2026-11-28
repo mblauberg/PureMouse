@@ -15,16 +15,20 @@ What each mouse reports, and so what PureMouse turns on for it:
 
 | Mouse | What PureMouse uses | Where the feature list comes from |
 |---|---|---|
-| MX Master 3S | Buttons, gestures, DPI, both wheels, SmartShift and battery | Tested on the mouse: it is the development mouse. Also a raw capture (OpenLogi) |
+| MX Master 3S | Buttons, gestures, DPI, both wheels, SmartShift, Easy-Switch and battery | Tested on the mouse: it is the development mouse. Also a raw capture (OpenLogi) |
 | MX Master 3 / 3 for Business | The same, including older firmware's battery reporting | A raw capture of the MX Master 3 (OpenLogi); the 3 for Business has the family's usual features |
-| MX Master 2S | Buttons, DPI, smooth scrolling, SmartShift and battery | A raw capture (OpenLogi) |
+| MX Master 2S | Buttons, DPI, smooth scrolling, SmartShift, Easy-Switch and battery | A raw capture (OpenLogi) |
 | MX Master 4 | The same, plus haptic feedback as an action | A raw capture (OpenLogi) |
-| MX Anywhere 3 / 3S | Buttons, DPI, smooth scrolling, SmartShift and battery | A raw capture of the 3S (OpenLogi); the 3 has the family's usual features |
+| MX Anywhere 3 / 3S | Buttons, DPI, smooth scrolling, SmartShift, Easy-Switch and battery | A raw capture of the 3S (OpenLogi); the 3 has the family's usual features |
 | MX Vertical / Lift | Buttons, DPI and battery | The family's usual features |
-| Signature Plus M750 | Buttons, DPI, smooth scrolling on its notched wheel and battery | A user's `puremouse probe` output ([#1](https://github.com/mblauberg/PureMouse/issues/1)) |
-| MX Ergo | Buttons, smooth scrolling on its notched wheel and battery; no DPI control | A raw capture (OpenLogi) |
+| Signature Plus M750 | Buttons, DPI, smooth scrolling on its notched wheel and battery; it lists Easy-Switch but refuses to report its computers, so Switch to Computer is not offered | A user's `puremouse probe` output ([#1](https://github.com/mblauberg/PureMouse/issues/1)) |
+| MX Ergo | Buttons, smooth scrolling on its notched wheel, Easy-Switch and battery; no DPI control | A raw capture (OpenLogi) |
 | G305 and other G-series mice in onboard mode | Battery and, where the mouse accepts it, DPI; in onboard mode DPI cannot be set and the status says so | Solaar's device listing |
 | G Pro X 2 Superstrike | DPI and battery | Solaar's device listing |
+
+Easy-Switch (HID++ 0x1814) is what Switch to Computer needs: the computers show in About This Mouse
+and the menu, and an action can send the mouse to another one. The MX Master 3 and 4 have it as the
+3S does.
 
 Tested on hardware: the MX Master 3S. The other rows are what each mouse reports, not what
 PureMouse has been seen doing on it. The captures and listings are

@@ -83,6 +83,7 @@ final class Daemon {
     private var lastCaptureToken: Int?
     private var lastDPIToken: Int?
     private var lastReapplyToken: Int?
+    private var lastSwitchToken: Int?
     static let captureDuration: Duration = .seconds(10)
     /// Whether new sessions may be created.
     private var accepting: Bool { !shuttingDown && pauseGate.allowsAdoption }
@@ -248,6 +249,11 @@ final class Daemon {
         if let token = control.reapply, token != lastReapplyToken {
             lastReapplyToken = token
             sessions.values.forEach { $0.reapply() }  // `device` aims the DPI request only
+        }
+        if let request = control.switchComputer, request.token != lastSwitchToken {
+            lastSwitchToken = request.token
+            Log.debug("switch to computer \(request.computer) asked")
+            sessions.values.filter { Self.targets(request.device, $0) }.forEach { $0.switchComputer(request.computer) }
         }
     }
 

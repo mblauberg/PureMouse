@@ -786,8 +786,9 @@ extension DeviceIdentity {
     }
 }
 
-/// 0x1814 CHANGE_HOST: how many Easy-Switch hosts the mouse has and which one it is on. Only
-/// function 0 (read) is wrapped. Function 1 switches the mouse to another host and is never sent.
+/// 0x1814 CHANGE_HOST: how many Easy-Switch hosts the mouse has, which one it is on (function 0),
+/// and the switch to another (function 1). The switch lasts only until the person presses the
+/// mouse's Easy-Switch button: the mouse stores nothing PureMouse sets.
 public enum ChangeHost {
     public static let id: UInt16 = 0x1814
 
@@ -809,6 +810,18 @@ public enum ChangeHost {
     public static func parseInfo(_ params: [UInt8]) -> Info? {
         guard params.count >= 2, params[0] > 0, params[1] < params[0] else { return nil }
         return Info(count: Int(params[0]), current: Int(params[1]))
+    }
+
+    /// Moves the mouse to host `index` (zero-based, as on the wire). The mouse often leaves for
+    /// the other host before it answers, so a request that times out counts as sent; any other
+    /// error is thrown. Which host to pick, and whether to send at all, is the caller's policy.
+    public static func setCurrentHost(_ d: HIDPPDevice, index: Int) async throws {
+        precondition((0...0xFF).contains(index), "a host index is one byte")
+        do {
+            _ = try await d.call(id, 1, [UInt8(index)])
+        } catch HIDPPError.timeout {
+            return
+        }
     }
 }
 

@@ -143,7 +143,8 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | Undoing a settings change | Edit › "Undo Pointer Speed" / "Redo Pointer Speed": the control's title, or Changes for a mix ([the names](ui-design.md#where-puremouse-goes-further)); Undo and Redo as macOS words | Revert, Rollback, Undo Change |
 | Support | Support PureMouse (About link); GitHub Sponsors (the destination) | Donate, Buy Me a Coffee, Pro, Free version |
 | Facts a mouse reports | About This Mouse (the sheet, opened by the (i) on the mouse's row in General › Status; titled with the mouse's name); rows Battery, Connection, Easy-Switch, Firmware, Model ID (the key the config uses, lowercase); Copy Details (plain text, no serial or unit number); a row the mouse does not report is hidden | Diagnostics, Device info, Properties |
-| Easy-Switch status | Easy-Switch; "Computer 1 · This Mac" (checkmark), "Computer 2 · MacBook Air", "Computer 3 · Not paired"; "Computer 1" on the mouse's row in General | host, channel, slot |
+| Easy-Switch status | Easy-Switch; "Computer 1 · This Mac" (checkmark), "Computer 2 · MacBook Air", "Computer 3 · Not paired" in About This Mouse; the menu's Easy-Switch submenu has the same rows as menu items, so "Computer 3 · Not Paired"; "Computer 1" on the mouse's row in General | host, channel, slot |
+| Host switching | Switch to Computer 2 (the picker entry, in Mouse, and the action); Switch (About This Mouse's button, spoken "Switch to Computer 2"), with the caption "Press the mouse's Easy-Switch button to come back."; choosing a computer in the menu's Easy-Switch submenu | host, channel, slot, Change Host |
 | Media and click actions | Play/Pause, Next Track, Previous Track, Volume Up, Volume Down, Mute (picker › Media); Middle Click (picker › Mouse: the action; "Wheel click" is the button's row) | Play-Pause, Skip, Mouse 3, Button 3 |
 | Whether settings are on the mouse | Applying settings… and Settings not applied (the device line in the menu and General, only while true); Apply Settings Again (the menu's attention row); "Settings applied at 09:14" (the ⌥ line only). Never "Settings applied" on the menu header | synced, reapply, restore, Applied (as a status line) |
 | Quick press | Click (the button's own row and pop-up, which always shows the click; the gesture button reads "Mission Control", its Hold row Hold and Move) | Tap, single press |
@@ -169,7 +170,6 @@ code says, so "Run Command" stays until Run Script… replaces it.
 |---|---|---|
 | Radial menu | Action Ring; positions Top, Top right … | Actions Ring, slice, pie menu |
 | Debounce | Ignore repeated clicks ("For a worn button that clicks twice.") | debounce, chatter |
-| Host switching | Switch to Computer 2 (the command; the status words are in the Glossary) | host, channel, slot |
 | New actions | Menu Item…, Run Script… (AppleScript \| Shell), Sequence… (Add Step, Wait), Action Ring… | Run Command, Type Text, Launch, Macro, Workflow |
 | Receiver | Logi Bolt receiver, Unifying receiver; Pair a Mouse…, Unpair… | dongle, link |
 

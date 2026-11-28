@@ -194,6 +194,7 @@ struct PointerSpeedMenuTests {
         #expect(DevHooks.ignores(.setDeviceDPI(800, device: Self.masterKey), environment: on))
         #expect(DevHooks.ignores(.setDPI(800), environment: on))
         #expect(DevHooks.ignores(.editPresets(device: nil), environment: on))
+        #expect(DevHooks.ignores(.switchComputer(2, device: Self.masterKey), environment: on))
         #expect(!DevHooks.ignores(.setPaused(true), environment: on))
         #expect(!DevHooks.ignores(.setDPI(800), environment: [:]))
         #expect(!DevHooks.ignores(.setDeviceDPI(800, device: Self.masterKey), environment: ["PUREMOUSE_DEV_MICE": "1"]))

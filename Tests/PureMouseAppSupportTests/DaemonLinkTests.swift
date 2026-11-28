@@ -134,6 +134,22 @@ private func link(_ sandbox: Sandbox, alive: Set<Int32> = [4242], tokens: [Int] 
     #expect(control?.reapply == 102)
 }
 
+@MainActor @Test func switchComputerIsANewTokenAimedAtOneMouseAndLeavesTheOtherRequests() throws {
+    let sandbox = try Sandbox()
+    try sandbox.writeStatus(daemonStatus())
+    let daemon = link(sandbox)
+    daemon.reloadStatus()
+    daemon.requestConfiguredDPI(device: "pb02c")
+    daemon.requestSwitchComputer(2, device: "MB03400000000")
+    var control = sandbox.control()
+    #expect(control?.switchComputer == .init(token: 102, computer: 2, device: "mb03400000000"))
+    #expect(control?.useConfiguredDPI == 101 && control?.device == "pb02c")  // the DPI request keeps its mouse
+    // The same computer again is another request.
+    daemon.requestSwitchComputer(2, device: "mb03400000000")
+    control = sandbox.control()
+    #expect(control?.switchComputer?.token == 103)
+}
+
 @MainActor @Test func aDPIRequestLeavesAPendingReapplyForEveryMouse() throws {
     let sandbox = try Sandbox()
     try sandbox.writeStatus(daemonStatus())

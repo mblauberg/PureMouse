@@ -214,10 +214,17 @@ Each level has one mechanism, and each label says what it reveals.
   PureMouse from the Finder opens Settings, and Show in menu bar there brings the icon back.
 - Order: device header, attention rows (only while active), then the most used items, Settings…,
   "Settings for <app>…" (for the app in use, when there is one), Quit PureMouse. Separators between
-  groups; submenus only for presets and Easy-Switch, one level deep. Easy-Switch (planned, #155) is
-  shown only for a mouse that reports host switching: one row holds both the status (a checkmark
-  on this Mac) and the command, where flat "Switch to Computer N" items would add rows for an
-  occasional task. With two or more mice it stays one submenu, with a section header per mouse.
+  groups; submenus only for presets and Easy-Switch, one level deep.
+- **Easy-Switch.** A submenu after Pointer Speed, shown only while PureMouse runs unpaused and a
+  mouse answering now reports two or more computers (HID++ 0x1814, `devices[].hosts`). One row
+  per computer holds both the status and the command, where flat "Switch to Computer N" items
+  would add rows for an occasional task: "Computer 1 · This Mac" checked and dimmed, "Computer 2 ·
+  MacBook Air" (the name where the mouse gives one, else "Computer 2"), and an empty channel
+  "Computer 3 · Not Paired", dimmed. Choosing a computer asks the daemon to send the mouse there
+  (`Control.switchComputer`, aimed by device key); the menu never opens the mouse. With two or
+  more mice (one per device key, as Pointer Speed counts them; a mouse with no key only while it is
+  the only one) it stays one submenu, with a section header per mouse, and each row is spoken with
+  the mouse's name after it ("Computer 2, MacBook Air, MX Master 3S").
 - **Pointer Speed with two or more mice.** One submenu, not one per mouse. With two or more mice
   online (one per device key: mice of one model share their settings; a mouse with no key counts
   alone; a mouse that reports no pointer speed to set counts for nothing and gets no rows), it has
@@ -446,9 +453,6 @@ Four tabs stay (General, Mouse, Apps, About), with no Rings, Macros, Packs, Auto
 tab and no new Mouse segment. What does something is an action in the one picker.
 
 ```
-Menu bar icon (NSMenu)
-└─ Easy-Switch ▸ (only if the mouse reports host switching)
-
 Settings
 ├─ General: Status gains a receiver row with (i) → Receiver sheet: Pair a Mouse…, Unpair…
 ├─ Mouse [Buttons | Scrolling | Pointer]
@@ -463,7 +467,6 @@ Settings
 | Feature | Home |
 |---|---|
 | Ignore repeated clicks | Buttons › Advanced…, per mouse; milliseconds stay in config |
-| Easy-Switch | Menu; Switch to Computer N in the picker |
 | Sequence, Action Ring and new action types (#153) | Picker › Custom, one sheet each |
 | Receiver pairing | The receiver row's (i), and No Mouse Found when a receiver is present |
 | App Intents | Shortcuts and Spotlight; no Settings UI |
@@ -646,7 +649,7 @@ Where the rules above live in `Sources/PureMouseSettingsUI` and `Sources/PureMou
 | Mouse › Pointer | Pointer speed slider (Slow/Fast, no readout); collapsed Exact value with secondary DPI; Presets summary row; all only when the mouse can adjust its speed (else one "Not supported by this mouse." row, unless a value is set) | Exact value (disclosure); Edit Presets… sheet (also opened from the menu) |
 | Apps | App list whose rows name the areas each app changes, Add App (bordered pull-down) in the footer, routing note; empty state with an Add App… button that opens the Applications panel | Each app opens as a page (‹ Apps, Buttons \| Scrolling) whose first row is **Use PureMouse in this app** (off dims every row below in either segment, which stay open to look at, and the list row reads "Off"); on it, Double-click and Hold rows, other controls and more thumb wheel options are disclosures, and the editors are sheets; Scrolling ends with Modifier Keys, a disclosure whose caption names the keys the app sets ("Command: Zoom. Control: Custom."), else the section's footer, and whose rows are Advanced…'s with "Same as Mouse Settings" first |
 | About | Icon, name, version, Check for Updates, Check for updates automatically (switch), links, Support PureMouse | — |
-| Status menu | Device header, attention rows when active, Update to X.Y.Z… with Skip This Version under it (while a newer release is known), Smooth Scrolling, Pointer Speed, Start/Pause/Resume, Settings…, Settings for <app>… (the frontmost app, if any), Quit PureMouse; the header's second line adds "Off in <App>" | ⌥: detail line, Show Log in Finder, Hide Menu Bar Icon |
+| Status menu | Device header, attention rows when active, Update to X.Y.Z… with Skip This Version under it (while a newer release is known), Smooth Scrolling, Pointer Speed, Easy-Switch (only while a mouse reports two or more computers), Start/Pause/Resume, Settings…, Settings for <app>… (the frontmost app, if any), Quit PureMouse; the header's second line adds "Off in <App>" | ⌥: detail line, Show Log in Finder, Hide Menu Bar Icon |
 
 **Action model.** When I click, double-click or hold a control (in an app), do an action, each
 trigger inheriting on its own from All Mice to the mouse to the app. A binding is a bare action,
@@ -688,8 +691,17 @@ Done is the default button, Copy Details sits at the bottom-leading edge, and no
 it. Its rows are read from status alone (the app never opens HID devices); a fact the mouse does
 not report has no row. Values are leading-aligned, and the current Easy-Switch computer is marked
 with an SF Symbol checkmark in a gutter every Easy-Switch line has, so the names line up. The last
-row is Model ID, the key the config uses. There is no
-Switch button (#163). Copy Details copies plain text and leaves out the unit and serial numbers.
+row is Model ID, the key the config uses. While PureMouse runs unpaused and the mouse answers,
+each paired computer other than this Mac has a small Switch button at the line's trailing edge
+(spoken "Switch to Computer 2"), which asks the daemon to send the mouse there, and a caption
+under the Easy-Switch lines says how to return: "Press the mouse's Easy-Switch button to come
+back." An empty channel has no button. Copy Details copies plain text and leaves out the unit and
+serial numbers.
+
+**Switch to Computer.** The picker's Mouse group ends with Switch to Computer 1, 2 and 3
+(`{"switchComputer": N}`), each listed only while a mouse in the scope reports that computer (all three
+with no mouse known, so a config can be written offline). A binding for a computer the mouse
+lacks stays, captioned "Not supported by this mouse.".
 
 ## Sources
 

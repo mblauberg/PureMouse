@@ -512,3 +512,45 @@ private func json(_ tree: ConfigTree) -> NSDictionary {
         #expect(ActionPackCatalog.shared.pairs(for: app).isEmpty, "\(app)")
     }
 }
+
+// MARK: Switch to Computer (#163)
+
+private func mouse(hosts: Int?) -> Status.Device {
+    var device = Status.Device(id: "1", name: "MX Master 3S", connection: .bluetooth, online: true, battery: nil, dpi: nil,
+                               dpiSteps: [], wheelMode: nil, controls: [])
+    device.hosts = hosts.map { .init(current: 0, slots: Array(repeating: .init(name: "Mac", paired: true), count: $0)) }
+    return device
+}
+
+private func computerEntries(_ devices: [Status.Device], current: ButtonAction = .standard) -> [PickerEntry] {
+    PickerEntry.all(allowsDefault: true, allowsGesture: true,
+                    computers: ActionButton.switchComputerAvailability(for: current, devices: devices), current: current)
+        .filter { $0.id.hasPrefix("switchComputer.") }
+}
+
+@MainActor @Test func switchToComputerIsListedOnlyForTheComputersTheMouseReports() {
+    let three = computerEntries([mouse(hosts: 3)])
+    #expect(three.map(\.label) == ["Switch to Computer 1", "Switch to Computer 2", "Switch to Computer 3"])
+    #expect(three.allSatisfy { $0.group == "Mouse" && $0.caption == nil && !$0.isDisabled })
+    #expect(three.map(\.kind) == [.set(.switchComputer(1)), .set(.switchComputer(2)), .set(.switchComputer(3))])
+    #expect(three[1].matches(.switchComputer(2)) && !three[1].matches(.switchComputer(1)))
+    // At the foot of the Mouse section.
+    let all = PickerEntry.all(allowsDefault: true, allowsGesture: true,
+                              computers: ActionButton.switchComputerAvailability(for: .standard, devices: [mouse(hosts: 3)]))
+    let section = all.filter { $0.group == "Mouse" }.map(\.id)
+    #expect(Array(section.suffix(3)) == ["switchComputer.1", "switchComputer.2", "switchComputer.3"])
+    #expect(computerEntries([mouse(hosts: 2)]).map(\.label) == ["Switch to Computer 1", "Switch to Computer 2"])
+    // A mouse without Easy-Switch, or with one channel, lists none.
+    #expect(computerEntries([mouse(hosts: nil)]).isEmpty && computerEntries([mouse(hosts: 1)]).isEmpty)
+    // With no mouse known every control shows (offline editing).
+    #expect(computerEntries([]).count == 3)
+    // All Mice: listed where one of them has the computer.
+    #expect(computerEntries([mouse(hosts: nil), mouse(hosts: 2)]).count == 2)
+}
+
+@MainActor @Test func aBoundComputerTheMouseLacksSaysSo() {
+    let shown = computerEntries([mouse(hosts: nil)], current: .switchComputer(3))
+    #expect(shown.map(\.id) == ["switchComputer.3"])
+    #expect(shown.first?.caption == "Not supported by this mouse.")
+    #expect(computerEntries([mouse(hosts: 2)], current: .switchComputer(3)).last?.caption == "Not supported by this mouse.")
+}

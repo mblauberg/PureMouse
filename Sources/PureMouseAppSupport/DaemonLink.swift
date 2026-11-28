@@ -175,6 +175,15 @@ public final class DaemonLink {
         return writeControl { $0.reapply = token }
     }
 
+    /// Asks the daemon to move the mouse with device key `device` (nil: every mouse) to Easy-Switch
+    /// computer `computer`, 1-based. A new token each time, so the same computer asked again is
+    /// another request. The menu and Settings never open the mouse: the daemon sends it.
+    @discardableResult
+    public func requestSwitchComputer(_ computer: Int, device: String?) -> Bool {
+        let token = newToken()
+        return writeControl { $0.switchComputer = .init(token: token, computer: computer, device: device) }
+    }
+
     /// One read-change-replace of `control.json` under `control.json.lock`, then the doorbell:
     /// `change` sets only what this request means, and every other field stays as the file has
     /// it (another process may have written it). With no file, `paused` follows the daemon's

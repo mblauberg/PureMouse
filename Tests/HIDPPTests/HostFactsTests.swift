@@ -48,6 +48,40 @@ import Testing
         #expect(fake.hostWrites.isEmpty)
     }
 
+    @Test func setCurrentHostSendsFunctionOneWithTheZeroBasedIndex() async throws {
+        let fake = FakeDevice(features: [1: 0x1814])
+        fake.hosts = ["Mac", "PC", nil]
+        let device = fake.endpoint()
+        defer { device.close() }
+        try await ChangeHost.setCurrentHost(device, index: 1)
+        let sent = fake.requests(feature: 0x1814, function: 1)
+        #expect(sent.count == 1 && sent.first?.params.first == 1)
+        #expect(fake.currentHost == 1)
+        #expect(fake.hostWrites.count == 1)
+    }
+
+    @Test func aSwitchTheMouseLeavesBeforeAnsweringCountsAsSent() async throws {
+        let fake = FakeDevice(features: [1: 0x1814])
+        fake.hosts = ["Mac", "PC"]
+        let device = fake.endpoint()
+        defer { device.close() }
+        _ = try await device.featureIndex(of: 0x1814)
+        device.sleep = { _ in }  // the unanswered request times out at once
+        fake.dropNextRequest(to: .init(0x1814, 1))
+        try await ChangeHost.setCurrentHost(device, index: 1)
+        #expect(fake.droppedRequests == [.init(0x1814, 1)])
+    }
+
+    @Test func aRefusedSwitchThrows() async throws {
+        let fake = FakeDevice(features: [1: 0x1814])
+        fake.hosts = ["Mac", "PC"]
+        let device = fake.endpoint()
+        defer { device.close() }
+        await #expect(throws: HIDPPError.protocol20(code: 2)) {
+            try await ChangeHost.setCurrentHost(device, index: 2)
+        }
+    }
+
     @Test func hostsInfoReadsPairedStateAndNames() async throws {
         let fake = FakeDevice(features: [1: 0x1815])
         fake.hosts = ["Studio", "MacBook Air with a long name", nil]
