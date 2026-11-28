@@ -50,7 +50,7 @@ struct SheetRequest: Identifiable {
     /// An action with an editor of its own, in the picker's Custom section in this order. A new
     /// one is a case here, its editor in `ActionEditor`, and its `ButtonAction`.
     enum Kind: CaseIterable {
-        case shortcut, command, open, runShortcut
+        case shortcut, command, open, runShortcut, insertText
 
         /// The picker entry's id, which is also the action's config key.
         var entryID: String {
@@ -59,6 +59,7 @@ struct SheetRequest: Identifiable {
             case .command: "run"
             case .open: "open"
             case .runShortcut: "runShortcut"
+            case .insertText: "text"
             }
         }
 
@@ -68,6 +69,7 @@ struct SheetRequest: Identifiable {
             case .command: "Run Command…"
             case .open: OpenSheet.title + "…"
             case .runShortcut: RunShortcutSheet.title + "…"
+            case .insertText: InsertTextSheet.title + "…"
             }
         }
 
@@ -77,6 +79,7 @@ struct SheetRequest: Identifiable {
             case .command: "terminal"
             case .open: "arrow.up.forward.app"
             case .runShortcut: "square.2.layers.3d"
+            case .insertText: "text.cursor"
             }
         }
 
@@ -87,7 +90,7 @@ struct SheetRequest: Identifiable {
         func value(of action: ButtonAction) -> String? {
             switch (self, action) {
             case (.shortcut, .keys(let spec)), (.command, .run(let spec)), (.open, .open(let spec)),
-                 (.runShortcut, .runShortcut(let spec)): spec
+                 (.runShortcut, .runShortcut(let spec)), (.insertText, .insertText(let spec)): spec
             default: nil
             }
         }
@@ -576,5 +579,63 @@ struct RunShortcutSheet: View {
             return false
         }
         return !library.contains(name)
+    }
+}
+
+/// Edits the text an Insert Text action types. Line breaks are part of it; it is kept as written.
+struct InsertTextSheet: View {
+    static let title = "Insert Text"
+    static let prompt = "Text to type"
+    static let caption = "Types this text where you're typing, line breaks included."
+    static let tooLong = "Use \(PureMouseKit.Action.textLimit) characters or fewer."
+
+    let request: SheetRequest
+    let save: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+
+    /// Whether `text` can be saved: something to type, within the cap Kit enforces.
+    static func isValid(_ text: String) -> Bool { !text.isEmpty && !isTooLong(text) }
+
+    static func isTooLong(_ text: String) -> Bool { text.count > PureMouseKit.Action.textLimit }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Self.title).font(.headline)
+                Text(request.target.subtitle).foregroundStyle(.secondary)
+            }
+            TextField(Self.prompt, text: $text, axis: .vertical)
+                .textFieldStyle(.roundedBorder)
+                .lineLimit(3...8)
+                .accessibilityLabel("Text")
+            if Self.isTooLong(text) {
+                Label {
+                    Text(Self.tooLong)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(Self.caption)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(text)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(!Self.isValid(text))
+            }
+        }
+        .padding(20)
+        .frame(width: 400)
+        .onAppear { text = request.initial }
     }
 }

@@ -4,7 +4,8 @@ import PureMouseKit
 
 extension Action {
     /// Whether performing it posts synthetic events (clicks, keys, scrolls, swipes), which needs
-    /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not.
+    /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not;
+    /// `insertText` types, so it does.
     var postsEvents: Bool {
         switch self {
         case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .runShortcut, .precisePointer, .switchComputer: false
@@ -33,6 +34,12 @@ extension Config.Binding {
             }
         }
     }
+}
+
+/// One thing `insertText` does: type some text, or press one key.
+enum TypingStep: Equatable, Sendable {
+    case text(String)
+    case key(UInt16)
 }
 
 /// Performs actions that only touch the system (no device state).
@@ -82,7 +89,76 @@ enum SystemActions {
             open(target)
         case .runShortcut(let name):
             runShortcut(name)
+        case .insertText(let text):
+            insertText(text)
         }
+    }
+
+    /// Types `text` where the person is typing: keyboard events carrying its characters, in chunks
+    /// (`typingSteps`), with Return and Tab as their keys. Every event has its modifier flags
+    /// cleared, so a key still held from the press that ran this does not turn the text into
+    /// shortcuts. Runs at once, with no waits; a failure to create events is logged once.
+    private static func insertText(_ text: String) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for step in typingSteps(for: text) {
+            var posted = true
+            for down in [true, false] {
+                let code: CGKeyCode
+                if case .key(let key) = step { code = key } else { code = 0 }
+                guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else {
+                    posted = false
+                    break
+                }
+                if case .text(let chunk) = step {
+                    var units = Array(chunk.utf16)
+                    event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
+                }
+                event.flags = []
+                event.post(tap: .cghidEventTap)
+            }
+            if !posted {
+                Log.error("insertText: could not create keyboard events")
+                return
+            }
+        }
+    }
+
+    /// The most UTF-16 units one typed event carries.
+    nonisolated static let typingChunkUnits = 20
+    /// The virtual key codes `\n` (Return) and `\t` (Tab) are typed with.
+    nonisolated static let returnKey: UInt16 = 36
+    nonisolated static let tabKey: UInt16 = 48
+
+    /// What typing `text` takes, in order. Return (`\n`, `\r` and `\r\n`, each one Return) and Tab are
+    /// keys; the rest is text in chunks of at most `typingChunkUnits` UTF-16 units. A chunk breaks
+    /// only between characters (grapheme clusters), so a surrogate pair, an emoji sequence or a
+    /// letter and its combining marks are never split; one character longer than the limit is a
+    /// chunk of its own.
+    nonisolated static func typingSteps(for text: String) -> [TypingStep] {
+        var steps: [TypingStep] = []
+        var chunk = ""
+        var units = 0
+        func flush() {
+            if !chunk.isEmpty { steps.append(.text(chunk)) }
+            chunk = ""
+            units = 0
+        }
+        for character in text {
+            if character == "\n" || character == "\r" || character == "\r\n" {
+                flush()
+                steps.append(.key(returnKey))
+            } else if character == "\t" {
+                flush()
+                steps.append(.key(tabKey))
+            } else {
+                let count = character.utf16.count
+                if units + count > typingChunkUnits { flush() }
+                chunk.append(character)
+                units += count
+            }
+        }
+        flush()
+        return steps
     }
 
     // The Dock's private notification entry point triggers Mission Control and friends exactly

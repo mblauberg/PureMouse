@@ -5,9 +5,9 @@ import Testing
 
 // Run Shortcut… (#162): its picker entry, the editor it opens, and when the editor warns.
 
-@Test func runShortcutIsTheLastCustomEntry() {
+@Test func runShortcutFollowsTheOpenEntry() {
     let custom = PickerEntry.all(allowsDefault: true, allowsGesture: true).filter { $0.group == "Custom" }
-    let entry = custom.last
+    let entry = custom.first { $0.id == "runShortcut" }
     #expect(entry?.id == "runShortcut" && entry?.label == "Run Shortcut…")
     #expect(entry?.kind == .editor(.runShortcut))
     #expect(entry?.matches(.runShortcut("Start Focus")) == true)

@@ -425,8 +425,8 @@ and right. Existing directions are kept.
 `previousTrack`, `volumeUp`, `volumeDown`, `mute`, `middleClick`, `brightnessUp`, `brightnessDown`,
 `nextTab`, `previousTab`, `zoomIn`, `zoomOut`, `precisePointer`, `dragLock`, `none`,
 `{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
-`{"runShortcut": "Start Focus"}`, `{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`,
-`{"switchComputer": 2}`.
+`{"runShortcut": "Start Focus"}`, `{"text": "Kind regards,\nMatt"}`, `{"haptic": "sharpStateChange"}`,
+`{"precisePointer": 400}`, `{"switchComputer": 2}`.
 
 `open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
 one string says which: one with `://` is a web address (`"https://example.com"`, or another app's
@@ -449,6 +449,16 @@ is missing or stops with an error, the log says so once with the name's first 80
 the Shortcut itself does may ask for permissions of its own, as it would run from the Shortcuts
 app. Settings writes it from **Run Shortcut…** in a button's action picker: type the name, or pick
 it from **Choose**, which lists your Shortcuts.
+
+`text` types its string where you are typing, as if from the keyboard, and does not wait. It is
+kept as written: spaces, emoji and accents are typed as they are, a line break (`\n`, written in
+JSON) presses Return and a tab (`\t`) presses Tab. It must have at least one character and at most
+1000 (counted as characters, so an emoji is one); an empty or longer one is a config error naming
+the field (`buttons.back.text`). It works wherever an action does, and, because it posts keyboard
+events, needs Accessibility, like a `keys` action: without it the button stays native. Any key you
+are still holding is ignored while it types, so the text never turns into shortcuts. If the events
+cannot be created, the log says so once, without the text. Settings writes it from **Insert Text…**
+in a button's action picker.
 
 `run` starts the command with `/bin/sh -c`, as you, and does not wait for it. Its output is
 discarded; a command that exits non-zero is logged once with its first 80 characters and its exit

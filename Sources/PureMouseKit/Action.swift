@@ -1,8 +1,8 @@
 import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
-/// (`"missionControl"`) or an object with keys, run, open, runShortcut, haptic, precisePointer or
-/// switchComputer.
+/// (`"missionControl"`) or an object with keys, run, open, runShortcut, text, haptic, precisePointer
+/// or switchComputer.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -41,6 +41,9 @@ public enum Action: Equatable, Decodable, Sendable {
     case open(OpenTarget)
     /// Runs one of the person's Shortcuts by its name, as the Shortcuts app shows it.
     case runShortcut(String)
+    /// Types this text where the person is typing, line breaks included (`{"text": …}`; at most
+    /// `Action.textLimit` characters, never empty).
+    case insertText(String)
     /// Slows the pointer while its button is held: the live DPI drops to `dpi` (snapped to the
     /// mouse's steps), or to half the speed in effect when nil, and returns when the button is let
     /// go. Handled by the device session; only a click or a hold can be one (`isWhileHeld`).
@@ -54,6 +57,9 @@ public enum Action: Equatable, Decodable, Sendable {
 
     /// The Easy-Switch computers an action can name: Logitech mice have at most three.
     public static let computerRange = 1...3
+
+    /// The most characters (Swift `Character`s) an Insert Text action may hold.
+    public static let textLimit = 1000
 
     /// Every action that has a name, by its config name.
     public static let named: [String: Action] = [
@@ -83,6 +89,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .run: "run"
         case .open: "open"
         case .runShortcut: "runShortcut"
+        case .insertText: "text"
         case .haptic: "haptic"
         case .switchComputer: "switchComputer"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
@@ -128,6 +135,17 @@ public enum Action: Equatable, Decodable, Sendable {
                     debugDescription: "expected a Shortcut's name, as the Shortcuts app shows it")
             }
             self = .runShortcut(name)
+        } else if let text = try c.decodeIfPresent(String.self, forKey: AnyKey("text")) {
+            // Kept as written: spaces and line breaks are typed too.
+            guard !text.isEmpty else {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("text"), in: c,
+                    debugDescription: "expected the text to type, at least one character")
+            }
+            guard text.count <= Self.textLimit else {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("text"), in: c,
+                    debugDescription: "expected at most \(Self.textLimit) characters to type, got \(text.count)")
+            }
+            self = .insertText(text)
         } else if let waveform = try c.decodeIfPresent(HapticWaveform.self, forKey: AnyKey("haptic")) {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
@@ -136,7 +154,7 @@ public enum Action: Equatable, Decodable, Sendable {
             self = .switchComputer(computer)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"text\": ...}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
         }
     }
 

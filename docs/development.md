@@ -192,6 +192,7 @@ the full list. The ones used most:
 | `PUREMOUSE_DEV_SHORTCUT=<button>` | A button's shortcut sheet on Mouse › Buttons; with `PUREMOUSE_DEV_APP`, that button's shortcut editor sheet over the app's page (`AppPage.body`) |
 | `PUREMOUSE_DEV_OPEN=<button>` | A button's Open sheet on Mouse › Buttons, holding `com.apple.Notes` (`OpenSheet`) |
 | `PUREMOUSE_DEV_RUN_SHORTCUT=<button>` | A button's Run Shortcut sheet on Mouse › Buttons, holding `Start Focus` (`RunShortcutSheet`) |
+| `PUREMOUSE_DEV_INSERT_TEXT=<button>` | A button's Insert Text sheet on Mouse › Buttons, holding `Kind regards,` and `Matt` on two lines (`InsertTextSheet`) |
 | `PUREMOUSE_DEV_SHORTCUT_TEXT=1` | With `PUREMOUSE_DEV_SHORTCUT`, opens the shortcut sheet with its "Enter as Text…" text field already shown (`ShortcutSheet`) |
 | `PUREMOUSE_DEV_MOUSE=<device key>\|all` | Chooses that mouse on Mouse, or All Mice; `PUREMOUSE_DEV_OTHERS=1` opens Buttons' Other controls; `PUREMOUSE_DEV_MORE=1` opens an app page's More thumb wheel options |
 | `PUREMOUSE_DEV_APP=<bundle id>` | Opens Apps on that app's page, adding it without writing; `PUREMOUSE_DEV_APP_SEGMENT=buttons\|scrolling` picks the segment |
@@ -290,7 +291,7 @@ scripts/ui-matrix.sh [--out DIR] [--only NAME] [--config FILE] [--binary PATH] [
   `PUREMOUSE_DAEMON` and `PUREMOUSE_COMPANION_DIR` point into a temporary folder, with a stub daemon
   and the fixture's `status.json`. It refuses if an inherited `PUREMOUSE_CONFIG` or `--out` would
   resolve under `~/.config/puremouse`.
-- The full matrix is 305 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
+- The full matrix is 332 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
   timed). Run it there only, never on the Mac whose PureMouse you use (AGENTS.md): its windows open
   on screen.
 - `scripts/tests/run.sh ui_matrix` tests the script with a fake helper, so it runs anywhere.

@@ -17,6 +17,8 @@ public enum ButtonAction: Equatable, Sendable {
     case open(String)
     /// The name of the Shortcut `{"runShortcut": …}` runs, as written.
     case runShortcut(String)
+    /// The text `{"text": …}` types, as written.
+    case insertText(String)
     case haptic(String)
     /// `{"switchComputer": N}`: the Easy-Switch computer, 1–3 (`Action.computerRange`).
     case switchComputer(Int)
@@ -41,6 +43,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .open(spec)
             } else if let name = object["runShortcut"] as? String {
                 self = .runShortcut(name)
+            } else if let text = object["text"] as? String {
+                self = .insertText(text)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
             } else if let computer = object["switchComputer"] as? Int {
@@ -71,6 +75,7 @@ public enum ButtonAction: Equatable, Sendable {
         case .run(let command): command.isEmpty ? "Run Command" : command
         case .open(let spec): Self.openLabel(spec)
         case .runShortcut(let name): name.isEmpty ? "Run Shortcut" : "Run Shortcut: \(name)"
+        case .insertText(let text): Self.insertTextLabel(text)
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .switchComputer(let computer): Self.switchComputerLabel(computer)
         case .gesture: "Hold and Move"
@@ -125,6 +130,20 @@ public enum ButtonAction: Equatable, Sendable {
             let host = url.host() ?? ""
             return host.isEmpty ? address : host
         }
+    }
+
+    /// How many characters of its first line an Insert Text row shows.
+    static let insertTextLabelLimit = 24
+
+    /// "Insert Text: Kind regards," for a row: the first line with something on it, trimmed, cut to
+    /// `insertTextLabelLimit` characters with an ellipsis, and the same ellipsis when more text follows.
+    static func insertTextLabel(_ text: String) -> String {
+        let lines = text.split(whereSeparator: { $0.isNewline })
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard let first = lines.first else { return "Insert Text" }
+        let cut = first.count > insertTextLabelLimit
+        let shown = cut ? String(first.prefix(insertTextLabelLimit - 1)) : first
+        return "Insert Text: " + shown + (cut || lines.count > 1 ? "…" : "")
     }
 
     /// The label as VoiceOver says it: a shortcut in words ("Shift Command 4"), not glyphs.

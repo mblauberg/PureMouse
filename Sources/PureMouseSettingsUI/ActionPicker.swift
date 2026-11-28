@@ -734,6 +734,7 @@ struct ActionButton: View {
         case .run(let command): "Runs: \(command)"
         case .open(let spec): "Opens \(spec)"
         case .runShortcut(let name): "Runs the Shortcut \u{201C}\(name)\u{201D}"
+        case .insertText(let text): "Types \u{201C}\(text.split(whereSeparator: { $0.isNewline }).joined(separator: " "))\u{201D}"
         case .keys(let spec): "Presses \(Shortcut.display(spec) ?? spec)"
         default: ""
         }

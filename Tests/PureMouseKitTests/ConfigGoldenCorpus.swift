@@ -29,6 +29,12 @@ enum ConfigGoldenCorpus {
         ("err-buttons-run-shortcut-empty", #"""
 {"buttons": {"back": {"runShortcut": " "}}}
 """#),
+        ("ok-buttons-insert-text", #"""
+{"buttons": {"back": {"text": "Kind regards,\nMatt"}, "gesture": {"up": {"text": "Résumé ✨"}}}}
+"""#),
+        ("err-buttons-insert-text-empty", #"""
+{"buttons": {"back": {"text": ""}}}
+"""#),
         ("ok-modifiers", #"""
 {"modifiers": {"shift": {"scroll": "none"}, "option": {"scroll": "slow"}, "control": {"scroll": {"down": "appExpose"}}},
  "apps": {"com.apple.Safari": {"modifiers": {"command": {"scroll": "tabs"}}}}}
