@@ -116,6 +116,24 @@ struct SwitchComputerSessionTests {
         #expect(r.middle == [true, false])
     }
 
+    @Test func aSwitchNotSentGivesBackWhatLettingGoTook() async throws {
+        // The gesture button held with nothing to steer frees the pointer; the switch lets go of
+        // it, and with nothing sent no reconnect re-applies its raw movement, so the session does.
+        let (h, _) = try await session(#"""
+            {"buttons": {"gesture": "mute", "back": {"switchComputer": 3}},
+             "apps": {"com.example.x": {"buttons": {"gesture": {"click": "none", "up": "volumeUp"}}}}}
+            """#, configure: true)
+        defer { h.close() }
+        await h.press(0xC3)
+        #expect(h.session.pointerFree == [0xC3] && h.fake.control(0xC3)?.rawXY == false)
+        await h.press(0xC3, Self.back)  // the third slot has no computer paired
+        await h.settle()
+        await h.session.diversion.drain()
+        #expect(h.fake.requests(feature: 0x1814, function: 1).isEmpty)
+        #expect(h.session.pointerFree.isEmpty && h.fake.control(0xC3)?.rawXY == true)
+        await h.release()
+    }
+
     @Test func aMouseWithoutEasySwitchIsSentNothingAndItIsSaidOncePerSession() async throws {
         let log = CapturedLog()
         try await Log.$testOutput.withValue(.lines { log.append($0) }) {
@@ -132,7 +150,8 @@ struct SwitchComputerSessionTests {
                 h.fake.emit(0x1B04, params: [0, 0])
                 await session.deviceActions.drain()
             }
-            #expect(h.fake.transport.sent.allSatisfy { h.fake.feature(of: $0) == 0x0000 })
+            // Reads, and the diversion that letting go of the held button took, given back.
+            #expect(h.fake.transport.sent.allSatisfy { [0x0000, 0x1B04].contains(h.fake.feature(of: $0)) })
             #expect(h.fake.hostWrites.isEmpty)
         }
         let lines = log.lines.filter { $0.message.contains("switchComputer needs Easy-Switch") }
