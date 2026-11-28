@@ -103,6 +103,10 @@ final class Session {
     /// Modifier Keys: the key held alone while the wheel last turned and its step counter, so a
     /// pair keeps its pacing until the key changes (`Session.modifierWheel`).
     var modifierStepper: (key: Config.Modifiers.Key, stepper: ThumbStepper)?
+    /// Modifier Keys' entries for the key turning the wheel: those under the pointer when the
+    /// movement began, kept while the key stays the same and the wheel turns again within
+    /// `thumbGap`, since finding the app under the pointer asks the window server.
+    var modifierScope: (key: Config.Modifiers.Key, modifiers: Config.Modifiers, last: ContinuousClock.Instant)?
     /// A pause this long ends a thumb-wheel movement, like the wheel's own stop report.
     static let thumbGap: Duration = .milliseconds(500)
     var recognizer: GestureRecognizer

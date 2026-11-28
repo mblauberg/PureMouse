@@ -307,6 +307,7 @@ extension Session {
         // The mouse's own reporting flags are set again by the apply that follows.
         pointerFree = []
         thumbLast = nil
+        modifierScope = nil
         stopSequences()
     }
 
@@ -336,9 +337,17 @@ extension Session {
     func modifierWheel(_ units: Int, perNotch: Int) -> Bool {
         guard hasModifierEntries, let key = environment.heldModifier() else {
             modifierStepper = nil
+            modifierScope = nil
             return false
         }
-        guard let entry = modifiersUnderPointer().scroll[key] else { return false }
+        let now = environment.now()
+        let modifiers = if let scope = modifierScope, scope.key == key, now - scope.last < Self.thumbGap {
+            scope.modifiers
+        } else {
+            modifiersUnderPointer()
+        }
+        modifierScope = (key, modifiers, now)
+        guard let entry = modifiers.scroll[key] else { return false }
         var stepper = modifierStepper?.key == key ? modifierStepper?.stepper : nil
         let step = wheel(units, perNotch: perNotch, as: entry, stepper: &stepper)
         modifierStepper = stepper.map { (key, $0) }

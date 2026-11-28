@@ -34,6 +34,17 @@ struct HIDPPDeviceTests {
         #expect(device.feature(at: 0) == 0)
     }
 
+    @Test func aReportsFeatureIsKnownOnlyOnceItsIndexIsLookedUp() async throws {
+        let fake = FakeDevice(features: [3: 0x1B04, 5: 0x2121])
+        let device = fake.endpoint()
+        defer { device.close() }
+        #expect(device.feature(at: 3) == nil && device.feature(at: 5) == nil)
+        #expect(try await device.featureIndex(of: 0x2121) == 5)
+        #expect(device.feature(at: 5) == 0x2121 && device.feature(at: 3) == nil)
+        #expect(try await device.featureIndex(of: 0x1B04) == 3)
+        #expect(device.feature(at: 3) == 0x1B04 && device.feature(at: 0) == 0x0000)
+    }
+
     @Test func timeoutAndErrorsNeverCacheAbsence() async throws {
         let fake = FakeDevice(features: [1: 0x2121])
         let device = fake.endpoint()
