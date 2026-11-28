@@ -8,7 +8,7 @@ import Testing
 @Test func insertTextIsTheLastCustomEntry() {
     let custom = PickerEntry.all(allowsDefault: true, allowsGesture: true).filter { $0.group == "Custom" }
     let entry = custom.last
-    #expect(entry?.id == "insertText" && entry?.label == "Insert Text…")
+    #expect(entry?.id == "text" && entry?.label == "Insert Text…")
     #expect(entry?.kind == .editor(.insertText))
     #expect(entry?.matches(.insertText("Kind regards,\nMatt")) == true)
     #expect(entry?.matches(.runShortcut("Start Focus")) == false)

@@ -8,7 +8,7 @@ import Testing
 @Test func openFollowsTheCommandEntry() {
     let entries = PickerEntry.all(allowsDefault: true, allowsGesture: true)
     let custom = entries.filter { $0.group == "Custom" }
-    #expect(custom.map(\.id) == ["keys", "run", "open", "runShortcut", "insertText"])
+    #expect(custom.map(\.id) == ["keys", "run", "open", "runShortcut", "text"])
     #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Command…", "Open…", "Run Shortcut…", "Insert Text…"])
     let open = custom.first { $0.id == "open" }
     #expect(open?.kind == .editor(.open))
