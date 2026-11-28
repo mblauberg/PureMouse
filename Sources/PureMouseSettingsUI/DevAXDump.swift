@@ -108,6 +108,11 @@ enum DevAXDump {
                 continue
             }
             seen[entry.label, default: 0] += 1
+            // A control whose own title SwiftUI adds to the label it was given reads twice ("Shift, Shift").
+            let parts = entry.label.components(separatedBy: ", ")
+            if zip(parts, parts.dropFirst()).contains(where: { $0 == $1 }) {
+                problems.append("label repeats itself: \(name)")
+            }
             if entry.role == "AXButton", !entry.title.isEmpty, !entry.label.hasPrefix(entry.title) {
                 problems.append("label does not start with the text it shows: \(name) shows \"\(entry.title)\"")
             }
