@@ -84,6 +84,34 @@ the Linux build so it cannot rot.
 - `ConfigGoldenTests` is skipped on Linux: the golden holds Darwin Foundation's wording for
   invalid JSON, which Linux words differently. Regenerate it on a Mac.
 
+### Input traces
+
+`puremouse record [seconds]` writes an input trace: the probe's dump, a `-- input` line, then one
+line per HID++ notification, `+<seconds> pid=0x<product ID> <report bytes>`
+([`InputTrace`](../Sources/HIDPP/InputTrace.swift), [privacy](privacy.md#what-puremouse-record-prints)).
+It opens the mouse without seizing it, so it runs beside the installed or a dev daemon and records
+what that daemon has diverted; it changes nothing on the mouse. With no seconds it runs until
+Control-C, otherwise for up to 3600.
+
+```sh
+.build/debug/puremouse record 20 > Tests/Fixtures/traces/<mouse>-<what>.trace
+```
+
+`TraceReplayTests` replays each `Tests/Fixtures/traces/<name>.trace` into a session built from the
+trace's own dump, under `<name>.json` (a config), and compares what the session did with
+`<name>.expected`: `perform <action>`, `button 0x0053 down`, `scroll <dx> <dy>` lines, each at its
+time. The clock is the trace's: hold and double-click deadlines fire between events at their
+times, and nothing waits for real. So a trace from a real mouse checks the behaviour against what
+that mouse actually sends, without one plugged in.
+
+- Record with the config that diverts what you want to replay (a dev daemon's copy, never the live
+  config), and keep that config as `<name>.json`. The session replays only the first event's mouse.
+- Write a comment at the top saying what you did and with which config; a hand-written trace says
+  `SYNTHETIC` there.
+- `PUREMOUSE_UPDATE_GOLDEN=1 swift test --filter TraceReplayTests` rewrites the goldens; read the
+  diff before committing it. The replay needs macOS; `InputTraceTests` checks on Linux that each
+  trace parses.
+
 ## Measuring input cost
 
 `scripts/measure-input.sh [seconds]` measures the daemon in still and moving windows (default 20

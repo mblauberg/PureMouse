@@ -1,0 +1,7 @@
+{
+  "smoothScroll": { "enabled": false },
+  "buttons": {
+    "gesture": { "click": "appExpose", "up": "missionControl", "down": "showDesktop", "left": "spaceLeft", "right": "spaceRight" },
+    "back": "default", "forward": "default"
+  }
+}

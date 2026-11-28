@@ -228,7 +228,8 @@ touches.
   background-activity scheduler, not a timer of ours. The display link runs only while a scroll is
   gliding. The bounded exceptions are the permission poll, the adoption retries, the reapply
   retries below and the button deadlines; `IdleCostTests` fails on a new timer or poll in the
-  daemon sources.
+  daemon sources. The one-shot commands `probe` and `record` each sleep once (to let devices match,
+  and for `record`'s length); neither is the daemon.
 - A button's triggers cost nothing until it is pressed. A press arms at most one one-shot deadline
   for itself (`SessionEnvironment.deadline`, held in `Session.presses`): the hold (`holdMs`) while
   the button is down, or the wait for a second press (`doubleClickMs`) after it is let go. Release,

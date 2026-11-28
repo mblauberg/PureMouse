@@ -1,0 +1,40 @@
+# SYNTHETIC: written by hand, not recorded. The dump is the MX Master 3S fixture's (OpenLogi); the
+# events are what it sends with the gesture button diverted with raw XY: hold it and move up 200
+# counts in two reports, let go, then click it alone, then hold it 0.6 s without moving.
+== MX Master 3S pid=0xb034 page=0x0001 transport=Bluetooth Low Energy
+
+-- index 255: HID++ 4.5
+  name: MX Master 3S
+  type: mouse
+  device product IDs: bluetoothLE=0xb034
+  features: 01:0001 02:0003 03:0005 04:1d4b 05:0020 06:0021 07:0007 08:1004 09:1b04 0a:1814 0b:1815 0c:2250 0d:2201 0e:2110 0f:2121 10:2150 11:2251 12:00c3 13:1802 14:1803 15:1806 16:1816 17:1805 18:1830 19:1891 1a:18a1 1b:1e00 1c:1e02 1d:1602 1e:1eb0 1f:1861 20:9300 21:9001 22:1e22 23:9205
+  controls (0x1B04 getCidInfo / getCidReporting):
+    cid=0x0050 info=00 50 00 38 01 00 01 01 04 reporting=00 50 00 00 00 00
+    cid=0x0051 info=00 51 00 39 01 00 01 01 04 reporting=00 51 00 00 00 00
+    cid=0x0052 info=00 52 00 3a 31 00 02 03 05 reporting=00 52 00 00 00 00
+    cid=0x0053 info=00 53 00 3c 31 00 02 03 05 reporting=00 53 00 00 00 00
+    cid=0x0056 info=00 56 00 3e 31 00 02 03 05 reporting=00 56 00 00 00 00
+    cid=0x00c3 info=00 c3 00 a9 31 00 02 03 05 reporting=00 c3 00 00 00 00
+    cid=0x00c4 info=00 c4 00 9d 31 00 02 03 05 reporting=00 c4 00 00 00 00
+    cid=0x00d7 info=00 d7 00 b4 a0 00 03 00 03 reporting=00 d7 00 00 00 00
+  smartshift 0x2110 get: 02 0a 0a 00 00 00 00 00 00 00 00 00 00 00 00 00
+  smartshift 0x2111 caps: feature 0x2111 not supported
+  smartshift 0x2111 get: feature 0x2111 not supported
+  dpi 0x2201 sensors: 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 list: 00 00 c8 e0 32 1f 40 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 get: 00 03 e8 03 e8 00 00 00 00 00 00 00 00 00 00 00
+  hires 0x2121 caps: 0f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  hires 0x2121 mode: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  thumb 0x2150 info: 00 12 00 78 00 00 00 00 00 00 00 00 00 00 00 00
+  thumb 0x2150 status: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  battery 0x1004 status: 2d 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  battery 0x1000 status: feature 0x1000 not supported
+-- input
++0.000 pid=0xb034 11 ff 09 00 00 c3 00 00 00 00 00 00 00 00 00 00 00 00 00 00
++0.050 pid=0xb034 11 ff 09 10 00 00 ff 9c 00 00 00 00 00 00 00 00 00 00 00 00
++0.100 pid=0xb034 11 ff 09 10 00 00 ff 9c 00 00 00 00 00 00 00 00 00 00 00 00
++0.300 pid=0xb034 11 ff 09 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
++1.000 pid=0xb034 11 ff 09 00 00 c3 00 00 00 00 00 00 00 00 00 00 00 00 00 00
++1.100 pid=0xb034 11 ff 09 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
++2.000 pid=0xb034 11 ff 09 00 00 c3 00 00 00 00 00 00 00 00 00 00 00 00 00 00
++2.600 pid=0xb034 11 ff 09 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
