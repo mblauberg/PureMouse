@@ -12,6 +12,7 @@ public enum ButtonAction: Equatable, Sendable {
     case mouseDefault
     case named(String)
     case keys(String)
+    /// The shell command `{"run": …}` runs, as written: Run Script's Shell.
     case run(String)
     /// What `{"open": …}` opens, as written: an app's bundle ID, a path or a web address.
     case open(String)
@@ -19,6 +20,8 @@ public enum ButtonAction: Equatable, Sendable {
     case runShortcut(String)
     /// The text `{"text": …}` types, as written.
     case insertText(String)
+    /// The source `{"applescript": …}` runs, as written: Run Script's AppleScript.
+    case appleScript(String)
     case haptic(String)
     /// `{"switchComputer": N}`: the Easy-Switch computer, 1–3 (`Action.computerRange`).
     case switchComputer(Int)
@@ -45,6 +48,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .runShortcut(name)
             } else if let text = object["text"] as? String {
                 self = .insertText(text)
+            } else if let source = object["applescript"] as? String {
+                self = .appleScript(source)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
             } else if let computer = object["switchComputer"] as? Int {
@@ -72,10 +77,11 @@ public enum ButtonAction: Equatable, Sendable {
         case .standard, .mouseDefault: "Mouse Default"
         case .named(let name): ActionCatalog.label(for: name)
         case .keys(let spec): Shortcut.display(spec) ?? spec
-        case .run(let command): command.isEmpty ? "Run Command" : command
+        case .run(let command): command.isEmpty ? Self.runScript : command
         case .open(let spec): Self.openLabel(spec)
         case .runShortcut(let name): name.isEmpty ? "Run Shortcut" : "Run Shortcut: \(name)"
         case .insertText(let text): Self.insertTextLabel(text)
+        case .appleScript(let source): Self.firstLineLabel(source, of: Self.runScript)
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .switchComputer(let computer): Self.switchComputerLabel(computer)
         case .gesture: "Hold and Move"
@@ -132,18 +138,26 @@ public enum ButtonAction: Equatable, Sendable {
         }
     }
 
-    /// How many characters of its first line an Insert Text row shows.
+    /// Run Script's name (docs/ui-language.md): an AppleScript's row starts with it, and a shell
+    /// command with nothing in it reads it alone.
+    static let runScript = "Run Script"
+
+    /// How many characters of its first line an Insert Text or AppleScript row shows.
     static let insertTextLabelLimit = 24
 
-    /// "Insert Text: Kind regards," for a row: the first line with something on it, trimmed, cut to
-    /// `insertTextLabelLimit` characters with an ellipsis, and the same ellipsis when more text follows.
-    static func insertTextLabel(_ text: String) -> String {
+    /// "Insert Text: Kind regards," for a row (`firstLineLabel`).
+    static func insertTextLabel(_ text: String) -> String { firstLineLabel(text, of: "Insert Text") }
+
+    /// "<name>: <first line>" for a row: the first line with something on it, trimmed, cut to
+    /// `insertTextLabelLimit` characters with an ellipsis, and the same ellipsis when more follows.
+    /// `name` alone when no line has anything on it.
+    static func firstLineLabel(_ text: String, of name: String) -> String {
         let lines = text.split(whereSeparator: { $0.isNewline })
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard let first = lines.first else { return "Insert Text" }
+        guard let first = lines.first else { return name }
         let cut = first.count > insertTextLabelLimit
         let shown = cut ? String(first.prefix(insertTextLabelLimit - 1)) : first
-        return "Insert Text: " + shown + (cut || lines.count > 1 ? "…" : "")
+        return "\(name): " + shown + (cut || lines.count > 1 ? "…" : "")
     }
 
     /// The label as VoiceOver says it: a shortcut in words ("Shift Command 4"), not glyphs.

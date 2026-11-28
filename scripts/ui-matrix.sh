@@ -42,8 +42,8 @@ root=${0:A:h:h}
 # `FIXTURES=a,b` (not a setting, and not passed on) limits a row to those fixtures, for a screen
 # that needs a mouse to open. About This Mouse opens from a device row; the Advanced… sheets on
 # Buttons and Scrolling need a layout with that section, Pointer's presets a mouse that offers DPI,
-# and the action sheets (Shortcut, Open, Run Shortcut, Insert Text) a button to edit, all of which
-# a mouse gives. Every other row runs with every fixture.
+# and the action sheets (Shortcut, Open, Run Shortcut, Insert Text, Run Script in AppleScript and in
+# Shell) a button to edit, all of which a mouse gives. Every other row runs with every fixture.
 matrix=(
     "general             shots  PANE=general"
     "buttons             shots  PANE=buttons"
@@ -62,6 +62,8 @@ matrix=(
     "open                shots  PANE=buttons OPEN=middle FIXTURES=one-mouse,two-mice,paused"
     "run-shortcut        shots  PANE=buttons RUN_SHORTCUT=middle FIXTURES=one-mouse,two-mice,paused"
     "insert-text         shots  PANE=buttons INSERT_TEXT=middle FIXTURES=one-mouse,two-mice,paused"
+    "run-script          shots  PANE=buttons RUN_SCRIPT=middle FIXTURES=one-mouse,two-mice,paused"
+    "run-script-shell    shots  PANE=buttons RUN_SCRIPT=middle RUN_SCRIPT_SHELL=1 FIXTURES=one-mouse,two-mice,paused"
     "other-controls      shots  PANE=buttons OTHERS=1"
     "hover-thumb-wheel   shots  PANE=buttons HOVER=thumbWheel"
     "buttons-back-open   shots  PANE=buttons EXPAND=back"
@@ -304,7 +306,7 @@ shot_run() {
     local setting sheet=0
     for setting in "$@"; do
         envs+=(PUREMOUSE_DEV_$setting)
-        case $setting in SHEET=*|SHORTCUT=*|OPEN=*|RUN_SHORTCUT=*|INSERT_TEXT=*) sheet=1 ;; esac
+        case $setting in SHEET=*|SHORTCUT=*|OPEN=*|RUN_SHORTCUT=*|INSERT_TEXT=*|RUN_SCRIPT=*) sheet=1 ;; esac
     done
     prepare "$fixture"
     run_bounded "$base.log" "${envs[@]}"

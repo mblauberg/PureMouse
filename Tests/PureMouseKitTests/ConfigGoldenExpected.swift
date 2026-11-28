@@ -379,6 +379,70 @@ Matt
 error: buttons.back.text: expected the text to type, at least one character
 validate: buttons.back.text: expected the text to type, at least one character
 
+### ok-buttons-run-script
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: ThumbWheel
+    inverted: nil
+    reversed: false
+    mode: actions
+      actions: (left: Action, right: Action)
+        left: appleScript
+          appleScript: beep
+        right: run
+          run: true
+    step: 3
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+  buttons: [3]
+    back: action
+      action: appleScript
+        appleScript: tell application "Music" to playpause
+    forward: action
+      action: run
+        run: open -a Safari
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [3]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+    83: action
+      action: appleScript
+        appleScript: tell application "Music" to playpause
+    86: action
+      action: run
+        run: open -a Safari
+  unknownButtons: [0]
+  apps: [0]
+  warnings: [0]
+
+### err-buttons-applescript-blank
+error: buttons.back.applescript: expected an AppleScript to run
+validate: buttons.back.applescript: expected an AppleScript to run
+
 ### ok-modifiers
 config: Config
   dpi: nil

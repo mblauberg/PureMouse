@@ -5,11 +5,11 @@ import Testing
 
 // Open… (#162): its picker entry, the editor it opens, and what Choose… writes.
 
-@Test func openFollowsTheCommandEntry() {
+@Test func openFollowsTheRunScriptEntry() {
     let entries = PickerEntry.all(allowsDefault: true, allowsGesture: true)
     let custom = entries.filter { $0.group == "Custom" }
-    #expect(custom.map(\.id) == ["keys", "run", "open", "runShortcut", "text"])
-    #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Command…", "Open…", "Run Shortcut…", "Insert Text…"])
+    #expect(custom.map(\.id) == ["keys", "applescript", "open", "runShortcut", "text"])
+    #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Script…", "Open…", "Run Shortcut…", "Insert Text…"])
     let open = custom.first { $0.id == "open" }
     #expect(open?.kind == .editor(.open))
     #expect(open?.matches(.open("com.apple.Notes")) == true)
@@ -21,8 +21,8 @@ import Testing
     #expect(SheetRequest(kind: .open, target: target, current: .open("~/Downloads")).initial == "~/Downloads")
     #expect(SheetRequest(kind: .open, target: target, current: .keys("cmd+w")).initial == "")
     #expect(SheetRequest(kind: .shortcut, target: target, current: .keys("cmd+w")).initial == "cmd+w")
-    #expect(SheetRequest(kind: .command, target: target, current: .run("say hi")).initial == "say hi")
-    #expect(SheetRequest(kind: .command, target: target, current: .open("x.y")).initial == "")
+    #expect(SheetRequest(kind: .script, target: target, current: .run("say hi")).initial == "say hi")
+    #expect(SheetRequest(kind: .script, target: target, current: .open("x.y")).initial == "")
 }
 
 @MainActor @Test func theOpenSheetSaysWhatItOpens() {

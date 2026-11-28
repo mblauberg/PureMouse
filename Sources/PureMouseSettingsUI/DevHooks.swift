@@ -10,7 +10,9 @@ import PureMouseAppSupport
 /// expanded), `PUREMOUSE_DEV_EXPAND=<button>` shows a button's Double-click and Hold rows and
 /// `PUREMOUSE_DEV_SHORTCUT=<button>` its shortcut sheet (`PUREMOUSE_DEV_OPEN=<button>` its Open
 /// sheet and `PUREMOUSE_DEV_RUN_SHORTCUT=<button>` its Run Shortcut sheet,
-/// `PUREMOUSE_DEV_INSERT_TEXT=<button>` its Insert Text sheet, on Mouse › Buttons only). On the Apps pane,
+/// `PUREMOUSE_DEV_INSERT_TEXT=<button>` its Insert Text sheet, `PUREMOUSE_DEV_RUN_SCRIPT=<button>` its
+/// Run Script sheet on AppleScript, or on Shell with `PUREMOUSE_DEV_RUN_SCRIPT_SHELL=1`, on Mouse ›
+/// Buttons only). On the Apps pane,
 /// `PUREMOUSE_DEV_APP=<bundle id>` opens (or adds) that app's page, `PUREMOUSE_DEV_APP_SEGMENT=
 /// buttons|scrolling` shows one of its segments, and `PUREMOUSE_DEV_SHORTCUT=<button>` opens that
 /// button's shortcut editor sheet over it. `PUREMOUSE_DEV_SHORTCUT_TEXT=1` shows that sheet's

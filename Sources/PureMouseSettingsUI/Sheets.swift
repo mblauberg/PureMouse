@@ -50,13 +50,14 @@ struct SheetRequest: Identifiable {
     /// An action with an editor of its own, in the picker's Custom section in this order. A new
     /// one is a case here, its editor in `ActionEditor`, and its `ButtonAction`.
     enum Kind: CaseIterable {
-        case shortcut, command, open, runShortcut, insertText
+        case shortcut, script, open, runShortcut, insertText
 
-        /// The picker entry's id, which is also the action's config key.
+        /// The picker entry's id, which is also the config key of the action the editor starts on
+        /// (Run Script's AppleScript; its Shell writes `run`).
         var entryID: String {
             switch self {
             case .shortcut: "keys"
-            case .command: "run"
+            case .script: "applescript"
             case .open: "open"
             case .runShortcut: "runShortcut"
             case .insertText: "text"
@@ -66,7 +67,7 @@ struct SheetRequest: Identifiable {
         var entryLabel: String {
             switch self {
             case .shortcut: "Keyboard Shortcut…"
-            case .command: "Run Command…"
+            case .script: ScriptSheet.title + "…"
             case .open: OpenSheet.title + "…"
             case .runShortcut: RunShortcutSheet.title + "…"
             case .insertText: InsertTextSheet.title + "…"
@@ -76,7 +77,7 @@ struct SheetRequest: Identifiable {
         var symbol: String {
             switch self {
             case .shortcut: "keyboard"
-            case .command: "terminal"
+            case .script: "scroll"
             case .open: "arrow.up.forward.app"
             case .runShortcut: "square.2.layers.3d"
             case .insertText: "text.cursor"
@@ -89,8 +90,8 @@ struct SheetRequest: Identifiable {
         /// What the editor starts from: `action`'s own value when it is this kind's, else nothing.
         func value(of action: ButtonAction) -> String? {
             switch (self, action) {
-            case (.shortcut, .keys(let spec)), (.command, .run(let spec)), (.open, .open(let spec)),
-                 (.runShortcut, .runShortcut(let spec)), (.insertText, .insertText(let spec)): spec
+            case (.shortcut, .keys(let spec)), (.script, .appleScript(let spec)), (.script, .run(let spec)),
+                 (.open, .open(let spec)), (.runShortcut, .runShortcut(let spec)), (.insertText, .insertText(let spec)): spec
             default: nil
             }
         }
@@ -99,17 +100,21 @@ struct SheetRequest: Identifiable {
     let kind: Kind
     let target: BindingTarget
     let initial: String
+    /// The binding the editor opened on, for an editor that writes more than one form (Run Script
+    /// opens a `run` binding in Shell).
+    let current: ButtonAction
     var id: String { "\(kind)\(target.app ?? "")\(target.button)\(target.direction ?? "")" }
 
-    init(kind: Kind, target: BindingTarget, initial: String) {
+    init(kind: Kind, target: BindingTarget, initial: String, current: ButtonAction = .standard) {
         self.kind = kind
         self.target = target
         self.initial = initial
+        self.current = current
     }
 
     /// The editor for `kind`, starting from `current` when it is that kind's action.
     init(kind: Kind, target: BindingTarget, current: ButtonAction) {
-        self.init(kind: kind, target: target, initial: kind.value(of: current) ?? "")
+        self.init(kind: kind, target: target, initial: kind.value(of: current) ?? "", current: current)
     }
 }
 
@@ -379,15 +384,85 @@ struct RecorderField: View {
     }
 }
 
-/// Edits a shell command.
-struct CommandSheet: View {
-    static let title = "Run Command"
-    static let caption = "Runs as your user account. Output isn't shown."
+/// Edits a Run Script action: an AppleScript (`applescript`) or a shell command (`run`), one editor
+/// with a switch between the two. A `run` binding opens in Shell and saves back as `run`; anything
+/// else opens in AppleScript. Save writes the script without the spaces and line breaks around it.
+struct ScriptSheet: View {
+    /// The switch's choices, in its order.
+    enum Language: CaseIterable, Hashable {
+        case appleScript, shell
+
+        /// The language `action` is written in, or nil when it is not a script.
+        init?(_ action: ButtonAction) {
+            switch action {
+            case .appleScript: self = .appleScript
+            case .run: self = .shell
+            default: return nil
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .appleScript: "AppleScript"
+            case .shell: "Shell"
+            }
+        }
+
+        var prompt: String {
+            switch self {
+            case .appleScript: #"tell application "Music" to playpause"#
+            case .shell: "open -a Safari"
+            }
+        }
+
+        var caption: String {
+            switch self {
+            case .appleScript: ScriptSheet.appleScriptCaption
+            case .shell: ScriptSheet.shellCaption
+            }
+        }
+
+        /// The text field's name for VoiceOver, never a segment's title: the switch and the field
+        /// sit side by side in the sheet, and two controls must not share a name.
+        var fieldLabel: String {
+            switch self {
+            case .appleScript: "Script"
+            case .shell: "Command"
+            }
+        }
+
+        /// The binding `source` saves as.
+        func action(_ source: String) -> ButtonAction {
+            switch self {
+            case .appleScript: .appleScript(source)
+            case .shell: .run(source)
+            }
+        }
+    }
+
+    static let title = "Run Script"
+    static let appleScriptCaption = "macOS asks before a script controls another app. Output isn't shown."
+    static let shellCaption = "Runs as your user account. Output isn't shown."
+    static let tooLong = "Use \(PureMouseKit.Action.scriptLimit) characters or fewer."
 
     let request: SheetRequest
-    let save: (String) -> Void
+    let save: (ButtonAction) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var command = ""
+    @State private var language = Language.appleScript
+    @State private var source = ""
+
+    /// What Save writes: the script without the spaces and line breaks around it.
+    static func trimmed(_ source: String) -> String { source.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Whether `source` can be saved in `language`: something to run, and an AppleScript within the
+    /// cap Kit enforces (a shell command has none).
+    static func isValid(_ source: String, in language: Language) -> Bool {
+        !trimmed(source).isEmpty && !isTooLong(source, in: language)
+    }
+
+    static func isTooLong(_ source: String, in language: Language) -> Bool {
+        language == .appleScript && trimmed(source).count > PureMouseKit.Action.scriptLimit
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -395,28 +470,48 @@ struct CommandSheet: View {
                 Text(Self.title).font(.headline)
                 Text(request.target.subtitle).foregroundStyle(.secondary)
             }
-            TextField("open -a Safari", text: $command, axis: .vertical)
+            Picker("Language", selection: $language) {
+                ForEach(Language.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            TextField(language.prompt, text: $source, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .font(.body.monospaced())
                 .lineLimit(3...8)
-                .accessibilityLabel("Command")
-            Text(Self.caption)
-                .font(.callout).foregroundStyle(.secondary)
+                .accessibilityLabel(language.fieldLabel)
+            if Self.isTooLong(source, in: language) {
+                Label {
+                    Text(Self.tooLong)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(language.caption)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button("Save") {
-                    save(command.trimmingCharacters(in: .whitespacesAndNewlines))
+                    save(language.action(Self.trimmed(source)))
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(!Self.isValid(source, in: language))
             }
         }
         .padding(20)
         .frame(width: 400)
-        .onAppear { command = request.initial }
+        .onAppear {
+            language = Language(request.current) ?? .appleScript
+            source = request.initial
+        }
     }
 }
 

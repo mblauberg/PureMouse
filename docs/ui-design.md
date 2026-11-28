@@ -132,7 +132,7 @@ answering a question people have, and a good default means most people never tou
   around the scan. Its allow-list holds at most five lines, each a file, a source
   fragment and a reason, and an entry that no longer matches fails: today the About icon's
   artwork frame, the action picker popover's size (a `List` has none of its own), the slider's
-  width and its readout's minimum width, and the shortcut and command editors' width (small
+  width and its readout's minimum width, and the shortcut and Run Script editors' width (small
   sheets, narrower than the others). Other sheets share one width
   (`SettingsWindowController.sheetWidth`) and take their height from their content.
 - **Custom shapes are concentric.** Prefer a system container (form section, `GroupBox`). A custom
@@ -178,7 +178,7 @@ Each level has one mechanism, and each label says what it reveals.
   is on.
 - **⌥ alternates** only in the status menu, and each also has a home in Settings (see Status menu).
 - No sheet opens from a sheet; inside a sheet, use disclosures. The editors (keyboard shortcut,
-  shell command, Open, Run Shortcut, Insert Text) are always sheets, an app's page included: it is a page of the Apps tab, not a sheet.
+  Run Script, Open, Run Shortcut, Insert Text) are always sheets, an app's page included: it is a page of the Apps tab, not a sheet.
 - Every advanced control has a safe default that the pane's Restore Defaults covers.
 - **Restore Defaults** returns the pane's own keys to the one default set
   ([docs/configuration.md#defaults](configuration.md#defaults)), which a first run, Reset All

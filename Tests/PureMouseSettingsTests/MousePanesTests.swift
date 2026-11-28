@@ -15,7 +15,7 @@ import Testing
     let byID = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
     #expect(byID["default"]?.label == "Mouse Default" && byID["default"]?.detail == nil)
     #expect(byID["gesture"]?.label == "Hold and Move" && byID["gesture"]?.detail == nil)
-    #expect(byID["run"]?.label == "Run Command…")
+    #expect(byID["applescript"]?.label == "Run Script…" && byID["run"] == nil)
 }
 
 @Test func hapticEntriesFollowTheMouse() {
@@ -68,14 +68,14 @@ import Testing
     #expect(BindingTarget(button: "0x00d7").subtitle == "For control 0x00d7.")
 }
 
-@MainActor @Test func theShortcutAndCommandSheetsSayWhatTheyDo() {
+@MainActor @Test func theShortcutAndScriptSheetsSayWhatTheyDo() {
     #expect(RecorderField.idle == "Record Shortcut")
     #expect(RecorderField.recording == "Recording…")
     #expect(ShortcutSheet.typingPrompt == "Or enter it, such as ctrl+left")
     #expect(ShortcutSheet.caption == "macOS keeps some shortcuts, such as ⌃←. Enter those instead.")
     #expect(ShortcutSheet.syntaxError.hasSuffix("."))
-    #expect(CommandSheet.title == "Run Command")
-    #expect(CommandSheet.caption == "Runs as your user account. Output isn't shown.")
+    #expect(ScriptSheet.title == "Run Script")
+    #expect(ScriptSheet.shellCaption == "Runs as your user account. Output isn't shown.")
 }
 
 // MARK: Sources
@@ -105,7 +105,7 @@ import Testing
 
     @Test func noRetiredWordsInUIStrings() throws {
         let retired = ["Mouse default.", "Works as Normal", "(Gestures)", "Turn per action", "Threshold", "Fine-tune",
-                       "Select by Pressing", "Run Shell Command", "Click to record", "Classic wheel direction"]
+                       "Select by Pressing", "Run Shell Command", "Run Command", "Click to record", "Classic wheel direction"]
         let controls = NamedButton.allCases.map(\.label) + ["the ", "Control "]
         #expect(Self.files.count > 10)
         for file in Self.files {
