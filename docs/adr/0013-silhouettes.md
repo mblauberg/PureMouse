@@ -16,6 +16,11 @@ Four family templates are drawn, each in a light and a dark SVG compiled to PDF 
 and 3S (`mx`), the MX Master 4 (`mx4`), the MX Anywhere's (`compact-anywhere`) and the Signature
 M750's (`compact-m750`). The 4 is the 3S's shape with a small gesture key on the wing, just ahead
 of Forward and Back; the same generator draws both.
+Every family shares one look (`source/look.py`): lit from above and the front left, as macOS draws
+hardware in System Settings, with a domed shell, a rim of light, a soft shadow in the mouse's own
+shape, metal wheels in recessed slots and raised keys. The light drawing is a pale grey mouse and
+the dark one graphite. It is gradients, opacity and clipping only, which stay vector in the PDF;
+SVG filters would be rasterised, so none are used.
 Parts are not drawn into the PDF as markers. Each family has typed Swift data, `DeviceArt.geometry`:
 a **hit region** per part (a polygon that partitions the drawing, so a point is in at most one) and
 the part's own **outline**, which hover and selection fill. Both are in the art's 100 x 124 units.

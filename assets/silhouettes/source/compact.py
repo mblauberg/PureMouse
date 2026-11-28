@@ -8,7 +8,9 @@ Unknown mice get no drawing, so there is no generic variant.
 usage: compact.py <outdir>   writes compact-<variant>-<look>.svg and compact-regions.json"""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from geo4 import hobby, capsule, rrect, f, pt, flatten, inside, bbox, inset, clip, simplify, resample, filleted_path, roller, roller_defs, roller_shape
+from geo4 import hobby, capsule, rrect, f, pt, flatten, inside, bbox, inset, clip, simplify, resample, filleted_path
+import look
+from look import roller_shape
 import mx
 
 W, H = 100, 124
@@ -80,38 +82,37 @@ def hit_cells():
         c["back"] = column(split, 95)
     return c
 
-PALETTE = mx.PALETTE
-LINE = mx.LINE
+PALETTE = look.PALETTE
 
-def svg(look, hover=None, select=None, accent=None, cells=False):
-    c = PALETTE[look]
+def svg(look_name, hover=None, select=None, accent=None, cells=False):
+    c = PALETTE[look_name]
     P = parts()
     body = hobby(body_anchors())
     seam = hobby(SEAM, closed=False)
     above = f"M-10 -10L110 -10L110 {f(SEAM[-1][1])}" + "L" + hobby(list(reversed([(x, y, t + 180) for x, y, t in SEAM])), closed=False)[1:] + f"L-10 {f(SEAM[0][1])}Z"
-    # the left flank: the body's edge band, inset, where the side keys sit
-    flank_in = inset(flatten(body), 7)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          "<!-- Compact symmetric mouse, plan view, front up. Original drawing for PureMouse. -->",
-         f'<defs><clipPath id="body"><path d="{body}"/></clipPath>{roller_defs(c)}</defs>',
-         f'<path d="{body}" transform="translate(0 1.5)" fill="{c["shadow"]}" fill-opacity="{c["shadow_o"]}"/>',
-         f'<path d="{body}" transform="translate(50 63) scale(1.025) translate(-50 -61.5)" fill="{c["shadow"]}" fill-opacity="{c["shadow_o"] * 0.35}"/>',
-         f'<path d="{body}" fill="{c["palm"]}"/>',
-         '<g clip-path="url(#body)">']
-    s.append(f'<path d="{above}" fill="{c["buttons"]}"/>')
+         f'<defs><clipPath id="body"><path d="{body}"/></clipPath>{look.defs(c)}</defs>']
+    s += look.ground(c, body)
+    s.append(f'<path d="{body}" fill="url(#palm)"/>')
+    s.append('<g clip-path="url(#body)">')
+    s.append(f'<path d="{above}" fill="url(#buttons)"/>')
     if KEYS:
-        s.append(f'<g clip-path="url(#body)"><path d="{rail_path()}" fill="{c["side"]}"/></g>')
-    s.append(f'<path d="{seam}" {LINE} stroke="{c["seam"]}" stroke-width="0.5"/>')
+        s.append(f'<path d="{rail_path()}" fill="url(#side)"/>')
+    s += look.shell(c, body)
+    if KEYS:
+        s += look.groove(c, rail_path(), 0.35)
+    s += look.groove(c, seam)
     slot_end = WHEEL["cy"] + WHEEL["slot_len"] / 2
     split = (f'M{f(CX)} 0V{f(WHEEL["cy"] - WHEEL["slot_len"] / 2)}'
              f'M{f(CX)} {f(slot_end)}V{f(TOP["cy"] - TOP["size"] / 2 - 1)}'
              f'M{f(CX)} {f(TOP["cy"] + TOP["size"] / 2 + 1)}V{f(SEAM[1][1])}')
-    s.append(f'<path d="{split}" {LINE} stroke="{c["seam"]}" stroke-width="0.5"/>')
+    s += look.groove(c, split)
     s.append('</g>')
-    s += roller(c, WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"], WHEEL["slot_len"], WHEEL["slot_wid"], "part-middle")
+    s.append(look.outline(c, body))
+    s += look.roller(c, WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"], WHEEL["slot_len"], WHEEL["slot_wid"], "part-middle")
     for k in ("top", "forward", "back"):
-        if k in P:
-            s.append(f'<path id="part-{k}" d="{P[k]}" fill="{c["key"]}"/>')
+        if k in P: s += look.key(c, P[k], f"part-{k}")
     if hover:
         s.append(f'<path d="{P[hover]}" fill="{accent}" fill-opacity="0.6"/>')
     if select:
