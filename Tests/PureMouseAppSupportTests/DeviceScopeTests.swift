@@ -81,7 +81,8 @@ private func changed(_ before: ConfigTree, _ after: ConfigTree) -> Set<String> {
 
 @Test func onlyKitsDeviceSectionsAreWrittenUnderADevice() throws {
     let before = try tree(#"{"dpi": 800}"#)
-    #expect(Config.deviceSections == ["dpi", "dpiPresets", "scrollWheel", "thumbWheel", "smoothScroll", "buttons", "gesture"])
+    #expect(Config.deviceSections
+        == ["dpi", "dpiPresets", "scrollWheel", "thumbWheel", "smoothScroll", "buttons", "gesture", "modifiers"])
     for refused in [["apps", "com.example.x", "buttons"], ["universalControl", "handOff"], ["notifications", "lowBattery"],
                     ["name"], ["devices"], ["future"], []] {
         var config = before

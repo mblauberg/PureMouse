@@ -294,7 +294,7 @@ private struct ScrollingAdvancedSheet: View {
                     } header: {
                         Text("Modifier Keys")
                     } footer: {
-                        Text("What the wheel does while you hold one of these keys alone.")
+                        Text("Hold one of these keys alone while you turn the wheel.")
                     }
                 }
                 if !layout.advancedThumbWheelRows.isEmpty {
