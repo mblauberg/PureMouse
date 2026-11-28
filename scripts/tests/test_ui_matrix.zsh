@@ -16,6 +16,9 @@ print -r -- "$HOME|$CFFIXED_USER_HOME|$PUREMOUSE_CONFIG|$PUREMOUSE_DAEMON|$PUREM
 mkdir -p $dir/status
 name=${PUREMOUSE_DEV_CAPTURE:t}
 cp $PUREMOUSE_COMPANION_DIR/status.json $dir/status/${name:-ax}.json
+print -r -- "$(<$PUREMOUSE_CONFIG)" >> $dir/configs.log
+# Settings writes to its config: a later run must not see this.
+print -r -- '{"written": true}' > $PUREMOUSE_CONFIG
 if [[ -n ${PUREMOUSE_DEV_AX_DUMP:-} ]]; then
     if [[ $mode == hang-ax ]]; then
         print -r -- $$ >> $dir/hung.pids
@@ -163,6 +166,25 @@ test_ui_matrix_limits_a_row_to_its_fixtures() {
     fi
 }
 
+test_ui_matrix_starts_every_run_from_the_given_config() {
+    fake_helper $tmp/fake
+    export FAKE_MODE=clean
+    print -r -- '{"dpi": 1600}' > $tmp/start.json
+    um_run $tmp/fake $tmp/out --only general --config $tmp/start.json
+    (( um_code == 0 )) || { print -u2 -- $um_output; return 1; }
+    local -a configs=("${(@f)$(<$tmp/fake/configs.log)}")
+    (( ${#configs[@]} == 15 )) || { print -u2 -- "expected 15 runs, saw ${#configs[@]}"; return 1; }
+    local config
+    for config in "${configs[@]}"; do
+        [[ $config == '{"dpi": 1600}' ]] || { print -u2 -- "a run started from $config"; return 1; }
+    done
+    [[ $(<$tmp/start.json) == '{"dpi": 1600}' ]] || { print -u2 -- "the given config was written to"; return 1; }
+    rm -f $tmp/fake/configs.log
+    um_run $tmp/fake $tmp/out-default --only general
+    configs=("${(@f)$(<$tmp/fake/configs.log)}")
+    [[ ${configs[1]} == '{}' && ${configs[-1]} == '{}' ]] || { print -u2 -- "without --config: ${configs[1]}"; return 1; }
+}
+
 test_ui_matrix_rejects_bad_arguments() {
     fake_helper $tmp/fake
     export FAKE_MODE=clean
@@ -170,6 +192,8 @@ test_ui_matrix_rejects_bad_arguments() {
     (( um_code == 2 )) || { print -u2 -- "unknown --only: exit $um_code"; return 1; }
     um_run $tmp/fake $tmp/out --timeout soon
     (( um_code == 2 )) || { print -u2 -- "bad --timeout: exit $um_code"; return 1; }
+    um_run $tmp/fake $tmp/out --config $tmp/absent.json
+    (( um_code == 2 )) && [[ $um_output == *"--config"* ]] || { print -u2 -- "missing --config: exit $um_code"; return 1; }
     mkdir -p $tmp/busy && print -r -- x > $tmp/busy/keep
     um_run $tmp/fake $tmp/busy --only general
     (( um_code == 2 )) && [[ $um_output == *"not empty"* ]] || { print -u2 -- "non-empty --out: exit $um_code"; return 1; }
