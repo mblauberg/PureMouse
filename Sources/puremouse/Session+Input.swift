@@ -114,7 +114,7 @@ extension Session {
     /// Thumb-wheel rotation: scrolling, or actions counted out in steps. Which, and the app it
     /// is for (the one under the pointer), is settled when a movement starts.
     private func thumbMoved(_ event: ThumbWheel.Event) {
-        let now = ContinuousClock.now
+        let now = environment.now()
         if event.status == .start || thumbLast.map({ now - $0 >= Self.thumbGap }) ?? true {
             beginThumbMovement()
         }
@@ -199,7 +199,7 @@ extension Session {
         switch plan.hold {
         case .move(let table):
             guard held.holdGesture(cid, table) else { return }
-            recognizer.begin()
+            recognizer.begin(at: environment.now())
         case .action:
             press.deadline = environment.deadline(.milliseconds(config.holdMs)) { [weak self] in self?.holdReached(cid) }
         case .scroll(let kind):
@@ -376,7 +376,7 @@ extension Session {
 
     private func moved(dx: Int, dy: Int) {
         guard let gesture = held.gesture,
-              let direction = recognizer.move(dx: dx, dy: dy) else { return }
+              let direction = recognizer.move(dx: dx, dy: dy, at: environment.now()) else { return }
         Log.debug("\(name): gesture \(direction)")
         presses[gesture.cid]?.stage = .done
         perform(gesture.gesture.action(for: direction))

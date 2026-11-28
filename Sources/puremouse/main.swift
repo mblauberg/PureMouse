@@ -131,6 +131,17 @@ case "register", "unregister", "stop", "start", "login", "menu":
     default:
         usage()
     }
+case "record" where arguments.count <= 2:
+    let seconds = arguments.count == 2 ? Double(arguments[1]) : nil
+    if arguments.count == 2, seconds.map({ $0 > 0 && $0 <= 3600 }) != true {
+        CLIError.fail("expected a number of seconds, up to 3600", arguments[1], status: 64)
+    }
+    let monitor = HIDMonitor()
+    monitor.start()
+    Task { @MainActor in
+        await Record.run(monitor: monitor, seconds: seconds)
+    }
+    withExtendedLifetime(monitor) { runMainLoop() }
 case "probe":
     let monitor = HIDMonitor()
     monitor.start()
@@ -149,6 +160,9 @@ func usage() -> Never {
                                                       ~/.config/puremouse/config.json); inside
                                                       the app, bare `puremouse` registers it
            puremouse probe                            read-only dump of connected HID++ devices
+           puremouse record [seconds]                 the probe's dump, then each HID++ event the
+                                                      mice send until Control-C (or for that many
+                                                      seconds); writes nothing to a mouse
            puremouse permissions                      macOS permissions of the launching process
            puremouse action <name | {"keys": ...}>    perform one action now, as a button would
            puremouse app                              the frontmost app and the app under the pointer,

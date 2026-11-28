@@ -1,0 +1,4 @@
+{
+  "smoothScroll": { "smoothingMs": 0, "acceleration": 0 },
+  "buttons": { "back": { "click": "navigateBack", "scroll": "spaces" }, "forward": "default" }
+}

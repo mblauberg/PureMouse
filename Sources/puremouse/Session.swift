@@ -281,7 +281,7 @@ final class Session {
         }
         let thumbActions = scopes.contains { $0.thumbWheel.mode != .scroll }
         scroll = smoothAnywhere || holdScrolls || thumbActions ? ScrollEngine(profile: globalProfile, clock: environment.frameClock(), post: environment.postScroll,
-                                                       naturalScrolling: environment.naturalScrolling) : nil
+                                                       naturalScrolling: environment.naturalScrolling, now: environment.now) : nil
         away = inherited.away
         diversion = SerialChain(after: inherited.diversionAfter)
         self.wheelsMayBeDiverted = inherited.wheelsMayBeDiverted || scroll != nil

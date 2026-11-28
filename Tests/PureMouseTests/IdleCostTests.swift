@@ -29,6 +29,7 @@ import Testing
     @Test func sleepsAreOnlyWhereTheBoundedExceptionsAre() throws {
         var sleeping: [String] = []
         for (name, text) in try daemonSources() where text.contains("Task.sleep") { sleeping.append(name) }
-        #expect(sleeping.sorted() == ["Daemon.swift", "Probe.swift", "Session.swift", "SessionEnvironment.swift", "main.swift"])
+        #expect(sleeping.sorted() == ["Daemon.swift", "Probe.swift", "Record.swift", "Session.swift", "SessionEnvironment.swift",
+                                     "main.swift"])
     }
 }
