@@ -35,14 +35,15 @@ root=${0:A:h:h}
 
 # The matrix. One row per screen the dev hooks reach: its name, `shots` (dumped, then captured in
 # light and dark) or `ax` (dumped only), and the PUREMOUSE_DEV_* settings that open it, without the
-# prefix. A row whose settings open a sheet or a shortcut sheet also expects its -sheet capture.
+# prefix. A row whose settings open a sheet (Advanced…, About This Mouse, presets, or an action's
+# sheet) also expects its -sheet capture.
 # `all-views` has no pane, so its one dump walks every tab and Mouse segment.
 #
 # `FIXTURES=a,b` (not a setting, and not passed on) limits a row to those fixtures, for a screen
 # that needs a mouse to open. About This Mouse opens from a device row; the Advanced… sheets on
 # Buttons and Scrolling need a layout with that section, Pointer's presets a mouse that offers DPI,
-# and the shortcut sheet a button to edit, all of which a mouse gives. Every other row runs with
-# every fixture.
+# and the action sheets (Shortcut, Open, Run Shortcut, Insert Text) a button to edit, all of which
+# a mouse gives. Every other row runs with every fixture.
 matrix=(
     "general             shots  PANE=general"
     "buttons             shots  PANE=buttons"
@@ -58,6 +59,9 @@ matrix=(
     "presets             shots  PANE=pointer SHEET=presets FIXTURES=one-mouse,two-mice,paused"
     "picker              shots  PANE=buttons PICKER=middle"
     "shortcut            shots  PANE=buttons SHORTCUT=middle FIXTURES=one-mouse,two-mice,paused"
+    "open                shots  PANE=buttons OPEN=middle FIXTURES=one-mouse,two-mice,paused"
+    "run-shortcut        shots  PANE=buttons RUN_SHORTCUT=middle FIXTURES=one-mouse,two-mice,paused"
+    "insert-text         shots  PANE=buttons INSERT_TEXT=middle FIXTURES=one-mouse,two-mice,paused"
     "other-controls      shots  PANE=buttons OTHERS=1"
     "hover-thumb-wheel   shots  PANE=buttons HOVER=thumbWheel"
     "buttons-back-open   shots  PANE=buttons EXPAND=back"
@@ -296,7 +300,7 @@ shot_run() {
     local setting sheet=0
     for setting in "$@"; do
         envs+=(PUREMOUSE_DEV_$setting)
-        if [[ $setting == SHEET=* || $setting == SHORTCUT=* ]]; then sheet=1; fi
+        case $setting in SHEET=*|SHORTCUT=*|OPEN=*|RUN_SHORTCUT=*|INSERT_TEXT=*) sheet=1 ;; esac
     done
     prepare "$fixture"
     run_bounded "$base.log" "${envs[@]}"

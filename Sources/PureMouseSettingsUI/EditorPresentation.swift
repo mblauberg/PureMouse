@@ -22,6 +22,7 @@ private struct ActionEditor: View {
         case .command: CommandSheet(request: request) { save(.run($0), request.target) }
         case .open: OpenSheet(request: request) { save(.open($0), request.target) }
         case .runShortcut: RunShortcutSheet(request: request) { save(.runShortcut($0), request.target) }
+        case .insertText: InsertTextSheet(request: request) { save(.insertText($0), request.target) }
         }
     }
 }
