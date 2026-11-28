@@ -1,0 +1,35 @@
+# MX Anywhere 3S: a RAW CAPTURE, from OpenLogi fixtures/devices/mx-anywhere-3s-001 (commit bcbb9f3),
+# https://github.com/AprilNEA/OpenLogi/tree/bcbb9f3812176ae030b115e7823c0255da553775/fixtures/devices/mx-anywhere-3s-001,
+# decoded into `puremouse probe` format. Direct Bluetooth LE, no receiver, no wireless product ID. It
+# has 0x2111 SmartShift Enhanced and 0x2121; no 0x2110, 0x2130 or 0x2150.
+# Not in the capture, so written as a mouse comes up: the 0x2111 capabilities and the 0x2121
+# capabilities (the fake's default values, 01 32 and 0f), and every control's reporting (native).
+# The name and the "type" line are the capture's profile (its codename and kind), not a 0x0005
+# read; the product ID is the profile's model ID (0xb037), not a 0x0003 read.
+== MX Anywhere 3S pid=0xb037 page=0x0001 transport=Bluetooth Low Energy
+
+-- index 255: HID++ 4.5
+  name: MX Anywhere 3S
+  type: mouse
+  device product IDs: bluetoothLE=0xb037
+  features: 01:0001 02:0003 03:0005 04:1d4b 05:0020 06:0021 07:0007 08:0011 09:1004 0a:1b04 0b:1814 0c:1815 0d:2250 0e:2201 0f:2111 10:2121 11:2251 12:00c3 13:1802 14:1803 15:1807 16:1816 17:1805 18:1830 19:1891 1a:18a1 1b:1e00 1c:1e02 1d:1602 1e:1eb0 1f:1861 20:9300 21:9001 22:1e22 23:9205
+  controls (0x1B04 getCidInfo / getCidReporting):
+    cid=0x0050 info=00 50 00 38 01 00 01 01 04 reporting=00 50 00 00 00 00
+    cid=0x0051 info=00 51 00 39 01 00 01 01 04 reporting=00 51 00 00 00 00
+    cid=0x0052 info=00 52 00 3a 31 00 02 03 05 reporting=00 52 00 00 00 00
+    cid=0x0053 info=00 53 00 3c 31 00 02 03 0d reporting=00 53 00 00 00 00
+    cid=0x0056 info=00 56 00 3e 31 00 02 03 0d reporting=00 56 00 00 00 00
+    cid=0x00c4 info=00 c4 00 9d 31 00 02 03 05 reporting=00 c4 00 00 00 00
+    cid=0x00d7 info=00 d7 00 b4 a0 00 03 00 03 reporting=00 d7 00 00 00 00
+  smartshift 0x2110 get: feature 0x2110 not supported
+  smartshift 0x2111 caps: 01 32 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  smartshift 0x2111 get: 02 0c 32 00 00 00 00 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 sensors: 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 list: 00 00 c8 e0 32 1f 40 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 get: 00 03 e8 03 e8 00 00 00 00 00 00 00 00 00 00 00
+  hires 0x2121 caps: 0f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  hires 0x2121 mode: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  thumb 0x2150 info: feature 0x2150 not supported
+  thumb 0x2150 status: feature 0x2150 not supported
+  battery 0x1004 status: 4b 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  battery 0x1000 status: feature 0x1000 not supported
