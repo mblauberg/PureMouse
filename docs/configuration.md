@@ -396,7 +396,7 @@ and right. Existing directions are kept.
 `previousTrack`, `volumeUp`, `volumeDown`, `mute`, `middleClick`, `brightnessUp`, `brightnessDown`,
 `nextTab`, `previousTab`, `zoomIn`, `zoomOut`, `precisePointer`, `dragLock`, `none`,
 `{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
-`{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`.
+`{"runShortcut": "Start Focus"}`, `{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`.
 
 `open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
 one string says which: one with `://` is a web address (`"https://example.com"`, or another app's
@@ -410,6 +410,15 @@ argument, never through a shell. If `open` fails (no app with that bundle ID, no
 log says so once with its first 80 characters. Settings writes it from **Open…** in a button's
 action picker: type the value, or **Choose…** an app (saved as its bundle ID), file or folder (saved
 as its path, with `~` for your home folder).
+
+`runShortcut` runs one of your Shortcuts by its name, exactly as the Shortcuts app shows it, and
+does not wait for it to finish. An empty name is a config error naming the field
+(`buttons.back.runShortcut`). It works wherever an action does, needs no Accessibility, and is run
+as `/usr/bin/shortcuts run` with the name as one argument, never through a shell. If the Shortcut
+is missing or stops with an error, the log says so once with the name's first 80 characters; what
+the Shortcut itself does may ask for permissions of its own, as it would run from the Shortcuts
+app. Settings writes it from **Run Shortcut…** in a button's action picker: type the name, or pick
+it from **Choose**, which lists your Shortcuts.
 
 `run` starts the command with `/bin/sh -c`, as you, and does not wait for it. Its output is
 discarded; a command that exits non-zero is logged once with its first 80 characters and its exit

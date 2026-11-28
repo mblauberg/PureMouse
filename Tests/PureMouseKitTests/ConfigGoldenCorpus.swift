@@ -23,6 +23,12 @@ enum ConfigGoldenCorpus {
         ("ok-buttons-open", #"""
 {"buttons": {"back": {"open": "com.apple.Notes"}, "forward": {"open": "~/Downloads"}, "top": {"open": "https://example.com"}}}
 """#),
+        ("ok-buttons-run-shortcut", #"""
+{"buttons": {"back": {"runShortcut": "Start Focus"}, "gesture": {"up": {"runShortcut": "Résumé ✨"}}}}
+"""#),
+        ("err-buttons-run-shortcut-empty", #"""
+{"buttons": {"back": {"runShortcut": " "}}}
+"""#),
         ("ok-buttons-hold-and-scroll", #"""
 {"buttons": {"back": {"click": "navigateBack", "scroll": "spaces"}, "forward": {"scroll": {"up": "volumeUp", "down": "mute"}}}}
 """#),

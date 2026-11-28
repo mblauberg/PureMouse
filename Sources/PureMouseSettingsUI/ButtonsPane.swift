@@ -106,6 +106,9 @@ struct ButtonsPane: View {
             if let key = environment["PUREMOUSE_DEV_OPEN"] {
                 sheet = SheetRequest(kind: .open, target: BindingTarget(button: key), initial: "com.apple.Notes")
             }
+            if let key = environment["PUREMOUSE_DEV_RUN_SHORTCUT"] {
+                sheet = SheetRequest(kind: .runShortcut, target: BindingTarget(button: key), initial: "Start Focus")
+            }
         }
         #endif
         // The prompt above the rows comes and goes.

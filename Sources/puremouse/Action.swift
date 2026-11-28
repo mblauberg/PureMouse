@@ -4,10 +4,10 @@ import PureMouseKit
 
 extension Action {
     /// Whether performing it posts synthetic events (clicks, keys, scrolls, swipes), which needs
-    /// Accessibility. Device actions, `run` (a shell command), `open` and `none` do not.
+    /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not.
     var postsEvents: Bool {
         switch self {
-        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .precisePointer: false
+        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .runShortcut, .precisePointer: false
         default: true
         }
     }
@@ -80,6 +80,8 @@ enum SystemActions {
             run(command)
         case .open(let target):
             open(target)
+        case .runShortcut(let name):
+            runShortcut(name)
         }
     }
 
@@ -144,6 +146,33 @@ enum SystemActions {
         }
     }
 
+    /// Runs the Shortcut named `name` with `/usr/bin/shortcuts` and returns at once. A failure (no
+    /// Shortcut by that name, or one that stopped with an error) is logged once, when it ends.
+    private static func runShortcut(_ name: String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts")
+        process.arguments = shortcutArguments(for: name)
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        process.terminationHandler = { process in
+            if let message = exitMessage(name, status: process.terminationStatus,
+                                         reason: process.terminationReason, verb: "runShortcut") {
+                Log.error(message)
+            }
+        }
+        do {
+            try process.run()
+        } catch {
+            Log.error("runShortcut \"\(shown(name))\": \(error)")
+        }
+    }
+
+    /// `shortcuts run`'s arguments: the name is one argument, after `--` when it could be read as
+    /// an option.
+    nonisolated static func shortcutArguments(for name: String) -> [String] {
+        name.hasPrefix("-") ? ["run", "--", name] : ["run", name]
+    }
+
     /// `open`'s arguments for `target`. Each is one argument, never a shell word, and none can be
     /// read as an option: a path starts with `/` once `~` is expanded, an address with its scheme,
     /// and a bundle ID follows `-b`.
@@ -166,8 +195,8 @@ enum SystemActions {
         return process
     }
 
-    /// The log line for a command (or, with `verb` "open", what `open` was given) that ended badly,
-    /// or nil when it exited 0.
+    /// The log line for a command (or, with `verb` "open" or "runShortcut", what that action was
+    /// given) that ended badly, or nil when it exited 0.
     nonisolated static func exitMessage(_ command: String, status: Int32,
                                         reason: Process.TerminationReason, verb: String = "run") -> String? {
         switch reason {
