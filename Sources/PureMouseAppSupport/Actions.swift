@@ -18,6 +18,8 @@ public enum ButtonAction: Equatable, Sendable {
     /// The name of the Shortcut `{"runShortcut": …}` runs, as written.
     case runShortcut(String)
     case haptic(String)
+    /// `{"switchComputer": N}`: the Easy-Switch computer, 1–3 (`Action.computerRange`).
+    case switchComputer(Int)
     case gesture
     /// Hold and Scroll (`scroll` in a table): a named value (`spaces`, `sideways` …) or `custom` for
     /// `{"up": …, "down": …}`. The Hold row shows it (`bindHoldAndScroll` writes it).
@@ -41,6 +43,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .runShortcut(name)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
+            } else if let computer = object["switchComputer"] as? Int {
+                self = .switchComputer(computer)
             } else if object["precisePointer"] != nil {
                 // A speed of its own is config-only: the row shows the action.
                 self = .named("precisePointer")
@@ -68,10 +72,14 @@ public enum ButtonAction: Equatable, Sendable {
         case .open(let spec): Self.openLabel(spec)
         case .runShortcut(let name): name.isEmpty ? "Run Shortcut" : "Run Shortcut: \(name)"
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
+        case .switchComputer(let computer): Self.switchComputerLabel(computer)
         case .gesture: "Hold and Move"
         case .holdAndScroll(let name): "Hold and Scroll: \(Self.holdAndScrollLabel(name))"
         }
     }
+
+    /// "Switch to Computer 2" (docs/ui-language.md): the number the mouse's channel lights show.
+    public static func switchComputerLabel(_ computer: Int) -> String { "Switch to Computer \(computer)" }
 
     /// Hold and Scroll's values in words (docs/ui-language.md).
     static func holdAndScrollLabel(_ name: String) -> String {

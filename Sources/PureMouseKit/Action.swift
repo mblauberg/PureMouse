@@ -1,7 +1,8 @@
 import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
-/// (`"missionControl"`) or an object with keys, run, open, runShortcut or haptic.
+/// (`"missionControl"`) or an object with keys, run, open, runShortcut, haptic, precisePointer or
+/// switchComputer.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -46,6 +47,13 @@ public enum Action: Equatable, Decodable, Sendable {
     case precisePointer(dpi: Int?)
     /// Presses the left button and keeps it down until the next Drag Lock, so the pointer drags.
     case dragLock
+    /// Moves the mouse to Easy-Switch computer N (1-based, as the mouse's channel lights are
+    /// numbered; `computerRange`). Handled by the device session, once per press; nothing is stored
+    /// on the mouse, and the person comes back with its Easy-Switch button.
+    case switchComputer(Int)
+
+    /// The Easy-Switch computers an action can name: Logitech mice have at most three.
+    public static let computerRange = 1...3
 
     /// Every action that has a name, by its config name.
     public static let named: [String: Action] = [
@@ -76,6 +84,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .open: "open"
         case .runShortcut: "runShortcut"
         case .haptic: "haptic"
+        case .switchComputer: "switchComputer"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
         }
     }
@@ -83,7 +92,7 @@ public enum Action: Equatable, Decodable, Sendable {
     /// Handled by the device session rather than `SystemActions`.
     public var actsOnDevice: Bool {
         switch self {
-        case .toggleScrollMode, .cycleDPI, .haptic, .precisePointer: true
+        case .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .switchComputer: true
         default: false
         }
     }
@@ -123,10 +132,23 @@ public enum Action: Equatable, Decodable, Sendable {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
             self = .precisePointer(dpi: dpi)
+        } else if let computer = try Self.computer(in: c) {
+            self = .switchComputer(computer)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"haptic\": ...} or {\"precisePointer\": ...}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"haptic\": ...}, {\"precisePointer\": ...} or {\"switchComputer\": 1–3}"))
         }
+    }
+
+    /// `switchComputer`'s number, within `computerRange`. A fraction is named here: Foundation's
+    /// own error for a fraction read as an integer loses the field on some platforms.
+    private static func computer(in c: KeyedDecodingContainer<AnyKey>) throws -> Int? {
+        let key = AnyKey("switchComputer")
+        if let number = try? c.decode(Double.self, forKey: key), number != number.rounded() {
+            throw DecodingError.dataCorruptedError(forKey: key, in: c,
+                debugDescription: "expected a computer, 1–3, not \(number)")
+        }
+        return try c.decodeIfPresent(Int.self, forKey: key, in: computerRange)
     }
 }
 

@@ -7,7 +7,7 @@ extension Action {
     /// Accessibility. Device actions, `run` (a shell command), `open`, `runShortcut` and `none` do not.
     var postsEvents: Bool {
         switch self {
-        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .runShortcut, .precisePointer: false
+        case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .open, .runShortcut, .precisePointer, .switchComputer: false
         default: true
         }
     }
@@ -44,7 +44,7 @@ enum SystemActions {
             return
         }
         switch action {
-        case .none, .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .dragLock:
+        case .none, .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .dragLock, .switchComputer:
             break  // the device session's, and the held buttons' (`Session.perform`)
         case .missionControl:
             dock("com.apple.expose.awake", fallback: Keystroke(key: 126, modifiers: .maskControl))

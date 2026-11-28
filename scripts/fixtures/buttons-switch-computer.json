@@ -1,0 +1,7 @@
+{
+  "buttons": {
+    "middle": { "switchComputer": 2 },
+    "forward": { "click": "navigateForward", "hold": { "switchComputer": 3 } }
+  },
+  "thumbWheel": { "left": { "switchComputer": 1 }, "right": { "switchComputer": 2 } }
+}

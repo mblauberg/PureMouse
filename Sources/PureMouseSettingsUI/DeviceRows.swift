@@ -75,9 +75,17 @@ struct AboutMouseSheet: View {
     private var device: Status.Device? { model.devices.first { $0.id == deviceID } }
     private static let checkmarkGutter: CGFloat = 14
 
+    /// The computers a Switch button is offered for: the others the mouse reports, not known to be
+    /// empty, while PureMouse runs unpaused and can aim the request at this mouse.
+    private func switchable(_ device: Status.Device) -> Set<Int> {
+        guard model.daemonRunning, !model.paused, EasySwitch.canAsk(device, among: model.devices) else { return [] }
+        return Set(EasySwitch.computers(device).filter(\.canSwitch).map(\.number))
+    }
+
     var body: some View {
         if let device {
             let details = DeviceDetails(device, version: Locations.version)
+            let switchable = switchable(device)
             AdvancedSheet(title: device.name) {
                 Section {
                     ForEach(details.rows) { row in
@@ -85,6 +93,7 @@ struct AboutMouseSheet: View {
                             // Leading-aligned, with the same gutter on every line of a row that marks one
                             // (the computers), so the names line up whichever one is current.
                             let marks = row.lines.contains { $0.current }
+                            let switches = row.lines.contains { line in line.computer.map { switchable.contains($0) } ?? false }
                             VStack(alignment: .leading, spacing: 2) {
                                 ForEach(Array(row.lines.enumerated()), id: \.offset) { _, line in
                                     HStack(spacing: 4) {
@@ -95,7 +104,19 @@ struct AboutMouseSheet: View {
                                                 .accessibilityHidden(true)  // "This Mac" in the text says it
                                         }
                                         Text(line.text)
+                                        if let computer = line.computer, switchable.contains(computer) {
+                                            Spacer(minLength: 8)
+                                            Button("Switch") { model.switchComputer(computer, device: device.deviceKey) }
+                                                .controlSize(.small)
+                                                .accessibilityLabel(ButtonAction.switchComputerLabel(computer))
+                                        }
                                     }
+                                }
+                                if switches {
+                                    Text(EasySwitch.comeBackCaption)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .padding(.leading, marks ? Self.checkmarkGutter + 4 : 0)
                                 }
                             }
                             .textSelection(.enabled)

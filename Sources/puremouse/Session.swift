@@ -116,8 +116,15 @@ final class Session {
 
     /// Something the mouse lacks for the config, said once per session (`notice`); a replacement
     /// session says it again. A snapped DPI is once per mouse instead (`DeviceState.snapLogged`).
-    enum Notice: Hashable { case hapticMissing, smoothScrollUnsupported, toggleUnsupported }
+    enum Notice: Hashable {
+        case hapticMissing, smoothScrollUnsupported, toggleUnsupported, switchUnsupported
+        /// Switch to Computer N names a computer past the mouse's Easy-Switch channels.
+        case computerMissing(Int)
+    }
     var noticed: Set<Notice> = []
+    /// A Switch to Computer is queued or being sent (`switchComputer`): a thumb wheel's steps or a
+    /// repeated request while it waits add no second one.
+    var switchingComputer = false
     /// The capabilities last published in `status`, so a lookup resolving after apply can
     /// publish its answer (`capabilitiesMayHaveChanged`).
     private var publishedCapabilities: Status.Device.Capabilities?
@@ -137,7 +144,7 @@ final class Session {
     var attemptStarting: (@MainActor (Int) -> Void)?
     private var replyObserver: Int?
     static let offlineReconfigureGap: Duration = .seconds(30)
-    /// Device actions (toggle scroll mode, cycle DPI, haptics) and `apply`'s DPI and scroll mode
+    /// Device actions (toggle scroll mode, cycle DPI, haptics, switch computer) and `apply`'s DPI and scroll mode
     /// writes, one at a time in the order asked, each reading what is wanted (`liveDPI`,
     /// `scrollMode`) as it runs, so a press and a reconfiguration cannot overwrite each other.
     let deviceActions = SerialChain()

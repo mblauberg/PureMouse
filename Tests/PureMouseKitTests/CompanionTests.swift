@@ -115,6 +115,18 @@ private func fullStatus() -> Status {
         #expect(new.reapply == 4)
     }
 
+    @Test func aSwitchComputerRequestRoundTripsAndFoldsItsDeviceKey() throws {
+        let control = Control(switchComputer: .init(token: 3, computer: 2, device: "MB03400000000"))
+        #expect(control.switchComputer?.device == "mb03400000000")
+        #expect(try Companion.decoder.decode(Control.self, from: Companion.encoder.encode(control)) == control)
+        let upper = Data(#"{"paused": false, "switchComputer": {"token": 1, "computer": 3, "device": "PB02C"}}"#.utf8)
+        #expect(try Companion.decoder.decode(Control.self, from: upper).switchComputer == .init(token: 1, computer: 3, device: "pb02c"))
+        let bare = String(decoding: try Companion.encoder.encode(Control()), as: UTF8.self)
+        #expect(!bare.contains("switchComputer"))
+        let any = try Companion.decoder.decode(Control.self, from: Data(#"{"paused": false, "switchComputer": {"token": 1, "computer": 1}}"#.utf8))
+        #expect(any.switchComputer?.device == nil)
+    }
+
     @Test func nilIdentityFieldsAreLeftOutOfADeviceToo() throws {
         let device = Status.Device(id: "1", name: "x", connection: .receiver, online: true, battery: nil, dpi: nil,
                                    dpiSteps: [], wheelMode: nil,

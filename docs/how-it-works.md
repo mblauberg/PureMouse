@@ -297,9 +297,21 @@ touches.
   applied state left out, as above, until its own reconnect or first event starts a configure.
 - **Facts for About This Mouse.** After a successful configure the session reads the mouse's
   Easy-Switch hosts (HID++ 0x1814 `GetHostsInfo`, with names from 0x1815 where it reports them) and,
-  once per mouse, its firmware (0x0003 function 1, per entity). They are reads only: the change-host
-  command (0x1814 function 1) and every 0x1815 setter are never sent. A feature the mouse lacks
-  leaves its field out; a failed read keeps the last value and does not fail the apply.
+  once per mouse, its firmware (0x0003 function 1, per entity). They are reads only, and every
+  0x1815 setter is never sent. A feature the mouse lacks leaves its field out; a failed read keeps
+  the last value and does not fail the apply.
+- **Switch to Computer.** The change-host command (0x1814 function 1, `ChangeHost.setCurrentHost`,
+  the channel zero-based on the wire) is sent only for the `switchComputer` action or the
+  `Control.switchComputer` request (`Session.switchComputer`). It is a command, as the mouse's own
+  Easy-Switch button is, and stores nothing on the mouse or receiver
+  ([ADR 23](adr/0023-receiver-pairing-is-the-one-persistent-write.md) draws that line). Held
+  buttons are let go first (`dropHeld()`, which also queues Precise Pointer's restore), then the
+  switch joins `deviceActions` behind whatever is queued, reads 0x1814 function 0 for the channel
+  count and the current one, and is sent once: asks while one is queued are dropped. The current
+  computer, one past the mouse's channels and one the hosts read reports unpaired send nothing.
+  The mouse often leaves before it answers, so a timeout counts as sent. A mouse without 0x1814,
+  or one that refuses its read (the M750), is sent nothing, logged once per session, and later
+  asks in that session are dropped without a lookup.
 - Nothing may be persisted on the device or receiver: they must work normally without PureMouse. A
   persistent diversion (Logi Options+'s) is never written.
 - Feature absence is cached per endpoint in `HIDPPDevice` (`knownPresence`; only a definite
@@ -345,7 +357,7 @@ touches.
 
 ### One write at a time
 
-- Device actions (`cycleDPI`, `toggleScrollMode`, haptics) and `apply()`'s DPI and SmartShift
+- Device actions (`cycleDPI`, `toggleScrollMode`, haptics, Switch to Computer) and `apply()`'s DPI and SmartShift
   writes run on one chain (`Session.deviceActions`, a `SerialChain`), one at a time, each reading
   what is wanted (`liveDPI`, `scrollMode`) as it runs, so a press mid-apply is neither undone nor
   overwritten. `close()` and `restore()` cancel it (`Session.finish`), so an action waiting for

@@ -97,6 +97,13 @@ missing or stale file means "PureMouse Is Off".
   The menu sends it from the attention row that shows while a mouse is not applied, and repeats
   the last token on every control write, as for `useConfiguredDPI`, so the daemon acts once per
   token.
+- `switchComputer: {token, computer, device}`, when its token is new, sends the mouse with device
+  key `device` (absent: every mouse) to Easy-Switch computer `computer`, 1–3, as the action
+  `{"switchComputer": N}` does (`Session.switchComputer`): held buttons are let go, the switch waits
+  for any device action under way, and it is sent once. The computer the mouse is on, or one
+  outside 1–3, does nothing. The menu's Easy-Switch submenu and About This Mouse's Switch buttons
+  send it; it repeats on later control writes like the other tokens, and the daemon acts once per
+  token.
 - A bare doorbell, with `control.json` unchanged, asks the daemon to look again at what it learns
   only by looking: whether Logi Options+ is running and which permissions are missing. The Settings
   helper rings it when its window is shown, and the apps ring it after asking Logi Options+ to quit.
@@ -164,7 +171,7 @@ All optional; nil members are left out of the JSON.
 | `devices[].controls[].gestures` | Bool | The control can report raw XY movement. Absent when unknown |
 | `devices[].applied` | object | Whether the mouse's settings are on it: `{state, at}`. `state` is `applying` (a configure is under way and the mouse has answered it; a mouse that has not answered keeps its previous state), `applied` (`Session.apply()` ran to its end for the current config; `at` is the wall-clock time, ISO 8601) or `notApplied` (the mouse answered but the configure's three attempts failed; a mouse that answered nothing, or whose link is down, is offline and the field is absent). Absent before the first configure, and for a mouse that is asleep or away. Written on those transitions only |
 | `devices[].firmware` | String | The main firmware as the mouse names it, such as `RBM 22.01 B0015` (name, major.minor, build). Read once per mouse after its first successful configure, with 0x0003 function 1. Absent when the mouse does not report it |
-| `devices[].hosts` | object | The Easy-Switch hosts the mouse reports (HID++ 0x1814, with names from 0x1815): `{current, slots[]}`, `current` the zero-based index of this Mac's host, each slot `{name, paired}` with `name` the computer's name where the mouse gives one. Re-read after each successful configure. Absent for a mouse with one host or without the feature. Read only: PureMouse never sends the change-host command |
+| `devices[].hosts` | object | The Easy-Switch hosts the mouse reports (HID++ 0x1814, with names from 0x1815): `{current, slots[]}`, `current` the zero-based index of this Mac's host, each slot `{name, paired}` with `name` the computer's name where the mouse gives one. Re-read after each successful configure (a mouse back from another computer reconnects, so is configured again). Absent for a mouse with one host or without the feature. The change-host command (0x1814 function 1) is sent only for Switch to Computer (`switchComputer`) |
 | `capture.model` | String | The device key (`devices[].model`) of the mouse whose control was pressed |
 | `waitingForInputMonitoring[]` | array | Bluetooth mice the daemon has seen but cannot adopt because Input Monitoring is not allowed, each `{id, name}` (`WaitingDevice`). Absent or empty when none. Added without a `schema` bump: a reader treats absent as empty (`Status.waiting`), and an older menu ignores it |
 
@@ -175,6 +182,7 @@ All optional; nil members are left out of the JSON.
 | `capture.device` | String | Listen on the mouse with this device key (`devices[].model`) only. Absent means every mouse |
 | `device` | String | Qualifies `useConfiguredDPI`: set only the mouse with this device key to the config's `dpi`. Absent means every mouse |
 | `reapply` | Int | A token: a new value is Apply Settings Again for every mouse that is not applied; `device` does not aim it |
+| `switchComputer.device` | String | Send only the mice with this device key to another computer. Absent means every mouse; the menu and Settings leave it out only while that mouse, which has no key, is the only one online. `device` does not aim it |
 
 Settings sets `capture.device` and `device` to the mouse chosen on Mouse (none for All Mice). The
 status menu sets `device` when it chooses a Pointer Speed for one mouse, which it writes under

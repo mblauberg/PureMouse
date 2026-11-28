@@ -121,7 +121,7 @@ extension ConfigTree {
         // no wider scope, so there the key is just removed (above).
         case .mouseDefault: set(Config.Binding.nativeValue, at: path, in: scope)
         case .named(let name): set(name, at: path, in: scope)
-        case .keys, .run, .open, .runShortcut, .haptic: set(binding.json, at: path, in: scope)
+        case .keys, .run, .open, .runShortcut, .haptic, .switchComputer: set(binding.json, at: path, in: scope)
         case .gesture: bindHoldAndMove(button, in: scope)
         case .holdAndScroll: break  // a hold form (`bindTrigger`), not a binding of its own
         }
@@ -160,7 +160,7 @@ extension ConfigTree {
             set((own?.keys.filter { $0 != direction } ?? []).isEmpty || defaultsSet(direction, of: button) ? "none" : nil,
                 at: path, in: scope)
         case .named(let name): set(name, at: path, in: scope)
-        case .keys, .run, .open, .runShortcut, .haptic: set(binding.json, at: path, in: scope)
+        case .keys, .run, .open, .runShortcut, .haptic, .switchComputer: set(binding.json, at: path, in: scope)
         case .gesture, .mouseDefault, .holdAndScroll: break
         }
     }

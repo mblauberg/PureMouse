@@ -149,6 +149,13 @@ public final class AppModel {
         link.requestReapply()
     }
 
+    /// Switch to Computer N from the menu's Easy-Switch submenu or About This Mouse: the daemon
+    /// moves the mouse with key `device` to Easy-Switch computer `computer` (1-based), once.
+    public func switchComputer(_ computer: Int, device: String?) {
+        guard daemonRunning, Action.computerRange.contains(computer) else { return }
+        link.requestSwitchComputer(computer, device: device)
+    }
+
     public var captureListening: Bool { capture.listening }
 
     public var capturedButton: String? {

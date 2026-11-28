@@ -425,7 +425,8 @@ and right. Existing directions are kept.
 `previousTrack`, `volumeUp`, `volumeDown`, `mute`, `middleClick`, `brightnessUp`, `brightnessDown`,
 `nextTab`, `previousTab`, `zoomIn`, `zoomOut`, `precisePointer`, `dragLock`, `none`,
 `{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
-`{"runShortcut": "Start Focus"}`, `{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`.
+`{"runShortcut": "Start Focus"}`, `{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`,
+`{"switchComputer": 2}`.
 
 `open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
 one string says which: one with `://` is a web address (`"https://example.com"`, or another app's
@@ -471,6 +472,20 @@ whatever its speed is by then, so a `cycleDPI` during the hold is not undone. `d
 left button down at one click and lets go at the next, so a drag needs no held button. Both end on
 release (Precise Pointer) or are let go (Drag Lock) when the mouse disconnects, the config reloads,
 PureMouse pauses or quits, or Universal Control takes the pointer.
+
+`switchComputer` sends the mouse to another of its Easy-Switch computers, numbered 1–3 as the
+mouse's channel lights are (`{"switchComputer": 2}`). Anything else (0, 4, `2.5`, `"2"`) is a config
+error naming the field (`buttons.back.switchComputer must be 1–3, not 4`). It is an action like any
+other ([ADR 24](adr/0024-one-action-model.md)), so it works wherever an
+action does: a button's click, `doubleClick` and `hold`, a Hold and Move direction, Hold and
+Scroll's `{up, down}`, and the thumb wheel's `left` and `right`, in every scope. Buttons held at the
+time are let go first, and the switch goes after any pointer speed change still on its way, so no
+button is left held here and Precise Pointer's slower speed is not left on the mouse. It is sent once, as the command
+the mouse's own Easy-Switch button sends, and nothing is stored on the mouse: press that button to
+come back. Choosing the computer the mouse is on does nothing; so does one the mouse reports as
+not paired, or beyond its channels. A mouse without Easy-Switch (HID++ 0x1814) is sent nothing,
+and the log says so once per connection. Settings lists **Switch to Computer 1–3** in the Mouse
+group of the action picker, for the computers the mouse reports.
 
 `cycleDPI` switches to the next of `dpiPresets` above the current resolution, wrapping to the
 lowest. The choice survives reconnects until a config change alters `dpi` or `dpiPresets`.

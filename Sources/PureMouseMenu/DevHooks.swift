@@ -11,9 +11,9 @@ import notify
 /// `PUREMOUSE_DEV_ICON=<directory>` writes the status icon's looks (running, paused, off, attention, and
 /// paused-attention) as PNGs (`running@1x.png`, `running@2x.png`, …) and exits before anything else starts.
 /// `PUREMOUSE_DEV_MICE=2` shows the menu as if two mice were online (a fixture: the status is not
-/// read for devices), and `PUREMOUSE_DEV_SUBMENU=pointer` shows Pointer Speed's rows as the menu
-/// itself, so a capture of it needs no hovering. With the fixture on, choosing a preset or Edit
-/// Presets… does nothing.
+/// read for devices), and `PUREMOUSE_DEV_SUBMENU=pointer` (or `easySwitch`) shows Pointer Speed's
+/// (or Easy-Switch's) rows as the menu itself, so a capture of it needs no hovering. With the
+/// fixture on, choosing a preset, Edit Presets… or a computer does nothing.
 ///
 /// A release build has none of this unless it is built with `-DDEVHOOKS` (`scripts/measure-menu.sh`),
 /// which compiles in only `Rig`, below.
@@ -116,8 +116,12 @@ enum DevHooks {
                           battery: .init(percent: 80, level: .good, charging: false), dpi: dpi,
                           dpiSteps: [400, 800, 1200, 1600, 2400, 3200], wheelMode: .ratchet, controls: [], model: key)
         }
-        let master = mouse("MX Master 3S", key: "mb03400000000", dpi: 1600)
-        let anywhere = mouse("MX Anywhere 3S", key: "mb03300000000", dpi: 1000)
+        var master = mouse("MX Master 3S", key: "mb03400000000", dpi: 1600)
+        master.hosts = .init(current: 0, slots: [.init(name: "Studio", paired: true),
+                                                 .init(name: "MacBook Air", paired: true), .init(paired: false)])
+        var anywhere = mouse("MX Anywhere 3S", key: "mb03300000000", dpi: 1000)
+        anywhere.hosts = .init(current: 1, slots: [.init(name: "Studio", paired: true),
+                                                   .init(name: "Mac mini", paired: true), .init(name: "iPad", paired: true)])
         state.daemonRunning = true
         state.devices = [master, anywhere]
         state.mousePresets = ["mb03400000000": [800, 1600, 3200], "mb03300000000": [400, 800, 1200]]
@@ -125,21 +129,23 @@ enum DevHooks {
         state.currentDPI = 1600
     }
 
-    /// While the two-mice fixture is on, the preset rows do nothing: they would write
-    /// `devices.mb034…` into whatever config the menu runs on, or open Settings on mice that are not there.
+    /// While the two-mice fixture is on, the preset and computer rows do nothing: they would write
+    /// `devices.mb034…` into whatever config the menu runs on, open Settings on mice that are not
+    /// there, or ask a daemon to switch them.
     static func ignores(_ action: MenuAction,
                         environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
         guard environment["PUREMOUSE_DEV_MICE"] == "2" else { return false }
         switch action {
-        case .setDPI, .setDeviceDPI, .editPresets: return true
+        case .setDPI, .setDeviceDPI, .editPresets, .switchComputer: return true
         default: return false
         }
     }
 
-    /// `PUREMOUSE_DEV_SUBMENU=pointer`: the rows of that submenu in place of the menu's.
+    /// `PUREMOUSE_DEV_SUBMENU=pointer` (or `easySwitch`): the rows of that submenu in place of the menu's.
     static func submenu(_ rows: [MenuRow]) -> [MenuRow] {
-        guard ProcessInfo.processInfo.environment["PUREMOUSE_DEV_SUBMENU"] == "pointer" else { return rows }
-        for case let .item(item) in rows where item.title == "Pointer Speed" { return item.submenu ?? rows }
+        let titles = ["pointer": "Pointer Speed", "easySwitch": MenuPlan.easySwitchTitle]
+        guard let name = ProcessInfo.processInfo.environment["PUREMOUSE_DEV_SUBMENU"], let title = titles[name] else { return rows }
+        for case let .item(item) in rows where item.title == title { return item.submenu ?? rows }
         return rows
     }
 

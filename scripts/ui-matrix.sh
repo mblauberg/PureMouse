@@ -191,12 +191,15 @@ STUB
 chmod +x $S/daemon
 sleep 3600 & spid=$!
 
-# device <id> <name> <model>: one mouse as status.json reports it.
+# device <id> <name> <model> [<hosts>]: one mouse as status.json reports it, with its Easy-Switch
+# computers when given (`Status.Device.Hosts`), so About This Mouse shows its Switch buttons and the
+# picker lists Switch to Computer.
 device() {
-    print -rn -- '{"id":"'$1'","name":"'$2'","connection":"receiver","online":true,"battery":{"percent":72,"level":"good","charging":false},"dpi":1600,"dpiSteps":[400,800,1600,3200],"wheelMode":"ratchet","controls":[{"cid":82},{"cid":83},{"cid":86},{"cid":195},{"cid":196},{"cid":416}],"model":"'$3'","kind":"mouse","capabilities":{"dpi":true,"smartShift":true,"smoothScroll":true,"thumbWheel":true,"battery":true,"haptics":true}}'
+    local hosts=${4:+',"hosts":'$4}
+    print -rn -- '{"id":"'$1'","name":"'$2'","connection":"receiver","online":true,"battery":{"percent":72,"level":"good","charging":false},"dpi":1600,"dpiSteps":[400,800,1600,3200],"wheelMode":"ratchet","controls":[{"cid":82},{"cid":83},{"cid":86},{"cid":195},{"cid":196},{"cid":416}],"model":"'$3'","kind":"mouse","capabilities":{"dpi":true,"smartShift":true,"smoothScroll":true,"thumbWheel":true,"battery":true,"haptics":true}'$hosts'}'
 }
-mx3s=$(device 1-1 "MX Master 3S" mb03400000000)
-mx4=$(device 1-2 "MX Master 4" mb04200000000)
+mx3s=$(device 1-1 "MX Master 3S" mb03400000000 '{"current":0,"slots":[{"name":"Studio","paired":true},{"name":"MacBook Air","paired":true},{"paired":false}]}')
+mx4=$(device 1-2 "MX Master 4" mb04200000000 '{"current":1,"slots":[{"name":"Studio","paired":true},{"name":"Mac mini","paired":true},{"paired":true}]}')
 
 # write_status <fixture>: the daemon's status.json for a fixture (schema 3, as Companion.swift has it).
 write_status() {

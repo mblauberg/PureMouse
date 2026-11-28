@@ -359,14 +359,19 @@ public struct Control: Codable, Equatable, Sendable {
     /// A new token starts a fresh apply on every mouse whose settings are not applied (Apply
     /// Settings Again). `device` aims `useConfiguredDPI` only and never narrows this.
     public var reapply: Int?
+    /// A new token moves a mouse to another Easy-Switch computer, once (the menu's Easy-Switch
+    /// submenu, About This Mouse's Switch buttons). Kept until another request replaces it, as
+    /// the other tokens are; the daemon acts on each token once.
+    public var switchComputer: SwitchComputer?
 
     public init(paused: Bool = false, capture: Capture? = nil, useConfiguredDPI: Int? = nil,
-                device: String? = nil, reapply: Int? = nil) {
+                device: String? = nil, reapply: Int? = nil, switchComputer: SwitchComputer? = nil) {
         self.paused = paused
         self.capture = capture
         self.useConfiguredDPI = useConfiguredDPI
         self.device = device?.lowercased()
         self.reapply = reapply
+        self.switchComputer = switchComputer
     }
 
     public init(from decoder: Decoder) throws {
@@ -375,7 +380,30 @@ public struct Control: Codable, Equatable, Sendable {
                   capture: try c.decodeIfPresent(Capture.self, forKey: .capture),
                   useConfiguredDPI: try c.decodeIfPresent(Int.self, forKey: .useConfiguredDPI),
                   device: try c.decodeIfPresent(String.self, forKey: .device),
-                  reapply: try c.decodeIfPresent(Int.self, forKey: .reapply))
+                  reapply: try c.decodeIfPresent(Int.self, forKey: .reapply),
+                  switchComputer: try c.decodeIfPresent(SwitchComputer.self, forKey: .switchComputer))
+    }
+
+    /// Switch to Computer N, asked from the menu bar app or Settings, which never open the mouse.
+    public struct SwitchComputer: Codable, Equatable, Sendable {
+        public var token: Int
+        /// The Easy-Switch computer, 1-based as the mouse's channel lights are (`Action.computerRange`).
+        public var computer: Int
+        /// The device key of the mouse to move; nil means every connected mouse, which only makes
+        /// sense with one. Lowercased as `Control.device` is.
+        public var device: String?
+        public init(token: Int, computer: Int, device: String? = nil) {
+            self.token = token
+            self.computer = computer
+            self.device = device?.lowercased()
+        }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            self.init(token: try c.decode(Int.self, forKey: .token),
+                      computer: try c.decode(Int.self, forKey: .computer),
+                      device: try c.decodeIfPresent(String.self, forKey: .device))
+        }
     }
 
     public struct Capture: Codable, Equatable, Sendable {

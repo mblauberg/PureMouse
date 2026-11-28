@@ -26,10 +26,13 @@ public struct DeviceDetails: Equatable, Sendable {
         public var text: String
         /// The computer this mouse is on now, among the Easy-Switch lines.
         public var current: Bool
+        /// An Easy-Switch line's computer, 1-based; nil on every other line.
+        public var computer: Int?
 
-        public init(_ text: String, current: Bool = false) {
+        public init(_ text: String, current: Bool = false, computer: Int? = nil) {
             self.text = text
             self.current = current
+            self.computer = computer
         }
     }
 
@@ -81,7 +84,7 @@ public struct DeviceDetails: Equatable, Sendable {
             } else if slot.paired == false {
                 text += " · Not paired"
             }
-            return Line(text, current: current)
+            return Line(text, current: current, computer: index + 1)
         }
         return Row(label: "Easy-Switch", lines: lines)
     }
