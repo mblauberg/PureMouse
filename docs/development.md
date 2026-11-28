@@ -283,7 +283,7 @@ scripts/ui-matrix.sh [--out DIR] [--only NAME] [--config FILE] [--binary PATH] [
   `PUREMOUSE_DAEMON` and `PUREMOUSE_COMPANION_DIR` point into a temporary folder, with a stub daemon
   and the fixture's `status.json`. It refuses if an inherited `PUREMOUSE_CONFIG` or `--out` would
   resolve under `~/.config/puremouse`.
-- The full matrix is 293 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
+- The full matrix is 302 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
   timed). Run it there only, never on the Mac whose PureMouse you use (AGENTS.md): its windows open
   on screen.
 - `scripts/tests/run.sh ui_matrix` tests the script with a fake helper, so it runs anywhere.
