@@ -22,7 +22,7 @@ public enum ButtonAction: Equatable, Sendable {
     case haptic(String)
     case gesture
     /// Hold and Scroll (`scroll` in a table): a named value (`spaces`, `sideways` …) or `custom` for
-    /// `{"up": …, "down": …}`. The Hold row shows it; Settings does not write it yet.
+    /// `{"up": …, "down": …}`. The Hold row shows it (`bindHoldAndScroll` writes it).
     case holdAndScroll(String)
 
     public init(json: Any?) {
@@ -185,6 +185,8 @@ public enum Gesture {
     public static func label(_ trigger: String) -> String {
         switch trigger {
         case "scroll": "Hold and Scroll"
+        case "scroll.up": HoldScrollChoice.directionTitle("up")
+        case "scroll.down": HoldScrollChoice.directionTitle("down")
         case "click": "Click"
         case "doubleClick": "Double-click"
         case "hold": "Hold"

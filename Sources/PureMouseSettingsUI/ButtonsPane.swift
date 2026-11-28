@@ -216,6 +216,7 @@ struct ButtonsPane: View {
             // On a mouse, Mouse Default is its own value ("default") beside "Same as All Mice".
             offersMouseDefault: PickerEntry.offersMouseDefault(for: key, inMouseOrApp: isMouse, current: state.click),
             doubleClickMs: model.config.doubleClickMilliseconds(systemSeconds: ConfigTree.systemDoubleClickSeconds),
+            scrollActions: model.config.holdScrollActions(key, in: scope),
             scope: scope, expanded: $expanded, wanted: $wanted, presented: $presented,
             choose: { entry, target, current in choose(entry, for: target, current: current) },
             opened: { target in if let button = NamedButton(rawValue: target.button) { card?.select(button) } })
@@ -226,6 +227,7 @@ struct ButtonsPane: View {
         switch entry.kind {
         case .set(let action): apply(action, to: target)
         case .gesture: apply(.gesture, to: target)
+        case .holdAndScroll: apply(.holdAndScroll(HoldScrollChoice.seed), to: target)
         case .trigger: break  // `TriggerRows` adds the row
         case .editor(let kind):
             // Let the popover close before the sheet opens.

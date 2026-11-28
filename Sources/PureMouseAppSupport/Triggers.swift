@@ -91,13 +91,20 @@ extension ConfigTree {
         settle(button, table, in: scope, inheriting: inheriting)
     }
 
-    /// Sets a trigger other than the click: `doubleClick`, `hold`, or one of Hold and Move's
-    /// directions. A hold form replaces the other. `.standard` ("Same as …") removes the scope's
-    /// own (both hold forms, on the Hold row). "No Action" (`"none"`) removes it at the top level,
+    /// Sets a trigger other than the click: `doubleClick`, `hold`, one of Hold and Move's
+    /// directions, or one of Hold and Scroll's Custom actions (`HoldScrollChoice.trigger`). A hold
+    /// form replaces the others. `.standard` ("Same as …") removes the scope's own (every hold
+    /// form, on the Hold row). "No Action" (`"none"`) removes it at the top level,
     /// and on a mouse or in an app writes `"none"` where the wider table sets it, so it is off there.
     public mutating func bindTrigger(_ button: String, _ trigger: String, to action: ButtonAction,
                                      in scope: ConfigScope = .global, inheriting: [ConfigScope] = [.global]) {
+        if let direction = HoldScrollChoice.direction(ofTrigger: trigger) {
+            return bindHoldScrollAction(button, direction: direction, to: action, in: scope, inheriting: inheriting)
+        }
         if trigger == "hold", action == .gesture { return bindHoldAndMove(button, in: scope, inheriting: inheriting) }
+        if trigger == "hold", case .holdAndScroll(let value) = action {
+            return bindHoldAndScroll(button, to: value, in: scope, inheriting: inheriting)
+        }
         let wider = Self.table(widerBinding(button, for: scope, inheriting: inheriting))
         var table = startingTable(button, in: scope, inheriting: inheriting)
         // The Hold row holds every hold form: what it is set to replaces whichever the table has.
@@ -140,6 +147,74 @@ extension ConfigTree {
         settle(button, table, in: scope, inheriting: inheriting)
     }
 
+    /// The `scroll` that applies at `scope`: its own over the wider table's (a hold form replaces
+    /// the others, as Kit decodes it), as the file spells it; nil when the button has none.
+    func effectiveHoldScroll(_ button: String, in scope: ConfigScope, inheriting: [ConfigScope]) -> Any? {
+        let table = Self.applyingTable(own: ownBinding(button, in: scope),
+                                       wider: widerBinding(button, for: scope, inheriting: inheriting))
+        guard let value = table?["scroll"], Self.isSet(value) else { return nil }
+        return value
+    }
+
+    /// Hold and Scroll as the button's hold form (#161): `scroll` is `value`, a name from
+    /// `HoldScrollChoice.values`, or `HoldScrollChoice.customValue`, which writes the pair that
+    /// applies now as `{"up": …, "down": …}`. It replaces `hold` and the directions, since a button
+    /// has one hold form. Choosing what the scope sets already changes nothing.
+    public mutating func bindHoldAndScroll(_ button: String, to value: String, in scope: ConfigScope = .global,
+                                           inheriting: [ConfigScope] = [.global]) {
+        if value == HoldScrollChoice.customValue {
+            if Self.table(ownBinding(button, in: scope))?["scroll"] is [String: Any] { return }
+            let pair = holdScrollActions(button, in: scope, inheriting: inheriting)
+            return writeHoldScroll(button, ["up": pair.up.json, "down": pair.down.json], in: scope, inheriting: inheriting)
+        }
+        guard Config.HoldScroll.named[value] != nil else { return }
+        if (Self.table(ownBinding(button, in: scope))?["scroll"] as? String) == value { return }
+        writeHoldScroll(button, value, in: scope, inheriting: inheriting)
+    }
+
+    /// Sets what one notch does in Hold and Scroll's Custom: `direction` is `up` (the wheel turned
+    /// away from you) or `down`. The pair is written whole, since a scope's `scroll` replaces a
+    /// wider one. Kit needs one of the two to do something, so making both No Action changes nothing.
+    public mutating func bindHoldScrollAction(_ button: String, direction: String, to action: ButtonAction,
+                                              in scope: ConfigScope = .global, inheriting: [ConfigScope] = [.global]) {
+        guard ["up", "down"].contains(direction),
+              var object = effectiveHoldScroll(button, in: scope, inheriting: inheriting) as? [String: Any] else { return }
+        object[direction] = action == .standard ? "none" : action.json
+        guard Self.isSet(object["up"]) || Self.isSet(object["down"]) else { return }
+        writeHoldScroll(button, object, in: scope, inheriting: inheriting)
+    }
+
+    /// What each notch does in Hold and Scroll: the pair of a Custom `scroll`, No Action for a side
+    /// it leaves out. For a named pair, that pair's actions; for Scroll Sideways, Scroll Slowly or
+    /// no `scroll`, Volume's, which Custom then starts from.
+    public func holdScrollActions(_ button: String, in scope: ConfigScope = .global,
+                                  inheriting: [ConfigScope] = [.global]) -> (up: ButtonAction, down: ButtonAction) {
+        let none = ButtonAction.named("none")
+        let scroll = effectiveHoldScroll(button, in: scope, inheriting: inheriting)
+        if let object = scroll as? [String: Any] {
+            let read = { (key: String) -> ButtonAction in
+                guard let json = object[key] else { return none }
+                let action = ButtonAction(json: json)
+                return action == .standard ? none : action
+            }
+            return (read("up"), read("down"))
+        }
+        let name = (scroll as? String).flatMap { Config.HoldScroll.named[$0] != nil ? $0 : nil } ?? HoldScrollChoice.seed
+        if case .actions(let up, let down)? = Config.HoldScroll.named[name],
+           let upName = ThumbWheelState.actionName(up), let downName = ThumbWheelState.actionName(down) {
+            return (.named(upName), .named(downName))
+        }
+        return (.named("volumeUp"), .named("volumeDown"))
+    }
+
+    private mutating func writeHoldScroll(_ button: String, _ value: Any, in scope: ConfigScope,
+                                          inheriting: [ConfigScope]) {
+        var table = startingTable(button, in: scope, inheriting: inheriting)
+        for key in Gesture.holdForms { table[key] = nil }
+        table["scroll"] = value
+        settle(button, table, in: scope, inheriting: inheriting)
+    }
+
     /// Writes a button's table at `scope`. Where only the click is left doing anything, the bare
     /// click (which replaces the whole binding, so is equivalent); an empty table on a mouse or in
     /// an app gives the button back to the wider scope. At the top level, a trigger the default
@@ -165,7 +240,9 @@ extension ConfigTree {
         }
         var table = table
         if scope == .global, let defaults = Self.table(Self.defaultBinding(for: button)) {
-            let ownsHold = table["hold"] != nil, moves = Gesture.directions.contains { table[$0] != nil }
+            // Hold and Scroll is a hold form too: the default set's directions stay out beside it.
+            let ownsHold = table["hold"] != nil || table["scroll"] != nil
+            let moves = Gesture.directions.contains { table[$0] != nil } || table["scroll"] != nil
             for key in defaults.keys where table[key] == nil {
                 let otherForm = Gesture.directions.contains(key) ? ownsHold : key == "hold" && moves
                 if !otherForm { table[key] = "none" }

@@ -210,7 +210,11 @@ Config fixtures for these live in `scripts/fixtures`, for `PUREMOUSE_CONFIG` (co
 writes to it). `buttons-triggers.json` gives Forward a click, a double-click (Mission Control) and a
 hold (Precise Pointer), the top button Drag Lock, the wheel press Precise Pointer, Safari its own Forward double-click with the hold
 switched off, and sets `holdMs` and `doubleClickMs` (500, so the caption reads 0.5 s);
-`buttons-click-only.json` is the same buttons with only their clicks. For the Buttons captures and
+`buttons-click-only.json` is the same buttons with only their clicks. `buttons-hold-and-scroll.json` gives
+Back Hold and Scroll's Custom pair (Volume Up, Mute) and Forward Spaces, with Tabs for Forward in
+Safari ([#161](https://github.com/mblauberg/PureMouse/issues/161)); the matrix's `buttons-back-open`
+and `app-forward-open` rows show their child rows. Every file there must decode without a warning
+(`ScriptFixturesTests`). For the Buttons captures and
 AX dump of [#158](https://github.com/mblauberg/PureMouse/issues/158), on the spare Mac:
 
 ```sh
@@ -283,7 +287,7 @@ scripts/ui-matrix.sh [--out DIR] [--only NAME] [--config FILE] [--binary PATH] [
   `PUREMOUSE_DAEMON` and `PUREMOUSE_COMPANION_DIR` point into a temporary folder, with a stub daemon
   and the fixture's `status.json`. It refuses if an inherited `PUREMOUSE_CONFIG` or `--out` would
   resolve under `~/.config/puremouse`.
-- The full matrix is 302 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
+- The full matrix is 332 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
   timed). Run it there only, never on the Mac whose PureMouse you use (AGENTS.md): its windows open
   on screen.
 - `scripts/tests/run.sh ui_matrix` tests the script with a fake helper, so it runs anywhere.

@@ -174,6 +174,7 @@ struct AppPage: View {
             key: button, state: state, source: InheritedScope.mouseSettings, spokenSuffix: spoken, indented: indented,
             offersMouseDefault: PickerEntry.offersMouseDefault(for: button, inMouseOrApp: true, current: state.click),
             doubleClickMs: config.doubleClickMilliseconds(systemSeconds: ConfigTree.systemDoubleClickSeconds),
+            scrollActions: config.holdScrollActions(button, in: ConfigTree.appScope(key), inheriting: mice),
             app: key, expanded: $expanded, wanted: $wanted, presented: $presented,
             choose: { entry, target, current in choose(entry, for: bindingTarget(target.button, direction: target.direction),
                                                        current: current) })
@@ -183,6 +184,7 @@ struct AppPage: View {
         switch entry.kind {
         case .set(let action): apply(action, to: target)
         case .gesture: apply(.gesture, to: target)
+        case .holdAndScroll: apply(.holdAndScroll(HoldScrollChoice.seed), to: target)
         case .trigger: break  // `TriggerRows` adds the row
         case .editor(let kind):
             // Let the picker's popover close before the editor's sheet opens.

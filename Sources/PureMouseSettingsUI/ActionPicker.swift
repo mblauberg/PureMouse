@@ -11,6 +11,8 @@ struct PickerEntry: Identifiable, Equatable {
         case editor(SheetRequest.Kind)
         /// Hold and Move: the button's hold form, with the standard directions.
         case gesture
+        /// Hold and Scroll: the button's hold form, which scrolls the wheel into an action pair (`HoldScrollChoice`).
+        case holdAndScroll
         /// More Ways to Press: adds the button's Double-click or Hold row (`doubleClick`, `hold`).
         case trigger(String)
     }
@@ -38,7 +40,7 @@ struct PickerEntry: Identifiable, Equatable {
     var isPackAction: Bool { packAction != nil }
 
     /// Which row a picker belongs to. A Click row (`nil` trigger) ends with More Ways to Press when
-    /// `allowsGesture`; a Hold row opens with No Action and Hold and Move; on Double-click and Hold
+    /// `allowsGesture`; a Hold row opens with No Action, Hold and Move and Hold and Scroll; on Double-click and Hold
     /// and Move's directions an unset trigger reads No Action and a while-held action (Precise
     /// Pointer) is not offered, since Kit takes one only as a click or a hold.
     struct Row: Equatable {
@@ -73,6 +75,8 @@ struct PickerEntry: Identifiable, Equatable {
             entries.append(none)
             entries.append(PickerEntry(id: "gesture", label: ButtonAction.gesture.label, group: nil, kind: .gesture,
                                        symbol: Self.holdAndMoveSymbol))
+            entries.append(PickerEntry(id: "holdAndScroll", label: HoldScrollChoice.title, group: nil, kind: .holdAndScroll,
+                                       symbol: Self.holdAndScrollSymbol))
         }
         let widerIsDefault = inherited?.inherited == ButtonAction.standard.label
         if allowsDefault, !isTrigger, !widerIsDefault || current == .mouseDefault {
@@ -126,6 +130,7 @@ struct PickerEntry: Identifiable, Equatable {
                 ("trigger.doubleClick", "Double-Click", .trigger("doubleClick"), "cursorarrow.click.2"),
                 ("trigger.hold", "Hold", .trigger("hold"), "hand.tap"),
                 ("gesture", ButtonAction.gesture.label, .gesture, Self.holdAndMoveSymbol),
+                ("holdAndScroll", HoldScrollChoice.title, .holdAndScroll, Self.holdAndScrollSymbol),
             ]
             for (id, label, kind, symbol) in ways {
                 entries.append(PickerEntry(id: id, label: label, group: Triggers.moreWaysToPress, kind: kind,
@@ -136,6 +141,7 @@ struct PickerEntry: Identifiable, Equatable {
     }
 
     static let holdAndMoveSymbol = "arrow.up.and.down.and.arrow.left.and.right"
+    static let holdAndScrollSymbol = "arrow.up.arrow.down"
 
     /// Why Precise Pointer is off on a Click row whose Double-click or Hold does something: it would
     /// own the button, and they could not be told apart from it.
@@ -159,6 +165,7 @@ struct PickerEntry: Identifiable, Equatable {
         case (.set(let mine), _): mine == action
         case (.editor(let kind), _): kind.edits(action)
         case (.gesture, .gesture): true
+        case (.holdAndScroll, .holdAndScroll): true
         default: false
         }
     }
