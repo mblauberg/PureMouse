@@ -171,13 +171,15 @@ extension ConfigTree {
     // MARK: Summary
 
     /// The areas of the page an app changes: Buttons when it binds any, Scrolling when it sets the
-    /// thumb wheel or its own speed or glide.
+    /// thumb wheel, its own speed or glide, or a modifier key.
     public func appAreas(_ app: String) -> [AppSegment] {
         let scope = Self.appScope(app)
         var areas: [AppSegment] = []
         if !((self[scope.prefix + ["buttons"]] as? [String: Any])?.isEmpty ?? true) { areas.append(.buttons) }
         let thumb = self[scope.prefix + ["thumbWheel"]] as? [String: Any] ?? [:]
-        if overridesScrolling(app) || ThumbWheelChoice.keys.contains(where: { thumb[$0] != nil }) || thumb["reversed"] != nil {
+        let modifiers = !((self[scope.prefix + ["modifiers"]] as? [String: Any])?.isEmpty ?? true)
+        if overridesScrolling(app) || ThumbWheelChoice.keys.contains(where: { thumb[$0] != nil }) || thumb["reversed"] != nil
+            || modifiers {
             areas.append(.scrolling)
         }
         return areas
