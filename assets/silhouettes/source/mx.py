@@ -6,7 +6,9 @@ rounded polygons with named radii, every anchor on the half-point grid.
 usage: mx.py <outdir>   writes mx-light.svg, mx-dark.svg, mx-regions.json and prints the checks."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from geo4 import hobby, rounded_polygon, capsule, rrect, f, pt, flatten, inside, bbox, inset, clip, filleted_path, simplify, roller, roller_defs, roller_shape
+from geo4 import hobby, rounded_polygon, capsule, rrect, f, pt, flatten, inside, bbox, inset, clip, filleted_path, simplify
+import look
+from look import roller_shape
 
 W, H = 100, 124
 NAME = "MX Master family"
@@ -24,8 +26,8 @@ BODY = [
     (13.5, 96.5, 242),     # wing, lower corner
     (10.5, 80, 272),       # wing, outer edge
     (14.5, 61, 300),       # wing, upper corner
-    (26, 51.5, 335),       # wing, top edge
-    (36.5, 45, 274, 1.1),  # waist, where the wing meets the shell; the shell's left side runs straight up
+    (25, 52, 332),         # wing, top edge
+    (35, 44.5, 292),       # waist: the wing's top edge turns smoothly into the shell's left side
 ]
 
 # Rear edge of the left and right buttons, a shallow arc across the shell.
@@ -134,52 +136,43 @@ def ridges(cx, cy, length, width, n):
         d += f"M{pt((cx - width / 2 + 0.9, y))}L{pt((cx + width / 2 - 0.9, y))}"
     return d
 
-PALETTE = {
-    "light": dict(shadow="#000000", shadow_o=0.16, palm="#4B4D52", side="#45474C", buttons="#5A5D63",
-                  rest="#5D6066", seam="#2C2D31", slot="#1E1F22", metal="#C4C7CC", metal_edge="#8A8D94", knurl="#5E6168",
-                  key="#9A9DA4"),
-    "dark":  dict(shadow="#000000", shadow_o=0.45, palm="#6B6E74", side="#646769", buttons="#7B7E84",
-                  rest="#83868C", seam="#45474C", slot="#2E3034", metal="#DCDEE2", metal_edge="#9EA1A8", knurl="#6E7178",
-                  key="#B7BAC0"),
-}
+PALETTE = look.PALETTE
 
-LINE = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
-
-def svg(look, hover=None, select=None, accent=None, cells=False):
-    c = PALETTE[look]
+def svg(look_name, hover=None, select=None, accent=None, cells=False):
+    c = PALETTE[look_name]
     P = parts()
     body = hobby(BODY)
     seam = hobby(SEAM, closed=False)
     side = hobby(FLANK, closed=False) + "L-10 130L-10 30Z"
+    flank_line = hobby(FLANK, closed=False)
     above = f"M-10 -10L110 -10L110 {f(SEAM[-1][1])}" + "L" + hobby(list(reversed([(x, y, t + 180) for x, y, t in SEAM])), closed=False)[1:] + f"L-10 {f(SEAM[0][1])}Z"
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          f"<!-- {NAME}, plan view, front up. Original drawing for PureMouse. -->",
-         f'<defs><clipPath id="body"><path d="{body}"/></clipPath>{roller_defs(c)}</defs>']
-    # one soft shadow: two faint offset copies of the silhouette
-    s.append(f'<path d="{body}" transform="translate(0 1.5)" fill="{c["shadow"]}" fill-opacity="{c["shadow_o"]}"/>')
-    s.append(f'<path d="{body}" transform="translate(50 63) scale(1.025) translate(-50 -61.5)" fill="{c["shadow"]}" fill-opacity="{c["shadow_o"] * 0.35}"/>')
-    s.append(f'<path d="{body}" fill="{c["palm"]}"/>')
+         f'<defs><clipPath id="body"><path d="{body}"/></clipPath>{look.defs(c)}</defs>']
+    s += look.ground(c, body)
+    s.append(f'<path d="{body}" fill="url(#palm)"/>')
     s.append('<g clip-path="url(#body)">')
-    s.append(f'<path d="{side}" fill="{c["side"]}"/>')
-    s.append(f'<path d="{above}" fill="{c["buttons"]}"/>')
-    s.append(f'<path d="{seam}" {LINE} stroke="{c["seam"]}" stroke-width="0.5"/>')
-    # split between left and right buttons, interrupted by the wheel channel
+    s.append(f'<path d="{side}" fill="url(#side)"/>')
+    s.append(f'<path d="{above}" fill="url(#buttons)"/>')
+    s += look.shell(c, body)
+    s += look.groove(c, seam)
+    s += look.groove(c, flank_line, 0.35)
+    # split between left and right buttons, interrupted by the wheel channel and the top button
     slot_end = WHEEL["cy"] + WHEEL["slot_len"] / 2
     split = (f'M{f(CX)} 0V{f(WHEEL["cy"] - WHEEL["slot_len"] / 2)}'
              f'M{f(CX)} {f(slot_end)}V{f(TOP["cy"] - TOP["size"] / 2 - 1)}'
              f'M{f(CX)} {f(TOP["cy"] + TOP["size"] / 2 + 1)}V{f(SEAM[1][1])}')
-    s.append(f'<path d="{split}" {LINE} stroke="{c["seam"]}" stroke-width="0.5"/>')
+    s += look.groove(c, split)
     s.append('</g>')
-    # main wheel channel and wheel
-    s += roller(c, WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"], WHEEL["slot_len"], WHEEL["slot_wid"], "part-middle")
-    s.append(f'<path id="part-top" d="{P["top"]}" fill="{c["key"]}"/>')
-    # thumb wheel in its slot
-    s += roller(c, THUMB["cx"], THUMB["cy"], THUMB["len"], THUMB["wid"], THUMB["slot_len"], THUMB["slot_wid"], "part-thumbWheel")
-    # thumb rest
-    s.append(f'<path id="part-thumbRest" d="{P["thumbRest"]}" fill="{c["rest"]}" stroke="{c["seam"]}" stroke-width="0.5" stroke-opacity="0.7"/>')
+    s.append(look.outline(c, body))
+    s += look.roller(c, WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"], WHEEL["slot_len"], WHEEL["slot_wid"], "part-middle")
+    s += look.key(c, P["top"], "part-top")
+    s += look.roller(c, THUMB["cx"], THUMB["cy"], THUMB["len"], THUMB["wid"], THUMB["slot_len"], THUMB["slot_wid"], "part-thumbWheel")
+    # the thumb rest: a soft-touch pad set into the wing
+    s.append(f'<path id="part-thumbRest" d="{P["thumbRest"]}" fill="url(#rest)"/>')
+    s += look.groove(c, P["thumbRest"], 0.4)
     for k in ("gesture", "forward", "back"):
-        if k not in P: continue
-        s.append(f'<path id="part-{k}" d="{P[k]}" fill="{c["key"]}"/>')
+        if k in P: s += look.key(c, P[k], f"part-{k}")
     if hover:
         s.append(f'<path d="{P[hover]}" fill="{accent}" fill-opacity="0.6"/>')
     if select:

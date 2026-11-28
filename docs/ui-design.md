@@ -379,7 +379,9 @@ series mouse and any unknown product get no card and keep every row in the list 
 - **Hooks (debug).** `PUREMOUSE_DEV_HOVER=<part>`, `PUREMOUSE_DEV_BUTTON=<button>` and
   `PUREMOUSE_DEV_FOUND=<button>` on Buttons; `PUREMOUSE_DEV_ARRIVAL=thumbWheel|mainWheel` (with
   `PUREMOUSE_DEV_ARRIVAL_HOLD=1` to keep the outline) on Scrolling.
-- **Art.** Regenerate the drawings and the hit geometry with `scripts/make-silhouettes.sh`.
+- **Art.** Regenerate the drawings and the hit geometry with `scripts/make-silhouettes.sh`. The
+  materials and light are one module, `assets/silhouettes/source/look.py` (ADR 13): change the look
+  there, never per family.
 
 ## Support, About and the icon
 
