@@ -344,6 +344,8 @@ series mouse and any unknown product get no card and keep every row in the list 
   the MX Master 3 and 3S the thumb rest is the gesture button; on the MX Master 4 the gesture
   button is a small key of its own ahead of Forward and Back and the thumb rest is the haptic
   panel (a row only when the mouse reports it). Both list the gesture button in the same row order.
+  On the Signature M750 the button just behind the wheel is its DPI button (0x00FD): the same
+  place as the Anywhere's top button, a row only when the mouse reports it or the config binds it.
 - **Arriving.** A part that leaves the page goes through `MouseSelection.select`, then scrolls to
   its section, outlines it for about a second and a half and moves VoiceOver there. Under Reduce
   Motion the outline still shows for the same time: it appears and goes without the fade. Each
@@ -367,8 +369,8 @@ series mouse and any unknown product get no card and keep every row in the list 
 - **Size.** The art is drawn at 1.5x (150 x 186 pt); every part's cell is at least 20 x 20 pt
   there. The Buttons pane must stay within 600 pt of content with the card (check the capture:
   PNG height / 2 - 88).
-- **Other controls.** The disclosure lists the controls Kit names beyond the named buttons (the
-  DPI button) and any control the config binds. A control with no name is not listed on its own: a
+- **Other controls.** The disclosure lists the controls Kit names beyond the named buttons
+  and any control the config binds. A control with no name is not listed on its own: a
   hex ID is no button anyone can find. One the config binds, or Find by Pressing just found, gets
   a row titled "Button N" (N its control ID in decimal), never "Control 0x0100".
 - **Scan.** No size or colour literals (`UIChromeScanTests`): frames come from constants, colours

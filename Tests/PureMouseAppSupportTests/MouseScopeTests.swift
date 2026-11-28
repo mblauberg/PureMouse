@@ -317,11 +317,10 @@ private func makeModel(config: String = "{}", devices: [Status.Device], defaults
         let cids = Set(model.reportedControlIDs(in: model.scope))
         #expect(model.reportedControlIDs(in: model.scope).count == 7)
         let named = ButtonRows.named(deviceCIDs: cids, configKeys: model.boundButtonKeys(in: model.scope)).map(\.rawValue)
-        #expect(Set(named) == ["middle", "back", "forward"])
+        #expect(Set(named) == ["middle", "back", "forward", "dpiButton"])
         let others = ButtonRows.others(deviceCIDs: model.reportedControlIDs(in: model.scope),
                                        configKeys: model.boundButtonKeys(in: model.scope))
-        #expect(others.map(NamedButton.title(forKey:)).contains("DPI button"))
-        #expect(others.contains("0x00fd"))
+        #expect(!others.contains("0x00fd"), "the DPI button is a named row, not an Other control")
         // A write for the DPI button lands under the key the mouse has, and no other.
         model.update(in: model.scopeTarget) { $0.bind("0x00fd", to: .named("missionControl"), in: model.scope) }
         model.flush()

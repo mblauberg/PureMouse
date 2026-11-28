@@ -115,6 +115,8 @@ import Testing
         guard case .action(let action) = config.bindings[0x01A0] else { Issue.record("haptic"); return }
         #expect(action == .haptic(.sharpStateChange) && action.actsOnDevice)
         #expect(Config.Button(cid: 0x01A0) == .thumbPanel)
+        #expect(Config.Button(cid: 0x00FD) == .dpiButton)
+        #expect(Config.Button.cid(for: "dpiButton") == 0x00FD && Config.Button.cid(for: "0x00fd") == 0x00FD)
     }
 
     @Test func allHapticWaveformsDecodeAndUnknownOnesFail() throws {

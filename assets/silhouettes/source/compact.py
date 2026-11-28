@@ -1,8 +1,8 @@
 #!/usr/bin/env python3 -I
 """Compact family drawing (MX Anywhere 3/3S, Signature M750), plan view, front up, 100 x 124 art
 points. Same construction and palette as mx.py: a symmetric shell, the wheel in its channel, and
-two side keys in one line on the left flank. Two variants: "anywhere" has the top (SmartShift)
-button behind the wheel; "m750" has no top shape (its DPI button 0x00FD is a list row only).
+two side keys in one line on the left flank. Two variants, both with a top button behind the
+wheel: on "anywhere" it is the SmartShift button (0x00C4), on "m750" the DPI button (0x00FD).
 Unknown mice get no drawing, so there is no generic variant.
 
 usage: compact.py <outdir>   writes compact-<variant>-<look>.svg and compact-regions.json"""
@@ -32,16 +32,14 @@ def body_anchors():
 
 SEAM = [(10, 49, 6), (CX, 53, 0), (90, 49, -6)]
 WHEEL = dict(cx=CX, cy=28, len=16, wid=7, slot_len=20, slot_wid=10)
-TOP_SPEC = dict(cx=CX, cy=43, size=6, r=2)
-TOP = TOP_SPEC
+TOP = dict(cx=CX, cy=43, size=6, r=2)   # the button behind the wheel: SmartShift or DPI
 # Side keys: Forward (front) and Back, one line along the left flank, inset from the edge.
 # Slightly larger than true scale, to match the MX keys.
 KEYS = dict(x=21.5, w=6, l=13.5, gap=2, top=57)
 
 def set_variant(v):
-    global VARIANT, NAME, TOP
+    global VARIANT, NAME
     VARIANT, NAME = v, VARIANTS[v]
-    TOP = TOP_SPEC if v == "anywhere" else None
 
 # The side rail: a band concentric with the left edge, RAIL wide, holding the keys.
 RAIL = dict(width=10, top=50.5, bottom=93, r=3)
@@ -61,17 +59,15 @@ def keys():
     return fwd, back
 
 def parts():
-    p = {"middle": roller_shape(WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"])}
-    if TOP:
-        p["top"] = rrect(TOP["cx"] - TOP["size"] / 2, TOP["cy"] - TOP["size"] / 2, TOP["size"], TOP["size"], TOP["r"])
+    p = {"middle": roller_shape(WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"]),
+         "top": rrect(TOP["cx"] - TOP["size"] / 2, TOP["cy"] - TOP["size"] / 2, TOP["size"], TOP["size"], TOP["r"])}
     if KEYS:
         p["forward"], p["back"] = keys()
     return p
 
 def hit_cells():
-    c = {"middle": [(40, 16), (60, 16), (60, 39 if TOP else 47), (40, 39 if TOP else 47)]}
-    if TOP:
-        c["top"] = [(40, 39), (60, 39), (60, 59), (40, 59)]
+    c = {"middle": [(40, 16), (60, 16), (60, 39), (40, 39)],
+         "top": [(40, 39), (60, 39), (60, 59), (40, 59)]}
     if KEYS:
         split = KEYS["top"] + KEYS["l"] + KEYS["gap"] / 2
         body = inset(flatten(hobby(body_anchors())), 0.5)
@@ -107,12 +103,9 @@ def svg(look, hover=None, select=None, accent=None, cells=False):
         s.append(f'<g clip-path="url(#body)"><path d="{rail_path()}" fill="{c["side"]}"/></g>')
     s.append(f'<path d="{seam}" {LINE} stroke="{c["seam"]}" stroke-width="0.5"/>')
     slot_end = WHEEL["cy"] + WHEEL["slot_len"] / 2
-    split = f'M{f(CX)} 0V{f(WHEEL["cy"] - WHEEL["slot_len"] / 2)}'
-    if TOP:
-        split += (f'M{f(CX)} {f(slot_end)}V{f(TOP["cy"] - TOP["size"] / 2 - 1)}'
-                  f'M{f(CX)} {f(TOP["cy"] + TOP["size"] / 2 + 1)}V{f(SEAM[1][1])}')
-    else:
-        split += f'M{f(CX)} {f(slot_end)}V{f(SEAM[1][1])}'
+    split = (f'M{f(CX)} 0V{f(WHEEL["cy"] - WHEEL["slot_len"] / 2)}'
+             f'M{f(CX)} {f(slot_end)}V{f(TOP["cy"] - TOP["size"] / 2 - 1)}'
+             f'M{f(CX)} {f(TOP["cy"] + TOP["size"] / 2 + 1)}V{f(SEAM[1][1])}')
     s.append(f'<path d="{split}" {LINE} stroke="{c["seam"]}" stroke-width="0.5"/>')
     s.append('</g>')
     s += roller(c, WHEEL["cx"], WHEEL["cy"], WHEEL["len"], WHEEL["wid"], WHEEL["slot_len"], WHEEL["slot_wid"], "part-middle")
@@ -159,6 +152,7 @@ STATES = [
     dict(id="any-cells", variant="anywhere", cells=True, caption="Hit cells"),
     dict(id="m750-rest", variant="m750"),
     dict(id="m750-hover-fwd", variant="m750", hover="forward", caption="Forward: Forward"),
+    dict(id="m750-select-top", variant="m750", select="top", caption="DPI button: Mouse Default"),
     dict(id="m750-cells", variant="m750", cells=True, caption="Hit cells"),
 ]
 

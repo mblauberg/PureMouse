@@ -48,7 +48,7 @@ if __name__ == "__main__":
            "thumbWheel": "setting:thumbWheel", "thumbRest": "0x00C3"}
     mx4 = dict(mx3, thumbRest="0x01A0", gesture="0x00C3")
     any3 = {"middle": "0x0052", "top": "0x00C4", "forward": "0x0056", "back": "0x0053"}
-    m750 = {"middle": "0x0052", "forward": "0x0056", "back": "0x0053"}
+    m750 = {"middle": "0x0052", "top": "0x00FD", "forward": "0x0056", "back": "0x0053"}
     models = [
         {"match": ["MX Master 3", "MX Master 3 for Mac", "MX Master 3S", "MX Master 3S for Mac"],
          "family": "mx", "bind": mx3, "listOnly": ["0x00D7"]},
@@ -57,7 +57,7 @@ if __name__ == "__main__":
         {"match": ["MX Anywhere 3", "MX Anywhere 3 for Mac", "MX Anywhere 3S", "MX Anywhere 3S for Mac"],
          "family": "compact-anywhere", "bind": any3, "listOnly": ["0x00D7"], "fixture": False},
         {"match": ["Signature M750", "Signature M750 L", "Signature Plus M750"],
-         "family": "compact-m750", "bind": m750, "listOnly": ["0x00FD", "0x00D7"]},
+         "family": "compact-m750", "bind": m750, "listOnly": ["0x00D7"]},
     ]
     doc = {
         "version": 1,

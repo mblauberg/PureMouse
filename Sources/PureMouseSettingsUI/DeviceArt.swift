@@ -78,9 +78,10 @@ enum DeviceArt {
         Model(name: "MX Anywhere 3S", family: .compactAnywhere, productIDs: [0xB037],
               binds: [.middle: .mainWheel(click: .middle), .top: .button(.top), .forward: .button(.forward),
                       .back: .button(.back)]),
-        // No top button; its DPI button (0xFD) is a row without a shape.
+        // The button behind the wheel is its DPI button (0xFD), not a SmartShift one.
         Model(name: "Signature M750", family: .compactM750, productIDs: [0xB02C],
-              binds: [.middle: .mainWheel(click: .middle), .forward: .button(.forward), .back: .button(.back)]),
+              binds: [.middle: .mainWheel(click: .middle), .top: .button(.dpiButton), .forward: .button(.forward),
+                      .back: .button(.back)]),
     ]
 
     /// The model a device key names, or nil when it has none, which is no drawing. A key is `m` and

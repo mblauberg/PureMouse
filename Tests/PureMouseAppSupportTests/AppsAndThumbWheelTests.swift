@@ -492,10 +492,13 @@ private func resolved(_ wheel: Config.ThumbWheel) -> Resolved {
 /// The rows' order (Buttons and the app sheet): the side buttons first, then the wheel and the top
 /// of the mouse, then the thumb's.
 @Test func namedButtonsListBackAndForwardFirst() {
-    #expect(NamedButton.allCases == [.back, .forward, .middle, .top, .gesture, .thumbPanel])
+    #expect(NamedButton.allCases == [.back, .forward, .middle, .top, .dpiButton, .gesture, .thumbPanel])
     #expect(ButtonRows.named(deviceCIDs: nil, configKeys: []) == [.back, .forward, .middle, .top, .gesture])
     let mx4: Set<UInt16> = [0x1A0, 0xC4, 0xC3, 0x56, 0x53, 0x52]
-    #expect(ButtonRows.named(deviceCIDs: mx4, configKeys: []) == NamedButton.allCases)
+    #expect(ButtonRows.named(deviceCIDs: mx4, configKeys: []) == NamedButton.allCases.filter { $0 != .dpiButton })
+    let m750: Set<UInt16> = [0x50, 0x51, 0x52, 0x53, 0x56, 0xFD, 0xD7]
+    #expect(ButtonRows.named(deviceCIDs: m750, configKeys: []) == [.back, .forward, .middle, .dpiButton])
+    #expect(ButtonRows.named(deviceCIDs: nil, configKeys: ["0x00FD"]).contains(.dpiButton), "a bound hex key lists it")
 }
 
 // MARK: Replaying app edits
