@@ -26,6 +26,9 @@ the examples below call it `puremouse`.
 - **A `run` action does nothing:** its output is discarded, and the log only says it failed and
   with which exit status. Redirect its output to a file to see why, for example
   `{"run": "my-script >> /tmp/my-script.log 2>&1"}`.
+- **An `open` action does nothing:** the log says `open "…" exited 1` when no app has that bundle ID
+  or the file is gone. `puremouse app` prints the bundle IDs of the apps PureMouse sees, and
+  `open -b <bundle ID>` in Terminal shows `open`'s own message.
 - **A setting has no effect:** check the menu for a config error. A file that does not load leaves
   the previous settings in effect, and the error names the field.
 

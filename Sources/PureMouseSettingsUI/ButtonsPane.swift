@@ -81,12 +81,7 @@ struct ButtonsPane: View {
         }
         // The sheet's rows are about Hold and Move: with none left, it has nothing to show.
         .onChange(of: usesGestures) { _, uses in if !uses { showingAdvanced = false } }
-        .sheet(item: $sheet) { request in
-            switch request.kind {
-            case .shortcut: ShortcutSheet(request: request) { apply(.keys($0), to: request.target) }
-            case .command: CommandSheet(request: request) { apply(.run($0), to: request.target) }
-            }
-        }
+        .actionEditorSheet($sheet) { action, target in apply(action, to: target) }
         #if DEBUG
         .onAppear {
             if DevHooks.sheet(on: "buttons") == .advanced, usesGestures { showingAdvanced = true }
@@ -107,6 +102,9 @@ struct ButtonsPane: View {
             if let key = environment["PUREMOUSE_DEV_EXPAND"] { expanded.insert(key) }
             if let key = environment["PUREMOUSE_DEV_SHORTCUT"] {
                 sheet = SheetRequest(kind: .shortcut, target: BindingTarget(button: key), initial: "cmd+w")
+            }
+            if let key = environment["PUREMOUSE_DEV_OPEN"] {
+                sheet = SheetRequest(kind: .open, target: BindingTarget(button: key), initial: "com.apple.Notes")
             }
         }
         #endif
@@ -223,13 +221,9 @@ struct ButtonsPane: View {
         case .set(let action): apply(action, to: target)
         case .gesture: apply(.gesture, to: target)
         case .trigger: break  // `TriggerRows` adds the row
-        case .shortcut:
-            let initial = if case .keys(let spec) = current { spec } else { "" }
+        case .editor(let kind):
             // Let the popover close before the sheet opens.
-            DispatchQueue.main.async { sheet = SheetRequest(kind: .shortcut, target: target, initial: initial) }
-        case .command:
-            let initial = if case .run(let command) = current { command } else { "" }
-            DispatchQueue.main.async { sheet = SheetRequest(kind: .command, target: target, initial: initial) }
+            DispatchQueue.main.async { sheet = SheetRequest(kind: kind, target: target, current: current) }
         }
     }
 

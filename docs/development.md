@@ -145,6 +145,7 @@ the full list. The ones used most:
 | `PUREMOUSE_DEV_PICKER=<button>` | A button's action picker on Mouse › Buttons; with `PUREMOUSE_DEV_APP`, on the app's Buttons page. `<button>.doubleClick` or `<button>.hold` opens that child row's picker, expanding the row |
 | `PUREMOUSE_DEV_EXPAND=<button>` | Expands a button's Double-click and Hold rows on Mouse › Buttons, or on the app's page with `PUREMOUSE_DEV_APP` |
 | `PUREMOUSE_DEV_SHORTCUT=<button>` | A button's shortcut sheet on Mouse › Buttons; with `PUREMOUSE_DEV_APP`, that button's shortcut editor sheet over the app's page (`AppPage.body`) |
+| `PUREMOUSE_DEV_OPEN=<button>` | A button's Open sheet on Mouse › Buttons, holding `com.apple.Notes` (`OpenSheet`) |
 | `PUREMOUSE_DEV_SHORTCUT_TEXT=1` | With `PUREMOUSE_DEV_SHORTCUT`, opens the shortcut sheet with its "Enter as Text…" text field already shown (`ShortcutSheet`) |
 | `PUREMOUSE_DEV_MOUSE=<device key>\|all` | Chooses that mouse on Mouse, or All Mice; `PUREMOUSE_DEV_OTHERS=1` opens Buttons' Other controls; `PUREMOUSE_DEV_MORE=1` opens an app page's More thumb wheel options |
 | `PUREMOUSE_DEV_APP=<bundle id>` | Opens Apps on that app's page, adding it without writing; `PUREMOUSE_DEV_APP_SEGMENT=buttons\|scrolling` picks the segment |

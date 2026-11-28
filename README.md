@@ -56,7 +56,7 @@ dotfiles.
   **double-click** and another for a **hold**. A button waits for a second click only if it has a
   double-click.
 - Mission Control, App Exposé, Spaces, back and forward, tabs, volume, media keys, Middle Click, a
-  shortcut or a shell command.
+  shortcut, a shell command, or opening an app, file, folder or web address.
 - **Hold and Move:** hold the gesture button and move the mouse for four more actions.
 - **Precise Pointer** slows the pointer while you hold a button. **Drag Lock** starts a drag on one
   click and lets go on the next.

@@ -177,7 +177,7 @@ Each level has one mechanism, and each label says what it reveals.
   is on.
 - **⌥ alternates** only in the status menu, and each also has a home in Settings (see Status menu).
 - No sheet opens from a sheet; inside a sheet, use disclosures. The editors (keyboard shortcut,
-  shell command) are always sheets, an app's page included: it is a page of the Apps tab, not a sheet.
+  shell command, Open) are always sheets, an app's page included: it is a page of the Apps tab, not a sheet.
 - Every advanced control has a safe default that the pane's Restore Defaults covers.
 - **Restore Defaults** returns the pane's own keys to the one default set
   ([docs/configuration.md#defaults](configuration.md#defaults)), which a first run, Reset All

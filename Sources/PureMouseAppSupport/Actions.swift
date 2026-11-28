@@ -13,6 +13,8 @@ public enum ButtonAction: Equatable, Sendable {
     case named(String)
     case keys(String)
     case run(String)
+    /// What `{"open": …}` opens, as written: an app's bundle ID, a path or a web address.
+    case open(String)
     case haptic(String)
     case gesture
 
@@ -28,6 +30,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .keys(spec)
             } else if let command = object["run"] as? String {
                 self = .run(command)
+            } else if let spec = object["open"] as? String {
+                self = .open(spec)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
             } else if object["precisePointer"] != nil {
@@ -54,8 +58,33 @@ public enum ButtonAction: Equatable, Sendable {
         case .named(let name): ActionCatalog.label(for: name)
         case .keys(let spec): Shortcut.display(spec) ?? spec
         case .run(let command): command.isEmpty ? "Run Command" : command
+        case .open(let spec): Self.openLabel(spec)
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .gesture: "Hold and Move"
+        }
+    }
+
+    /// "Open: Notes": an app by the last part of its bundle ID, a file or folder by its name, a web
+    /// address by its host, and another app's link (obsidian://…) by its scheme, which names that app.
+    /// A value Kit rejects is shown as written.
+    static func openLabel(_ spec: String) -> String {
+        guard let target = OpenTarget(spec) else { return spec.isEmpty ? "Open" : "Open: \(spec)" }
+        return "Open: " + openName(target)
+    }
+
+    private static func openName(_ target: OpenTarget) -> String {
+        switch target {
+        case .app(let bundleID):
+            return bundleID.split(separator: ".").last.map(String.init) ?? bundleID
+        case .path(let path):
+            guard path != "~", path != "/" else { return path }
+            let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+            return name.isEmpty ? path : name
+        case .address(let address):
+            guard let url = URL(string: address), let scheme = url.scheme?.lowercased() else { return address }
+            guard scheme == "http" || scheme == "https" else { return scheme }
+            let host = url.host() ?? ""
+            return host.isEmpty ? address : host
         }
     }
 

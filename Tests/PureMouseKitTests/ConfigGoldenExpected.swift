@@ -176,6 +176,68 @@ validate: apps.com.apple.Safari.smoothScroll.speed must be 0.1–10.0, not 0.0
 error: apps.a.thumbWheel.step must be 1–36, not 99
 validate: apps.a.thumbWheel.step must be 1–36, not 99
 
+### ok-buttons-open
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: nil
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+    shiftScrollsHorizontally: true
+  buttons: [4]
+    back: action
+      action: open
+        open: app
+          app: com.apple.Notes
+    forward: action
+      action: open
+        open: path
+          path: ~/Downloads
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+    top: action
+      action: open
+        open: address
+          address: https://example.com
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [4]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+    196: action
+      action: open
+        open: address
+          address: https://example.com
+    83: action
+      action: open
+        open: app
+          app: com.apple.Notes
+    86: action
+      action: open
+        open: path
+          path: ~/Downloads
+  unknownButtons: [0]
+  apps: [0]
+  warnings: [0]
+
 ### err-buttons-gesture-bad
 error: buttons.gesture.up: unknown action “explode”
 validate: buttons.gesture.up: unknown action “explode”
@@ -183,6 +245,10 @@ validate: buttons.gesture.up: unknown action “explode”
 ### err-buttons-haptic-number
 error: buttons.top.haptic: expected text
 validate: buttons.top.haptic: expected text
+
+### err-buttons-open-name
+error: buttons.back.open: expected a bundle ID (com.apple.Notes), a path (~/Documents) or a web address (https://…)
+validate: buttons.back.open: expected a bundle ID (com.apple.Notes), a path (~/Documents) or a web address (https://…)
 
 ### err-buttons-haptic-unknown
 error: buttons.top.haptic: Cannot initialize HapticWaveform from invalid String value unknown

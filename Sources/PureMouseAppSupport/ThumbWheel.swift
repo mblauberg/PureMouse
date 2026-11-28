@@ -144,6 +144,7 @@ extension ButtonAction {
         case .named(let name): name
         case .keys(let spec): ["keys": spec]
         case .run(let command): ["run": command]
+        case .open(let spec): ["open": spec]
         case .haptic(let waveform): ["haptic": waveform]
         case .standard, .mouseDefault, .gesture: "none"
         }

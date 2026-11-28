@@ -20,11 +20,17 @@ enum ConfigGoldenCorpus {
         ("err-apps-thumb-step", #"""
 {"apps": {"a": {"thumbWheel": {"step": 99}}}}
 """#),
+        ("ok-buttons-open", #"""
+{"buttons": {"back": {"open": "com.apple.Notes"}, "forward": {"open": "~/Downloads"}, "top": {"open": "https://example.com"}}}
+"""#),
         ("err-buttons-gesture-bad", #"""
 {"buttons": {"gesture": {"up": "explode"}}}
 """#),
         ("err-buttons-haptic-number", #"""
 {"buttons": {"top": {"haptic": 27}}}
+"""#),
+        ("err-buttons-open-name", #"""
+{"buttons": {"back": {"open": "Notes"}}}
 """#),
         ("err-buttons-haptic-unknown", #"""
 {"buttons": {"top": {"haptic": "unknown"}}}

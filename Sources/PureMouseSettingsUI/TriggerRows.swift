@@ -167,7 +167,7 @@ struct TriggerRows: View {
                 wanted.remove("\(key).\(target.direction ?? "")")
             }
             choose(entry, target, current)
-        case .shortcut, .command:
+        case .editor:
             choose(entry, target, current)
         }
     }

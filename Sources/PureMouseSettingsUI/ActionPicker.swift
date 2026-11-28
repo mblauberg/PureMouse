@@ -6,7 +6,9 @@ import SwiftUI
 /// One choice in the action picker.
 struct PickerEntry: Identifiable, Equatable {
     enum Kind: Equatable {
-        case set(ButtonAction), shortcut, command
+        case set(ButtonAction)
+        /// Keyboard Shortcut…, Run Command… and Open…: opens that action's editor sheet.
+        case editor(SheetRequest.Kind)
         /// Hold and Move: the button's hold form, with the standard directions.
         case gesture
         /// More Ways to Press: adds the button's Double-click or Hold row (`doubleClick`, `hold`).
@@ -113,10 +115,10 @@ struct PickerEntry: Identifiable, Equatable {
                                            group: ActionCatalog.hapticGroup, kind: .set(.haptic(name)), symbol: "waveform"))
             }
         }
-        entries.append(PickerEntry(id: "keys", label: "Keyboard Shortcut…", group: "Custom", kind: .shortcut,
-                                   symbol: "keyboard"))
-        entries.append(PickerEntry(id: "run", label: "Run Command…", group: "Custom", kind: .command,
-                                   symbol: "terminal"))
+        for kind in SheetRequest.Kind.allCases {
+            entries.append(PickerEntry(id: kind.entryID, label: kind.entryLabel, group: "Custom", kind: .editor(kind),
+                                       symbol: kind.symbol))
+        }
         if allowsGesture, !isTrigger {
             // More Ways to Press, at the foot. A click that owns the button leaves none to add.
             let off = row.clickOwnsButton ? Triggers.removeHoldFirst : nil
@@ -155,7 +157,8 @@ struct PickerEntry: Identifiable, Equatable {
         if let packAction { return packAction.matches(action) }
         return switch (kind, action) {
         case (.set(let mine), _): mine == action
-        case (.shortcut, .keys), (.command, .run), (.gesture, .gesture): true
+        case (.editor(let kind), _): kind.edits(action)
+        case (.gesture, .gesture): true
         default: false
         }
     }
@@ -692,6 +695,7 @@ struct ActionButton: View {
     static func tooltip(for action: ButtonAction, in app: String? = nil) -> String {
         var text = switch action {
         case .run(let command): "Runs: \(command)"
+        case .open(let spec): "Opens \(spec)"
         case .keys(let spec): "Presses \(Shortcut.display(spec) ?? spec)"
         default: ""
         }
