@@ -42,6 +42,12 @@ enum ConfigGoldenCorpus {
         ("err-buttons-applescript-blank", #"""
 {"buttons": {"back": {"applescript": " \n"}}}
 """#),
+        ("ok-buttons-menu-item", #"""
+{"buttons": {"back": {"menu": ["Format", "Font", "Bold"]}, "gesture": {"up": {"menu": ["Edit", "Find", "Find…"]}}}}
+"""#),
+        ("err-buttons-menu-one-title", #"""
+{"buttons": {"back": {"menu": ["Edit"]}}}
+"""#),
         ("ok-modifiers", #"""
 {"modifiers": {"shift": {"scroll": "none"}, "option": {"scroll": "slow"}, "control": {"scroll": {"down": "appExpose"}}},
  "apps": {"com.apple.Safari": {"modifiers": {"command": {"scroll": "tabs"}}}}}

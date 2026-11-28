@@ -23,8 +23,12 @@ final class ForegroundApp {
     private static let pointerMemory: Duration = .milliseconds(50)
 
     func frontmost() -> String? {
-        let pid = Self.frontProcessPID() ?? Self.windowOwner(at: nil)
-        return pid.flatMap { bundleIDs.bundleID(forPID: $0) }
+        frontmostPID().flatMap { bundleIDs.bundleID(forPID: $0) }
+    }
+
+    /// The frontmost app's process: the one whose menus the menu bar shows (Menu Item).
+    func frontmostPID() -> pid_t? {
+        Self.frontProcessPID() ?? Self.windowOwner(at: nil)
     }
 
     func underPointer() -> String? {
@@ -40,7 +44,7 @@ final class ForegroundApp {
     private typealias GetProcessPID = @convention(c) (UnsafePointer<ProcessSerialNumber>, UnsafeMutablePointer<pid_t>) -> Int32
     private static let frontProcess: (GetFrontProcess, GetProcessPID)? = {
         // SkyLight holds the window server's notion of the front process; GetProcessPID (HIServices,
-        // deprecated) turns its serial number into a pid. Neither is otherwise linked.
+        // deprecated) turns its serial number into a pid. Both are looked up by name.
         guard let skyLight = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY),
               let services = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY),
               let front = dlsym(skyLight, "_SLPSGetFrontProcess"),

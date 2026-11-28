@@ -105,7 +105,8 @@ import Testing
 
     @Test func noRetiredWordsInUIStrings() throws {
         let retired = ["Mouse default.", "Works as Normal", "(Gestures)", "Turn per action", "Threshold", "Fine-tune",
-                       "Select by Pressing", "Run Shell Command", "Run Command", "Click to record", "Classic wheel direction"]
+                       "Select by Pressing", "Run Shell Command", "Run Command", "Click to record", "Classic wheel direction",
+                       "Menu Command", "Select Menu", "Click Menu"]
         let controls = NamedButton.allCases.map(\.label) + ["the ", "Control "]
         #expect(Self.files.count > 10)
         for file in Self.files {

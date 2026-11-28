@@ -56,8 +56,8 @@ dotfiles.
   **double-click** and another for a **hold**. A button waits for a second click only if it has a
   double-click.
 - Mission Control, App Exposé, Spaces, back and forward, tabs, volume, media keys, Middle Click, a
-  shortcut, an AppleScript or shell command, one of your Shortcuts, a line of text typed for you, or opening an app,
-  file, folder or web address.
+  shortcut, an AppleScript or shell command, one of your Shortcuts, an item in the app's menus, a
+  line of text typed for you, or opening an app, file, folder or web address.
 - **Hold and Move:** hold the gesture button and move the mouse for four more actions.
 - **Hold and Scroll:** hold a button and turn the wheel to change the volume, zoom, switch tabs or
   move between Spaces. Letting go without scrolling is an ordinary click.

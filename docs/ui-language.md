@@ -133,6 +133,7 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | An AppleScript or shell command bound to a control | Run Script (sheet title; "Run Script…" in the picker); the sheet's segmented control is AppleScript \| Shell; an AppleScript's row reads "Run Script: tell application…", its first line cut with an ellipsis, and a shell command's row shows the command; captions say output isn't shown, and AppleScript's that macOS asks before a script controls another app | Run Command, Run Shell Command, Run AppleScript |
 | Opening an app, file, folder or web address | Open (sheet title; "Open…" in the picker); a row reads "Open: Notes", "Open: Downloads", "Open: example.com"; the sheet's button is Choose… | Launch, Open App, Open URL |
 | Running one of the person's Shortcuts | Run Shortcut (sheet title; "Run Shortcut…" in the picker); a row reads "Run Shortcut: Start Focus"; the sheet's pull-down is Choose, listing the Shortcuts by name; in sentences, "Shortcut" with a capital S means one from the Shortcuts app and a lowercase "shortcut" a keyboard shortcut | Run Workflow, Automation |
+| Choosing an item in the frontmost app's menus | Menu Item (sheet title; "Menu Item…" in the picker); a row reads "Menu Item: Bold", the item's own title; the field takes the menus and the item with > between them ("Format > Font > Bold"), and its caption says it chooses the item in the app you're using | Menu Command, Select Menu, Click Menu |
 | Typing text for the person | Insert Text (sheet title; "Insert Text…" in the picker); a row reads "Insert Text: Kind regards,…", its first line cut with an ellipsis; the text field's caption says line breaks are typed too | Type Text, Paste Text, Snippet, Macro |
 | Capturing a shortcut | Record Shortcut, then "Recording…" while it listens; "Enter as Text…" (a button, which then shows the text field) for typing | "Click to record", "Or enter it" |
 | Thumb wheel actions the other way round | Swap directions ("Swaps what turning left and right does."); an app's page shows it as "Swap directions" under Scrolling | Reverse direction (for actions), Reversed, Normal direction |
@@ -170,7 +171,7 @@ code says.
 |---|---|---|
 | Radial menu | Action Ring; positions Top, Top right … | Actions Ring, slice, pie menu |
 | Debounce | Ignore repeated clicks ("For a worn button that clicks twice.") | debounce, chatter |
-| New actions | Menu Item…, Sequence… (Add Step, Wait), Action Ring… | Type Text, Launch, Macro, Workflow |
+| New actions | Sequence… (Add Step, Wait), Action Ring… | Type Text, Launch, Macro, Workflow |
 | Receiver | Logi Bolt receiver, Unifying receiver; Pair a Mouse…, Unpair… | dongle, link |
 
 Picker actions use verbs and never "toggle" ("Mute or Unmute Microphone"). Captions state the cost

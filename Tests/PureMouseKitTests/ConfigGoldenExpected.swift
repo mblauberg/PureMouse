@@ -443,6 +443,73 @@ config: Config
 error: buttons.back.applescript: expected an AppleScript to run
 validate: buttons.back.applescript: expected an AppleScript to run
 
+### ok-buttons-menu-item
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: nil
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+  buttons: [3]
+    back: action
+      action: menuItem
+        menuItem: [3]
+          -: Format
+          -: Font
+          -: Bold
+    forward: action
+      action: navigateForward
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: menuItem
+          menuItem: [3]
+            -: Edit
+            -: Find
+            -: Find…
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [3]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: menuItem
+          menuItem: [3]
+            -: Edit
+            -: Find
+            -: Find…
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+    83: action
+      action: menuItem
+        menuItem: [3]
+          -: Format
+          -: Font
+          -: Bold
+    86: action
+      action: navigateForward
+  unknownButtons: [0]
+  apps: [0]
+  warnings: [0]
+
+### err-buttons-menu-one-title
+error: buttons.back.menu: expected a menu's title and then its item's, such as ["Edit", "Copy"], got 1 title
+validate: buttons.back.menu: expected a menu's title and then its item's, such as ["Edit", "Copy"], got 1 title
+
 ### ok-modifiers
 config: Config
   dpi: nil

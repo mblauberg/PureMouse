@@ -230,6 +230,12 @@ touches.
   `runMainLoop()` (a `CFRunLoop` on the main thread), never `dispatchMain()`: that drains the main
   queue off the main thread, and on macOS 26 and earlier `assumeIsolated` then traps (it crashed on
   SIGTERM, before restoring the mouse).
+- Nothing that waits on another app runs there. A `menu` action (`MenuItemPress`) asks the
+  frontmost app for its menu bar and titles through Accessibility, requests the app answers itself
+  and that wait six seconds by default, so the main actor only looks up the frontmost process (as
+  per-app settings do) and hands the walk to a serial queue of its own; each request there waits
+  at most a second (`MenuItemPress.timeout`), so a hung app ends the press, logged once. The
+  scripts, `open` and `runShortcut` are child processes that are not waited for.
 - Idle cost is zero CPU. The optional daily update check is run by the system's
   background-activity scheduler, not a timer of ours. The display link runs only while a scroll is
   gliding. The bounded exceptions are the permission poll, the adoption retries, the reapply
@@ -446,7 +452,8 @@ touches.
   at feature index 0x41, on a receiver slot or a Bluetooth mouse, routes to its feature.
 - A control is diverted only if one of its bindings can be performed (`Session.bound`,
   `Config.Binding.isPerformable`): device actions, `run`, `applescript`, `open`, `runShortcut` and `none` always can; an action that
-  posts events (click, key, typed text, swipe, scroll, media) needs Accessibility; a gesture needs one
+  posts events (click, key, typed text, swipe, scroll, media) needs Accessibility, and so does
+  `menu`, which posts none but reaches the app through Accessibility; a gesture needs one
   direction that can act. Without the permission such a button stays native instead of being taken
   and doing nothing, and the log says so once. The permission is read once per process, so a grant
   restarts the daemon (`Daemon.pollPermissions`) and its new sessions divert as normal.

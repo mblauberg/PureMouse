@@ -737,6 +737,7 @@ struct ActionButton: View {
                 .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
         case .open(let spec): "Opens \(spec)"
         case .runShortcut(let name): "Runs the Shortcut \u{201C}\(name)\u{201D}"
+        case .menuItem(let path): "Chooses \(MenuPath.text(path))"
         case .insertText(let text): "Types \u{201C}\(text.split(whereSeparator: { $0.isNewline }).joined(separator: " "))\u{201D}"
         case .keys(let spec): "Presses \(Shortcut.display(spec) ?? spec)"
         default: ""

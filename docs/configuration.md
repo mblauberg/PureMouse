@@ -426,8 +426,8 @@ and right. Existing directions are kept.
 `nextTab`, `previousTab`, `zoomIn`, `zoomOut`, `precisePointer`, `dragLock`, `none`,
 `{"keys": "cmd+shift+4"}`, `{"run": "open -a Safari"}`, `{"open": "com.apple.Notes"}`,
 `{"runShortcut": "Start Focus"}`, `{"text": "Kind regards,\nMatt"}`,
-`{"applescript": "tell application \"Music\" to playpause"}`, `{"haptic": "sharpStateChange"}`,
-`{"precisePointer": 400}`, `{"switchComputer": 2}`.
+`{"applescript": "tell application \"Music\" to playpause"}`, `{"menu": ["Format", "Font", "Bold"]}`,
+`{"haptic": "sharpStateChange"}`, `{"precisePointer": 400}`, `{"switchComputer": 2}`.
 
 `open` opens an app, a file or folder, or a web address, as Finder would, and does not wait. Its
 one string says which: one with `://` is a web address (`"https://example.com"`, or another app's
@@ -473,6 +473,23 @@ script controls another app (`tell application "Music"`), macOS asks whether Pur
 it; the answer is kept in System Settings › Privacy & Security › Automation, under PureMouse, and a
 refused script's log line ends "not allowed to control another app". Settings writes it from
 **Run Script…** in a button's action picker, with **AppleScript** chosen.
+
+`menu` chooses an item in the menu bar of the app you are using (the frontmost app), as if you
+had clicked it: its titles, from the top-level menu down to the item, as the menu bar shows them
+(`["Edit", "Find", "Find…"]`; the app's own menu is titled with its name, `["Safari", "Settings…"]`).
+It takes 2 to 5 titles, a menu and an item at least, each with something other than spaces in it
+and at most 200 characters; anything else, or one string in place of the list, is a config error
+naming the field (`buttons.back.menu`). A title matches whatever its case, without the spaces
+around it, and `...` matches the `…` menus use, but accents count. An item whose title changes
+(Show Sidebar and Hide Sidebar) has to be named as it reads at the time. It works wherever an
+action does, and, because it reaches the app through Accessibility, needs that permission, like a
+`keys` action: without it the button stays native. It is pressed in whichever app is frontmost
+when the button is pressed, so a binding for one app belongs in that app's entry (`apps.<id>`). If
+the app has no such item, or it is dimmed, or the app does not answer within a second, the log says
+so once, naming the title (`menu "Format > Font > Bold": no "Font" in "Format"`). Settings writes
+it from **Menu Item…** in a button's action picker, as one line with `>` between the titles
+(`Format > Font > Bold`; `->`, as App Shortcuts writes it, works too); a title with `>` in it can
+only be written in the file.
 
 `run` starts the command with `/bin/sh -c`, as you, and does not wait for it. Its output is
 discarded; a command that exits non-zero is logged once with its first 80 characters and its exit

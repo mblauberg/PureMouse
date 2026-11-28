@@ -45,6 +45,15 @@ the examples below call it `puremouse`.
   while a password field has focus (secure input). A few apps, remote desktops and games ignore
   typed text that arrives at once. Line breaks press Return and tabs press Tab, which an app may
   treat as send or next field.
+- **A `menu` (Menu Item) action does nothing:** it chooses the item in whichever app is in front
+  when the button is pressed, so it is best set in that app's entry. The log says which title it
+  stopped at: `menu "Format > Font > Bold": no "Font" in "Format"` when that menu has no such title
+  (check the spelling and that the app shows it now; an item such as Show Sidebar may read Hide
+  Sidebar), `"Bold" is disabled` when the item is dimmed, and `the app did not answer` when the app
+  was busy for more than a second. Case and the spaces around a title do not matter, and `...`
+  matches `…`. It needs Accessibility, and without it the button stays native; a line ending
+  "Accessibility not allowed" means the permission was turned off after PureMouse started. A few
+  apps build a menu only as it opens, and their items cannot be found until then.
 - **A setting has no effect:** check the menu for a config error. A file that does not load leaves
   the previous settings in effect, and the error names the field.
 
@@ -77,6 +86,9 @@ and restarts itself once a grant arrives. It checks only for a permission it nee
 Monitoring only with a Bluetooth mouse), and for ten minutes at a time: after it starts, the Mac
 wakes, the config changes or something is changed from the menu bar app. If a grant goes unnoticed,
 any of those picks it up.
+
+A `menu` action uses Accessibility, the permission PureMouse already asks for, to reach the front
+app's menu bar; it asks for nothing more.
 
 An `applescript` action that controls another app needs Automation, which macOS asks for the
 first time the script runs and lists under PureMouse in Privacy & Security › Automation. It is
