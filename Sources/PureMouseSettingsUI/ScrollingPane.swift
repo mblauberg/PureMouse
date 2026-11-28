@@ -319,20 +319,24 @@ private struct ScrollingAdvancedSheet: View {
         let value = ModifierKeyChoice.value(key, in: model.config, scope: scope)
         let standing = model.standing(of: ModifierKeyChoice.paths(key), in: target)
         let note = standing.note
+        let shown = value == ModifierKeyChoice.customValue ? "Custom" : ModifierKeyChoice.label(value)
         return LabeledContent {
-            Picker(title, selection: Binding(get: { value }, set: { new in
-                model.update(in: target) { ModifierKeyChoice.choose(new, for: key, in: &$0, scope: scope) }
-            })) {
-                ForEach(ModifierKeyChoice.values, id: \.self) { Text(ModifierKeyChoice.label($0)).tag($0) }
-                if value == ModifierKeyChoice.customValue {
-                    Text("Custom").tag(ModifierKeyChoice.customValue)
+            // The house pop-up, as the thumb wheel's Action: a bare `Picker` draws the stepper-style
+            // control and speaks its title twice beside the label ("Shift, Shift").
+            PopUpMenu(text: shown) {
+                Picker(title, selection: Binding(get: { value }, set: { new in
+                    model.update(in: target) { ModifierKeyChoice.choose(new, for: key, in: &$0, scope: scope) }
+                })) {
+                    ForEach(ModifierKeyChoice.values, id: \.self) { Text(ModifierKeyChoice.label($0)).tag($0) }
+                    if value == ModifierKeyChoice.customValue {
+                        Text("Custom").tag(ModifierKeyChoice.customValue)
+                    }
                 }
+                .pickerStyle(.inline)
+                .labelsHidden()
             }
-            .labelsHidden()
-            .fixedSize()
             .accessibilityLabel(title)
-            .accessibilityValue(standing.spoken(value == ModifierKeyChoice.customValue
-                ? "Custom" : ModifierKeyChoice.label(value)))
+            .accessibilityValue(standing.spoken(shown))
         } label: {
             RowLabel(title, availability: availability, note: note)
         }
