@@ -155,7 +155,7 @@ struct ShortcutSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
 
     @State private var recorder = ShortcutRecorder()
     @State private var typed = ""
@@ -473,7 +473,7 @@ struct ScriptSheet: View {
 
     let request: SheetRequest
     let save: (ButtonAction) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
     @State private var language = Language.appleScript
     @State private var source = ""
 
@@ -556,7 +556,7 @@ struct MenuItemSheet: View {
 
     let request: SheetRequest
     let save: ([String]) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
     @State private var text = ""
 
     /// The titles Save writes for `text`: the opened binding's own while the line still reads as it
@@ -631,7 +631,7 @@ struct OpenSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
     @State private var spec = ""
 
     private var trimmed: String { spec.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -712,7 +712,7 @@ struct RunShortcutSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
     @State private var name = ""
     /// The person's Shortcuts; nil until `shortcuts list` answers.
     @State private var library: [String]?
@@ -792,7 +792,7 @@ struct InsertTextSheet: View {
 
     let request: SheetRequest
     let save: (String) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
     @State private var text = ""
 
     /// Whether `text` can be saved: something to type, within the cap Kit enforces.
@@ -867,7 +867,7 @@ struct SequenceSheet: View {
 
     let request: SheetRequest
     let save: (ButtonAction) -> Void
-    private var dismiss = CloseEditor()
+    var dismiss = CloseEditor()  // internal: a private one makes the memberwise init private
     @Environment(AppModel.self) private var model
     @State private var steps: [SequenceStep] = []
     @State private var name = ""
