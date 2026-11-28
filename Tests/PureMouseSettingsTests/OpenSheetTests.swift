@@ -8,8 +8,8 @@ import Testing
 @Test func openFollowsTheRunScriptEntry() {
     let entries = PickerEntry.all(allowsDefault: true, allowsGesture: true)
     let custom = entries.filter { $0.group == "Custom" }
-    #expect(custom.map(\.id) == ["keys", "applescript", "open", "runShortcut", "menu", "text"])
-    #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Script…", "Open…", "Run Shortcut…", "Menu Item…", "Insert Text…"])
+    #expect(custom.map(\.id) == ["keys", "applescript", "open", "runShortcut", "menu", "text", "sequence"])
+    #expect(custom.map(\.label) == ["Keyboard Shortcut…", "Run Script…", "Open…", "Run Shortcut…", "Menu Item…", "Insert Text…", "Sequence…"])
     let open = custom.first { $0.id == "open" }
     #expect(open?.kind == .editor(.open))
     #expect(open?.matches(.open("com.apple.Notes")) == true)

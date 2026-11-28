@@ -5,11 +5,12 @@ import Testing
 
 // Insert Text… (#162): its picker entry, the editor it opens, and when it can be saved.
 
-@Test func insertTextIsTheLastCustomEntry() {
+@Test func insertTextFollowsTheMenuItemEntry() {
     let custom = PickerEntry.all(allowsDefault: true, allowsGesture: true).filter { $0.group == "Custom" }
-    let entry = custom.last
-    #expect(entry?.id == "text" && entry?.label == "Insert Text…")
-    #expect(custom.dropLast().last?.id == "menu")
+    let index = custom.firstIndex { $0.id == "text" }
+    let entry = index.map { custom[$0] }
+    #expect(entry?.label == "Insert Text…")
+    #expect(index.map { custom[$0 - 1].id } == "menu")
     #expect(entry?.kind == .editor(.insertText))
     #expect(entry?.matches(.insertText("Kind regards,\nMatt")) == true)
     #expect(entry?.matches(.runShortcut("Start Focus")) == false)
