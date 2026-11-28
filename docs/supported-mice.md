@@ -16,9 +16,10 @@ What each mouse reports, and so what PureMouse turns on for it:
 | Mouse | What PureMouse uses | Where the feature list comes from |
 |---|---|---|
 | MX Master 3S | Buttons, gestures, DPI, both wheels, SmartShift and battery | Tested on the mouse: it is the development mouse. Also a raw capture (OpenLogi) |
-| MX Master 3 / 3 for Business | The same, including older firmware's battery reporting | The family's usual features |
+| MX Master 3 / 3 for Business | The same, including older firmware's battery reporting | A raw capture of the MX Master 3 (OpenLogi); the 3 for Business has the family's usual features |
+| MX Master 2S | Buttons, DPI, smooth scrolling, SmartShift and battery | A raw capture (OpenLogi) |
 | MX Master 4 | The same, plus haptic feedback as an action | A raw capture (OpenLogi) |
-| MX Anywhere 3 / 3S | Buttons, DPI, smooth scrolling, SmartShift and battery | The family's usual features; the 3S's SmartShift replies from OpenLogi |
+| MX Anywhere 3 / 3S | Buttons, DPI, smooth scrolling, SmartShift and battery | A raw capture of the 3S (OpenLogi); the 3 has the family's usual features |
 | MX Vertical / Lift | Buttons, DPI and battery | The family's usual features |
 | Signature Plus M750 | Buttons, DPI, smooth scrolling on its notched wheel and battery | A user's `puremouse probe` output ([#1](https://github.com/mblauberg/PureMouse/issues/1)) |
 | MX Ergo | Buttons, smooth scrolling on its notched wheel and battery; no DPI control | A raw capture (OpenLogi) |

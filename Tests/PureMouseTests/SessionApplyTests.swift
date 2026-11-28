@@ -150,10 +150,13 @@ struct SessionApplyTests {
 
     /// `puremouse probe` output read back by `FakeDevice.probe` rebuilds every fixture, which is
     /// the contract the fixtures rely on.
-    @Test(arguments: ["3S", "Master 4", "Ergo", "G305", "Superstrike", "M750"])
+    @Test(arguments: ["3S", "Master 3", "Master 2S", "Anywhere 3S", "Master 4", "Ergo", "G305", "Superstrike", "M750"])
     func probeDumpRoundTripsFixtureState(_ name: String) async {
         let fake: FakeDevice = switch name {
         case "3S": .mxMaster3S
+        case "Master 3": .mxMaster3
+        case "Master 2S": .mxMaster2S
+        case "Anywhere 3S": .mxAnywhere3S
         case "Master 4": .mxMaster4
         case "Ergo": .mxErgo
         case "G305": .g305

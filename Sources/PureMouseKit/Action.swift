@@ -1,7 +1,7 @@
 import Foundation
 
 /// Something a button or gesture direction does. In config JSON an action is either a name
-/// (`"missionControl"`) or an object with keys, run, open or haptic.
+/// (`"missionControl"`) or an object with keys, run, open, runShortcut or haptic.
 /// Data only: the daemon performs actions (`SystemActions`).
 public enum Action: Equatable, Decodable, Sendable {
     case none
@@ -38,6 +38,8 @@ public enum Action: Equatable, Decodable, Sendable {
     case run(String)
     /// Opens an app, a file or folder, or a web address, as Finder would (`OpenTarget`).
     case open(OpenTarget)
+    /// Runs one of the person's Shortcuts by its name, as the Shortcuts app shows it.
+    case runShortcut(String)
     /// Slows the pointer while its button is held: the live DPI drops to `dpi` (snapped to the
     /// mouse's steps), or to half the speed in effect when nil, and returns when the button is let
     /// go. Handled by the device session; only a click or a hold can be one (`isWhileHeld`).
@@ -72,6 +74,7 @@ public enum Action: Equatable, Decodable, Sendable {
         case .keys: "keys"
         case .run: "run"
         case .open: "open"
+        case .runShortcut: "runShortcut"
         case .haptic: "haptic"
         default: Self.named.first { $0.value == self }?.key ?? "\(self)"
         }
@@ -109,13 +112,20 @@ public enum Action: Equatable, Decodable, Sendable {
                     debugDescription: "expected a bundle ID (com.apple.Notes), a path (~/Documents) or a web address (https://…)")
             }
             self = .open(target)
+        } else if let name = try c.decodeIfPresent(String.self, forKey: AnyKey("runShortcut")) {
+            // Kept as written: Shortcuts matches the name exactly.
+            guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw DecodingError.dataCorruptedError(forKey: AnyKey("runShortcut"), in: c,
+                    debugDescription: "expected a Shortcut's name, as the Shortcuts app shows it")
+            }
+            self = .runShortcut(name)
         } else if let waveform = try c.decodeIfPresent(HapticWaveform.self, forKey: AnyKey("haptic")) {
             self = .haptic(waveform)
         } else if let dpi = try c.decodeIfPresent(Int.self, forKey: AnyKey("precisePointer"), in: Config.dpiRange) {
             self = .precisePointer(dpi: dpi)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"haptic\": ...} or {\"precisePointer\": ...}"))
+                debugDescription: "expected an action name, {\"keys\": ...}, {\"run\": ...}, {\"open\": ...}, {\"runShortcut\": ...}, {\"haptic\": ...} or {\"precisePointer\": ...}"))
         }
     }
 }

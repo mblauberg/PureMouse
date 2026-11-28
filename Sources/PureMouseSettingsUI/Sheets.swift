@@ -50,7 +50,7 @@ struct SheetRequest: Identifiable {
     /// An action with an editor of its own, in the picker's Custom section in this order. A new
     /// one is a case here, its editor in `ActionEditor`, and its `ButtonAction`.
     enum Kind: CaseIterable {
-        case shortcut, command, open
+        case shortcut, command, open, runShortcut
 
         /// The picker entry's id, which is also the action's config key.
         var entryID: String {
@@ -58,6 +58,7 @@ struct SheetRequest: Identifiable {
             case .shortcut: "keys"
             case .command: "run"
             case .open: "open"
+            case .runShortcut: "runShortcut"
             }
         }
 
@@ -66,6 +67,7 @@ struct SheetRequest: Identifiable {
             case .shortcut: "Keyboard Shortcut…"
             case .command: "Run Command…"
             case .open: OpenSheet.title + "…"
+            case .runShortcut: RunShortcutSheet.title + "…"
             }
         }
 
@@ -74,6 +76,7 @@ struct SheetRequest: Identifiable {
             case .shortcut: "keyboard"
             case .command: "terminal"
             case .open: "arrow.up.forward.app"
+            case .runShortcut: "square.2.layers.3d"
             }
         }
 
@@ -83,7 +86,8 @@ struct SheetRequest: Identifiable {
         /// What the editor starts from: `action`'s own value when it is this kind's, else nothing.
         func value(of action: ButtonAction) -> String? {
             switch (self, action) {
-            case (.shortcut, .keys(let spec)), (.command, .run(let spec)), (.open, .open(let spec)): spec
+            case (.shortcut, .keys(let spec)), (.command, .run(let spec)), (.open, .open(let spec)),
+                 (.runShortcut, .runShortcut(let spec)): spec
             default: nil
             }
         }
@@ -491,5 +495,86 @@ struct OpenSheet: View {
     static func spec(for url: URL) -> String {
         if url.pathExtension == "app", let id = Bundle(url: url)?.bundleIdentifier, OpenTarget(id) != nil { return id }
         return Format.tildePath(url.path)
+    }
+}
+
+/// Edits which Shortcut a Run Shortcut action runs. Choose lists the person's Shortcuts
+/// (`ShortcutsLibrary`), read when the sheet opens; a name can also be typed.
+struct RunShortcutSheet: View {
+    static let title = "Run Shortcut"
+    static let prompt = "Shortcut name"
+    static let caption = "Runs the Shortcut with this name, as the Shortcuts app shows it."
+    static let missing = "None of your Shortcuts has this name."
+
+    let request: SheetRequest
+    let save: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    /// The person's Shortcuts; nil until `shortcuts list` answers.
+    @State private var library: [String]?
+
+    private var isValid: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Self.title).font(.headline)
+                Text(request.target.subtitle).foregroundStyle(.secondary)
+            }
+            HStack {
+                TextField(Self.prompt, text: $name)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("Shortcut name")
+                Menu("Choose") {
+                    if let library, !library.isEmpty {
+                        ForEach(library, id: \.self) { shortcut in
+                            Button(shortcut) { name = shortcut }
+                        }
+                    } else {
+                        Text(library == nil ? "Loading…" : "No Shortcuts")
+                    }
+                }
+                .fixedSize()
+                .accessibilityLabel("Choose a Shortcut")
+            }
+            if Self.isMissing(name, from: library) {
+                Label {
+                    Text(Self.missing)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(Self.caption)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(name)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(!isValid)
+            }
+        }
+        .padding(20)
+        .frame(width: 400)
+        .onAppear { name = request.initial }
+        .task { library = await ShortcutsLibrary.names() }
+    }
+
+    /// Whether to warn that `name` is not one of the person's Shortcuts. Not before the list has
+    /// loaded, nor when it came back empty (the tool missing or failing), so a typed name can
+    /// still be saved for a Shortcut that is yet to sync.
+    static func isMissing(_ name: String, from library: [String]?) -> Bool {
+        guard let library, !library.isEmpty, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return false
+        }
+        return !library.contains(name)
     }
 }

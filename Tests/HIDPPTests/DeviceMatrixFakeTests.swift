@@ -160,6 +160,31 @@ import Testing
         #expect(FakeDevice.mxMaster4.control(0x01A0) != nil)
     }
 
+    @Test func theOpenLogiMXCapturesReportTheirOwnFeatures() {
+        let anywhere = FakeDevice.mxAnywhere3S
+        #expect(anywhere.transport.productID == 0xB037 && anywhere.kind == 3)
+        #expect(Set(anywhere.features.values).isSuperset(of: [0x1B04, 0x1004, 0x2111, 0x2121, 0x2201]))
+        #expect(Set(anywhere.features.values).isDisjoint(with: [0x2110, 0x2130, 0x2150, 0x1000]))
+        #expect(anywhere.control(0x00C3) == nil && anywhere.control(0x00C4) != nil)
+
+        let master3 = FakeDevice.mxMaster3
+        #expect(master3.transport.productID == 0xB023 && master3.kind == 3)
+        #expect(Set(master3.features.values).isSuperset(of: [0x1B04, 0x1000, 0x2110, 0x2121, 0x2150, 0x2201]))
+        #expect(Set(master3.features.values).isDisjoint(with: [0x1004, 0x2111, 0x2130]))
+        #expect(master3.control(0x00C3) != nil)
+
+        let master2S = FakeDevice.mxMaster2S
+        #expect(master2S.transport.productID == 0x4069 && master2S.kind == 3)
+        #expect(Set(master2S.features.values).isSuperset(of: [0x1B04, 0x1000, 0x2110, 0x2121, 0x2201]))
+        #expect(Set(master2S.features.values).isDisjoint(with: [0x1004, 0x2111, 0x2130, 0x2150]))
+
+        for fake in [anywhere, master3, master2S] {
+            // Native reporting, and none of the controls can be diverted for good.
+            #expect(fake.controls.allSatisfy { !$0.diverted && !$0.persistent })
+            #expect(fake.control(0x0050) != nil && fake.control(0x0051) != nil)
+        }
+    }
+
     @Test func theErgoControlsCanBeDivertedPersistentlyButOnlyTheTemporaryBitIsUsed() async throws {
         let fake = FakeDevice.mxErgo
         let controls = fake.controls.filter { $0.info[4] & 0x40 != 0 }

@@ -15,6 +15,8 @@ public enum ButtonAction: Equatable, Sendable {
     case run(String)
     /// What `{"open": …}` opens, as written: an app's bundle ID, a path or a web address.
     case open(String)
+    /// The name of the Shortcut `{"runShortcut": …}` runs, as written.
+    case runShortcut(String)
     case haptic(String)
     case gesture
     /// Hold and Scroll (`scroll` in a table): a named value (`spaces`, `sideways` …) or `custom` for
@@ -35,6 +37,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .run(command)
             } else if let spec = object["open"] as? String {
                 self = .open(spec)
+            } else if let name = object["runShortcut"] as? String {
+                self = .runShortcut(name)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
             } else if object["precisePointer"] != nil {
@@ -62,6 +66,7 @@ public enum ButtonAction: Equatable, Sendable {
         case .keys(let spec): Shortcut.display(spec) ?? spec
         case .run(let command): command.isEmpty ? "Run Command" : command
         case .open(let spec): Self.openLabel(spec)
+        case .runShortcut(let name): name.isEmpty ? "Run Shortcut" : "Run Shortcut: \(name)"
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .gesture: "Hold and Move"
         case .holdAndScroll(let name): "Hold and Scroll: \(Self.holdAndScrollLabel(name))"

@@ -21,6 +21,7 @@ private struct ActionEditor: View {
         case .shortcut: ShortcutSheet(request: request) { save(.keys($0), request.target) }
         case .command: CommandSheet(request: request) { save(.run($0), request.target) }
         case .open: OpenSheet(request: request) { save(.open($0), request.target) }
+        case .runShortcut: RunShortcutSheet(request: request) { save(.runShortcut($0), request.target) }
         }
     }
 }

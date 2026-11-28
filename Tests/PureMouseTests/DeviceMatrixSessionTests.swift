@@ -22,6 +22,9 @@ struct DeviceMatrixSessionTests {
         @MainActor var fake: FakeDevice {
             switch name {
             case "MX Master 3S": .mxMaster3S
+            case "MX Master 3": .mxMaster3
+            case "MX Master 2S": .mxMaster2S
+            case "MX Anywhere 3S": .mxAnywhere3S
             case "MX Master 4": .mxMaster4
             case "MX Ergo": .mxErgo
             case "G305": .g305
@@ -32,6 +35,9 @@ struct DeviceMatrixSessionTests {
 
     nonisolated static let mice = [
         Mouse(name: "MX Master 3S", dpiWrites: (1, 0), wheel: 0x2121),
+        Mouse(name: "MX Master 3", dpiWrites: (1, 0), wheel: 0x2121),
+        Mouse(name: "MX Master 2S", dpiWrites: (1, 0), wheel: 0x2121),
+        Mouse(name: "MX Anywhere 3S", dpiWrites: (1, 0), wheel: 0x2121),
         Mouse(name: "MX Master 4", dpiWrites: (1, 0), wheel: 0x2121),
         Mouse(name: "MX Ergo", dpiWrites: (0, 0), wheel: 0x2130),
         Mouse(name: "G305", dpiWrites: (1, 0), wheel: nil),
