@@ -20,6 +20,10 @@ you touch (see [Where things are](#where-things-are)).
 - Branch off `main`, one change per pull request, and fill in
   [the template](.github/pull_request_template.md), including Agent evidence. Merging needs the
   `test` check, which the `main` ruleset requires.
+- Look at every change to the UI or the console before it merges: the `UI` workflow uploads
+  Settings captures (light and dark), the accessibility dump and `puremouse --help` as `ui-<sha>`
+  ([development.md, CI](docs/development.md#ci)). A new screen or state gets a matrix row or a
+  `scripts/fixtures` config so the captures show it.
 - A change that alters behaviour updates the doc that owns it in the same pull request:
   `docs/configuration.md`'s field tables for config, the UI pages for UI, and the ADR when a
   decision changes (amend the record; [ADR index](docs/adr/README.md)).

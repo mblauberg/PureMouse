@@ -1,0 +1,78 @@
+name: UI
+
+# Captures of Settings, light and dark, and its accessibility dump, from scripts/ui-matrix.sh on a
+# hosted Mac, uploaded as an artefact to look at before a pull request that changes the UI merges.
+# Not required by the `main` ruleset: a finding shows here as a failure to read, not a gate.
+on:
+  pull_request:
+    paths:
+      - 'Sources/PureMouseSettings/**'
+      - 'Sources/PureMouseSettingsUI/**'
+      - 'Sources/PureMouseAppSupport/**'
+      - 'Sources/PureMouseMenu/**'
+      - 'Sources/puremouse/main.swift'
+      - 'scripts/ui-matrix.sh'
+      - 'scripts/fixtures/**'
+      - '.github/workflows/ui.yml'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'A matrix row or fixture (scripts/ui-matrix.sh --only)'
+        default: one-mouse
+      config:
+        description: 'A config file each run starts from, such as scripts/fixtures/buttons-triggers.json (empty: {})'
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  captures:
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: swift build
+      # The command line's own output, for a change to its usage or messages.
+      - name: Console
+        run: |
+          mkdir -p "$RUNNER_TEMP/ui"
+          code=0
+          .build/debug/puremouse --help > "$RUNNER_TEMP/ui/puremouse-usage.txt" 2>&1 || code=$?
+          test "$code" -eq 64
+      # A pull request: every screen with one mouse, from an empty config and then from each config
+      # in scripts/fixtures (which show the rows a set config reveals). A dispatch: what it names.
+      - name: Matrix
+        env:
+          ONLY: ${{ inputs.only }}
+          CONFIG: ${{ inputs.config }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          rc=0
+          if [[ $EVENT == workflow_dispatch ]]; then
+            args=(--out "$RUNNER_TEMP/ui/matrix" --only "${ONLY:-one-mouse}")
+            [[ -n $CONFIG ]] && args+=(--config "$CONFIG")
+            scripts/ui-matrix.sh "${args[@]}" || rc=$?
+          else
+            scripts/ui-matrix.sh --out "$RUNNER_TEMP/ui/default" --only one-mouse || rc=$?
+            for config in scripts/fixtures/*.json; do
+              scripts/ui-matrix.sh --out "$RUNNER_TEMP/ui/${config:t:r}" --only one-mouse --config "$config" || rc=$?
+            done
+          fi
+          exit $rc
+        shell: zsh {0}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-${{ github.sha }}
+          path: ${{ runner.temp }}/ui/
+          retention-days: 7
+          if-no-files-found: error

@@ -12,13 +12,15 @@
 # `sleep` that the script starts and kills. No live config, installed agent or running daemon is
 # touched.
 #
-#   scripts/ui-matrix.sh [--binary PATH] [--out DIR] [--only NAME] [--timeout SECONDS]
+#   scripts/ui-matrix.sh [--binary PATH] [--out DIR] [--only NAME] [--config FILE] [--timeout SECONDS]
 #
 #   --binary   the PureMouseSettings debug build (default .build/debug/PureMouseSettings)
 #   --out      a new or empty folder for the captures, logs and summary.txt (default: a new folder
 #              under $TMPDIR, named with the time)
 #   --only     a matrix row or a fixture, by name: that row with every fixture, or that fixture with
 #              every row
+#   --config   a config file each run starts from (copied afresh before every run), instead of {}:
+#              for a screen that only shows once something is set, such as scripts/fixtures/*.json
 #   --timeout  seconds a run may take before it is killed and reported as hung (default 120)
 #
 # Output, per row and fixture: <row>.<fixture>.ax.txt (the dump); for the rows that take captures,
@@ -74,7 +76,7 @@ fixtures=(one-mouse two-mice no-mouse paused off)
 capture_delay=4
 
 usage() {
-    print -u2 -- "usage: scripts/ui-matrix.sh [--binary PATH] [--out DIR] [--only NAME] [--timeout SECONDS]"
+    print -u2 -- "usage: scripts/ui-matrix.sh [--binary PATH] [--out DIR] [--only NAME] [--config FILE] [--timeout SECONDS]"
     exit 2
 }
 
@@ -97,15 +99,17 @@ physical() {
 binary=$root/.build/debug/PureMouseSettings
 out=
 only=
+config=
 limit=120
 while (( $# )); do
     case $1 in
-        --binary|--out|--only|--timeout)
+        --binary|--out|--only|--config|--timeout)
             (( $# >= 2 )) || fail_usage "$1 needs a value"
             case $1 in
                 --binary)  binary=$2 ;;
                 --out)     out=$2 ;;
                 --only)    only=$2 ;;
+                --config)  config=$2 ;;
                 --timeout) limit=$2 ;;
             esac
             shift 2
@@ -129,6 +133,11 @@ if [[ -n $only ]]; then
     else
         fail_usage "--only: no matrix row or fixture called '$only'"
     fi
+fi
+
+if [[ -n $config ]]; then
+    [[ -f $config && -r $config ]] || fail_usage "--config: no readable file at $config"
+    config=${config:A}
 fi
 
 binary=${binary:A}
@@ -207,11 +216,12 @@ write_status() {
 JSON
 }
 
-# prepare <fixture>: an empty sandbox with the default config and the fixture's status.json.
+# prepare <fixture>: an empty sandbox with the default config (or a fresh copy of --config) and the
+# fixture's status.json.
 prepare() {
     rm -rf -- $S/home $S/companion
     mkdir -p -- $S/home/.config/puremouse $S/home/Library/Preferences $S/companion
-    print -r -- '{}' > "$cfg"
+    if [[ -n $config ]]; then cp -- "$config" "$cfg"; else print -r -- '{}' > "$cfg"; fi
     write_status "$1"
 }
 
