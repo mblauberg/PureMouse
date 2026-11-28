@@ -33,9 +33,10 @@ struct SessionEnvironment {
     var appUnderPointer: @MainActor () -> String? = { ForegroundApp.shared.underPointer() }
     /// The modifier key held alone, read at each turn of the main wheel (`ModifierKeys`).
     var heldModifier: @MainActor () -> Config.Modifiers.Key? = { ModifierKeys.held() }
-    /// Arms a one-shot deadline for one press, a hold or a double-click wait (`Session.press`),
-    /// and returns its handle; the press's release or the drop of every press cancels it, so none
-    /// is armed while no button is down or waiting. A test supplies a clock it turns by hand.
+    /// Arms a one-shot deadline for one press, a hold or a double-click wait (`Session.press`), or
+    /// for one wait of a running sequence (`Session.startSequence`), and returns its handle; the
+    /// press's release, the run's end or the drop of every press cancels it, so none is armed while
+    /// no button is down or waiting and no sequence runs. A test supplies a clock it turns by hand.
     var deadline: @MainActor (Duration, @escaping @MainActor () -> Void) -> Deadline = { delay, fire in
         let task = Task { @MainActor in
             do {

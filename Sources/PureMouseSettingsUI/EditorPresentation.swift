@@ -11,8 +11,9 @@ extension View {
     }
 }
 
-/// The editor a request names, saving what it records as the target's action.
-private struct ActionEditor: View {
+/// The editor a request names, saving what it records as the target's action: a sheet of its own,
+/// or the content of the Sequence sheet while a step is edited (`SequenceSheet`).
+struct ActionEditor: View {
     let request: SheetRequest
     let save: (ButtonAction, BindingTarget) -> Void
 
@@ -24,6 +25,7 @@ private struct ActionEditor: View {
         case .runShortcut: RunShortcutSheet(request: request) { save(.runShortcut($0), request.target) }
         case .menuItem: MenuItemSheet(request: request) { save(.menuItem($0), request.target) }
         case .insertText: InsertTextSheet(request: request) { save(.insertText($0), request.target) }
+        case .sequence: SequenceSheet(request: request) { save($0, request.target) }
         }
     }
 }

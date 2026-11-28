@@ -48,6 +48,12 @@ enum ConfigGoldenCorpus {
         ("err-buttons-menu-one-title", #"""
 {"buttons": {"back": {"menu": ["Edit"]}}}
 """#),
+        ("ok-buttons-sequence", #"""
+{"buttons": {"back": {"sequence": ["mute", {"wait": 200}, {"open": "com.apple.Notes"}], "label": "Notes"}}}
+"""#),
+        ("err-buttons-sequence-switch-not-last", #"""
+{"buttons": {"back": {"sequence": [{"switchComputer": 2}, {"wait": 100}]}}}
+"""#),
         ("ok-modifiers", #"""
 {"modifiers": {"shift": {"scroll": "none"}, "option": {"scroll": "slow"}, "control": {"scroll": {"down": "appExpose"}}},
  "apps": {"com.apple.Safari": {"modifiers": {"command": {"scroll": "tabs"}}}}}

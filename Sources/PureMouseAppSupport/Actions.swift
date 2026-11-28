@@ -24,6 +24,9 @@ public enum ButtonAction: Equatable, Sendable {
     case appleScript(String)
     /// The titles `{"menu": […]}` chooses, top-level menu first, as written: Menu Item.
     case menuItem([String])
+    /// `{"sequence": […], "label": …}`: the steps in order, as written, and the name its row shows
+    /// in place of "Sequence: 3 steps" (nil for none): Sequence.
+    case sequence([SequenceStep], label: String?)
     case haptic(String)
     /// `{"switchComputer": N}`: the Easy-Switch computer, 1–3 (`Action.computerRange`).
     case switchComputer(Int)
@@ -54,6 +57,8 @@ public enum ButtonAction: Equatable, Sendable {
                 self = .appleScript(source)
             } else if let path = object["menu"] as? [String] {
                 self = .menuItem(path)
+            } else if let steps = object["sequence"] as? [Any] {
+                self = .sequence(steps.map(SequenceStep.init(json:)), label: object["label"] as? String)
             } else if let waveform = object["haptic"] as? String {
                 self = .haptic(waveform)
             } else if let computer = object["switchComputer"] as? Int {
@@ -87,6 +92,7 @@ public enum ButtonAction: Equatable, Sendable {
         case .insertText(let text): Self.insertTextLabel(text)
         case .appleScript(let source): Self.firstLineLabel(source, of: Self.runScript)
         case .menuItem(let path): Self.menuItemLabel(path)
+        case .sequence(let steps, let label): Self.sequenceLabel(steps, label: label)
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .switchComputer(let computer): Self.switchComputerLabel(computer)
         case .gesture: "Hold and Move"
@@ -179,10 +185,61 @@ public enum ButtonAction: Equatable, Sendable {
         return "\(menuItem): \(shown)"
     }
 
+    /// Sequence's name (docs/ui-language.md).
+    static let sequence = "Sequence"
+
+    /// "Sequence: 3 steps" for a row, or its label, trimmed, when it has one.
+    static func sequenceLabel(_ steps: [SequenceStep], label: String?) -> String {
+        if let label = label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty { return label }
+        return "\(sequence): \(steps.count) step\(steps.count == 1 ? "" : "s")"
+    }
+
     /// The label as VoiceOver says it: a shortcut in words ("Shift Command 4"), not glyphs.
     public var spokenLabel: String {
         if case .keys(let spec) = self { return Shortcut.spoken(spec) }
         return label
+    }
+}
+
+/// One step of a Sequence: an action, or a wait in milliseconds (`{"wait": 200}`), as written.
+public enum SequenceStep: Equatable, Sendable {
+    case action(ButtonAction)
+    case wait(Int)
+
+    public init(json: Any?) {
+        if let object = json as? [String: Any], let ms = object["wait"] as? Int {
+            self = .wait(ms)
+        } else {
+            self = .action(ButtonAction(json: json))
+        }
+    }
+
+    /// The config JSON for the step, as `bind` writes it in the list.
+    public var json: Any {
+        switch self {
+        case .action(let action): action.json
+        case .wait(let ms): ["wait": ms]
+        }
+    }
+
+    /// "Wait 0.2 s", or the action's label.
+    public var label: String {
+        switch self {
+        case .action(let action): action.label
+        case .wait(let ms): Self.waitLabel(ms)
+        }
+    }
+
+    /// "Wait 0.2 s": seconds, as a person reads a short pause (docs/ui-language.md).
+    public static func waitLabel(_ ms: Int) -> String { "Wait \(seconds(ms)) s" }
+
+    /// `ms` in seconds without trailing zeros: 0, 0.05, 0.2, 1, 1.5.
+    public static func seconds(_ ms: Int) -> String {
+        let whole = ms / 1000, rest = ms % 1000
+        guard rest != 0 else { return "\(whole)" }
+        var fraction = String(rest + 1000).dropFirst()  // three digits, leading zeros kept
+        while fraction.hasSuffix("0") { fraction = fraction.dropLast() }
+        return "\(whole).\(fraction)"
     }
 }
 

@@ -129,7 +129,7 @@ extension Session {
             // setting and `inverted` (scrolling only), and follow the scope's `reversed`.
             let units = thumbSettings.reversed ? -event.rotation : event.rotation
             let steps = thumbStepper.add(units, at: now)
-            for _ in 0..<abs(steps) { perform(steps > 0 ? left : right) }
+            for _ in 0..<abs(steps) { perform(steps > 0 ? left : right, from: .thumbWheel) }
         }
     }
 
@@ -184,7 +184,7 @@ extension Session {
             waiting.deadline?.cancel()
             presses[cid] = Press(plan: waiting.plan, stage: .done)
             Log.debug("\(name): double-click")
-            if let action = waiting.plan.doubleClick { perform(action) }
+            if let action = waiting.plan.doubleClick { perform(action, from: .button(cid)) }
             return
         }
         // Another control's lone click is not kept waiting behind this press.
@@ -218,7 +218,7 @@ extension Session {
         case nil: performNative(cid)
         case .middleClick?: held.pressMiddle(cid)  // held until release, so it can drag
         case .precisePointer(let dpi)?: startPrecise(cid, dpi: dpi)
-        case let action?: perform(action)
+        case let action?: perform(action, from: .button(cid))
         }
     }
 
@@ -239,7 +239,7 @@ extension Session {
     private func performNative(_ cid: UInt16) {
         switch Config.nativeBehaviour(of: cid) {
         case .click: held.clickNatively(cid)
-        case .action(let action): perform(action)
+        case .action(let action): perform(action, from: .button(cid))
         case nil: break
         }
     }
@@ -286,17 +286,18 @@ extension Session {
             case .click?:
                 held.clickNatively(cid)
                 _ = held.release(cid)
-            case .action(let action)?: perform(action)
+            case .action(let action)?: perform(action, from: .button(cid))
             case nil: break
             }
             return
         }
-        perform(action)
+        perform(action, from: .button(cid))
     }
 
     /// Lets go of every held button without acting on it, posting the releases of native clicks,
-    /// Middle Click and Drag Lock, ends Precise Pointer, cancels every press's deadline, and ends
-    /// any thumb-wheel movement: for when the mouse's own releases may never come.
+    /// Middle Click and Drag Lock, ends Precise Pointer, cancels every press's deadline, ends any
+    /// thumb-wheel movement and stops every sequence: for when the mouse's own releases may never
+    /// come, and nothing a press started should go on.
     func dropHeld() {
         for press in presses.values { press.deadline?.cancel() }
         presses = [:]
@@ -307,6 +308,7 @@ extension Session {
         pointerFree = []
         thumbLast = nil
         modifierScope = nil
+        stopSequences()
     }
 
     /// Main-wheel movement in device units (`perNotch` per notch, positive away from the user)
@@ -326,7 +328,7 @@ extension Session {
         }
         let step = wheel(units, perNotch: perNotch, as: hold.scroll, stepper: &hold.stepper)
         scrollHold = hold
-        if let step { for _ in 0..<step.count { perform(step.action) } }
+        if let step { for _ in 0..<step.count { perform(step.action, from: .button(hold.cid)) } }
         return true
     }
 
@@ -353,7 +355,7 @@ extension Session {
             // The key only chooses the entry: a media key posted with it would mean something else.
             AuxKey.withheld = ModifierKeys.mask(key)
             defer { AuxKey.withheld = [] }
-            for _ in 0..<step.count { perform(step.action) }
+            for _ in 0..<step.count { perform(step.action, from: .modifierWheel) }
         }
         return true
     }
@@ -393,12 +395,13 @@ extension Session {
               let direction = recognizer.move(dx: dx, dy: dy, at: environment.now()) else { return }
         Log.debug("\(name): gesture \(direction)")
         presses[gesture.cid]?.stage = .done
-        perform(gesture.gesture.action(for: direction))
+        perform(gesture.gesture.action(for: direction), from: .button(gesture.cid))
     }
 
-    /// Performs a one-shot action. Precise Pointer is not one: it is started by its press
-    /// (`pressed`), and Kit accepts it only where that happens.
-    private func perform(_ action: Action) {
+    /// Performs a one-shot action, which `source` started. Precise Pointer is not one: it is
+    /// started by its press (`pressed`), and Kit accepts it only where that happens. A sequence
+    /// runs as `source`'s one (`startSequence`).
+    func perform(_ action: Action, from source: ActionSource) {
         if case .dragLock = action {
             held.toggleDragLock()
             return
@@ -409,6 +412,10 @@ extension Session {
         }
         guard action.actsOnDevice else {
             environment.performSystem(action)
+            return
+        }
+        if case .sequence(let sequence) = action {
+            startSequence(sequence, from: source)
             return
         }
         // Queued so quick presses each take effect once, in order, and none lands mid-apply.

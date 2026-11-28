@@ -7,11 +7,14 @@ extension Action {
     /// Accessibility. Device actions, `run` (a shell command), `appleScript`, `open`, `runShortcut` and
     /// `none` do not; `insertText` types, so it does. `menuItem` posts none, but asks the frontmost
     /// app through Accessibility, the same permission, so it counts too: without it the button
-    /// stays native and Accessibility is asked for, as for a shortcut.
+    /// stays native and Accessibility is asked for, as for a shortcut. A `sequence` posts when
+    /// one of its steps does.
     var postsEvents: Bool {
         switch self {
         case .none, .toggleScrollMode, .cycleDPI, .haptic, .run, .appleScript, .open, .runShortcut, .precisePointer,
              .switchComputer: false
+        case .sequence(let sequence):
+            sequence.steps.contains { if case .action(let action) = $0 { action.postsEvents } else { false } }
         default: true
         }
     }
@@ -71,7 +74,7 @@ enum SystemActions {
             return
         }
         switch action {
-        case .none, .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .dragLock, .switchComputer:
+        case .none, .toggleScrollMode, .cycleDPI, .haptic, .precisePointer, .dragLock, .switchComputer, .sequence:
             break  // the device session's, and the held buttons' (`Session.perform`)
         case .missionControl:
             dock("com.apple.expose.awake", fallback: Keystroke(key: 126, modifiers: .maskControl))

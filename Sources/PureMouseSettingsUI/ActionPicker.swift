@@ -42,8 +42,10 @@ struct PickerEntry: Identifiable, Equatable {
     /// Which row a picker belongs to. A Click row (`nil` trigger) ends with More Ways to Press when
     /// `allowsGesture`; a Hold row opens with No Action, Hold and Move and Hold and Scroll; on Double-click and Hold
     /// and Move's directions an unset trigger reads No Action and a while-held action (Precise
-    /// Pointer) is not offered, since Kit takes one only as a click or a hold.
+    /// Pointer) is not offered, since Kit takes one only as a click or a hold. A Sequence's step
+    /// (`step`) reads No Action while unset and offers neither Do Nothing nor Sequence….
     struct Row: Equatable {
+        /// The trigger, or `step` for a step of a Sequence (`SequenceSheet`).
         var trigger: String?
         /// The click is Precise Pointer, which owns the button: More Ways to Press is off.
         var clickOwnsButton = false
@@ -51,8 +53,18 @@ struct PickerEntry: Identifiable, Equatable {
         var othersApply = false
         /// The picker belongs to a button (not the thumb wheel): while-held actions are offered.
         var allowsWhileHeld = true
+        /// A Sequence's step that is its last, the one place Switch to Computer can go.
+        var isLastStep = false
 
         static let click = Row()
+
+        /// The picker of step `index` of `count` in a Sequence.
+        static func step(_ index: Int, of count: Int) -> Row {
+            Row(trigger: Self.stepTrigger, allowsWhileHeld: false, isLastStep: index == count - 1)
+        }
+
+        static let stepTrigger = "step"
+        var isStep: Bool { trigger == Self.stepTrigger }
     }
 
     /// The picker's entries, in order. Gesture directions get neither Mouse Default nor Hold and
@@ -88,7 +100,7 @@ struct PickerEntry: Identifiable, Equatable {
             entries.append(PickerEntry(id: "default", label: ButtonAction.standard.label, group: nil,
                                        kind: .set(inherited == nil ? .standard : .mouseDefault)))
         }
-        if row.trigger != "hold" { entries.append(none) }
+        if row.trigger != "hold", !row.isStep { entries.append(none) }
         let whileHeld = row.allowsWhileHeld && (row.trigger == nil || row.trigger == "hold")
 
         // On an app's page, that app's pack follows the top entries, in a section named for the app.
@@ -118,10 +130,13 @@ struct PickerEntry: Identifiable, Equatable {
             if group.title == Self.switchComputerGroup {
                 for (index, availability) in computers.enumerated() where availability.isShown {
                     let computer = index + 1
+                    // The mouse is on the other computer after it, so only a Sequence's last step can be one.
+                    let notLast = row.isStep && !row.isLastStep && current != .switchComputer(computer)
                     entries.append(PickerEntry(id: "switchComputer.\(computer)",
                                                label: ButtonAction.switchComputerLabel(computer), group: group.title,
                                                kind: .set(.switchComputer(computer)), symbol: Self.switchComputerSymbol,
-                                               caption: availability.caption))
+                                               caption: notLast ? Self.onlyLastStep : availability.caption,
+                                               isDisabled: notLast))
                 }
             }
         }
@@ -131,7 +146,7 @@ struct PickerEntry: Identifiable, Equatable {
                                            group: ActionCatalog.hapticGroup, kind: .set(.haptic(name)), symbol: "waveform"))
             }
         }
-        for kind in SheetRequest.Kind.allCases {
+        for kind in SheetRequest.Kind.allCases where !(row.isStep && kind == .sequence) {
             entries.append(PickerEntry(id: kind.entryID, label: kind.entryLabel, group: "Custom", kind: .editor(kind),
                                        symbol: kind.symbol))
         }
@@ -161,6 +176,9 @@ struct PickerEntry: Identifiable, Equatable {
     /// Why Precise Pointer is off on a Click row whose Double-click or Hold does something: it would
     /// own the button, and they could not be told apart from it.
     static let removeOthersFirst = "Remove Double-click and Hold first."
+
+    /// Why Switch to Computer is off on a Sequence's step other than the last.
+    static let onlyLastStep = "Only as the last step."
 
     var isHaptic: Bool { group == ActionCatalog.hapticGroup }
 
@@ -738,6 +756,7 @@ struct ActionButton: View {
         case .open(let spec): "Opens \(spec)"
         case .runShortcut(let name): "Runs the Shortcut \u{201C}\(name)\u{201D}"
         case .menuItem(let path): "Chooses \(MenuPath.text(path))"
+        case .sequence(let steps, _): steps.map(\.label).joined(separator: ", ")
         case .insertText(let text): "Types \u{201C}\(text.split(whereSeparator: { $0.isNewline }).joined(separator: " "))\u{201D}"
         case .keys(let spec): "Presses \(Shortcut.display(spec) ?? spec)"
         default: ""

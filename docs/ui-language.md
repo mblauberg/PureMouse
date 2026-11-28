@@ -135,6 +135,7 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | Running one of the person's Shortcuts | Run Shortcut (sheet title; "Run Shortcut…" in the picker); a row reads "Run Shortcut: Start Focus"; the sheet's pull-down is Choose, listing the Shortcuts by name; in sentences, "Shortcut" with a capital S means one from the Shortcuts app and a lowercase "shortcut" a keyboard shortcut | Run Workflow, Automation |
 | Choosing an item in the frontmost app's menus | Menu Item (sheet title; "Menu Item…" in the picker); a row reads "Menu Item: Bold", the item's own title; the field takes the menus and the item with > between them ("Format > Font > Bold"), and its caption says it chooses the item in the app you're using | Menu Command, Select Menu, Click Menu |
 | Typing text for the person | Insert Text (sheet title; "Insert Text…" in the picker); a row reads "Insert Text: Kind regards,…", its first line cut with an ellipsis; the text field's caption says line breaks are typed too | Type Text, Paste Text, Snippet, Macro |
+| Several actions in a row from one press | Sequence (sheet title; "Sequence…" in the picker); a row reads "Sequence: 3 steps", or the name the sheet's Name field gives it; the sheet's rows are Step 1, Step 2 …, Add Step offers Action and Wait, a wait reads "Wait 0.2 s", and Options for Step 2 holds Move Up, Move Down and Remove Step; the caption says it runs for 10 seconds at most | Macro, Workflow, Chain, Delay, Pause |
 | Capturing a shortcut | Record Shortcut, then "Recording…" while it listens; "Enter as Text…" (a button, which then shows the text field) for typing | "Click to record", "Or enter it" |
 | Thumb wheel actions the other way round | Swap directions ("Swaps what turning left and right does."); an app's page shows it as "Swap directions" under Scrolling | Reverse direction (for actions), Reversed, Normal direction |
 | SmartShift threshold | Switches at (Slower … Faster) | Threshold, Sooner/Later |
@@ -171,7 +172,7 @@ code says.
 |---|---|---|
 | Radial menu | Action Ring; positions Top, Top right … | Actions Ring, slice, pie menu |
 | Debounce | Ignore repeated clicks ("For a worn button that clicks twice.") | debounce, chatter |
-| New actions | Sequence… (Add Step, Wait), Action Ring… | Type Text, Launch, Macro, Workflow |
+| New actions | Action Ring… | Type Text, Launch, Macro, Workflow |
 | Receiver | Logi Bolt receiver, Unifying receiver; Pair a Mouse…, Unpair… | dongle, link |
 
 Picker actions use verbs and never "toggle" ("Mute or Unmute Microphone"). Captions state the cost

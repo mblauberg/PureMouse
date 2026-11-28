@@ -129,6 +129,11 @@ final class Session {
     /// A Switch to Computer is queued or being sent (`switchComputer`): a thumb wheel's steps or a
     /// repeated request while it waits add no second one.
     var switchingComputer = false
+    /// The sequences running now, by what started each (`Session+Sequence`): empty while none
+    /// runs, since a run's entry goes when it ends or stops.
+    var sequences: [ActionSource: SequenceRun] = [:]
+    /// The number of the last run started, so a wait that fires for a stopped run does nothing.
+    var sequenceRuns = 0
     /// The capabilities last published in `status`, so a lookup resolving after apply can
     /// publish its answer (`capabilitiesMayHaveChanged`).
     private var publishedCapabilities: Status.Device.Capabilities?
