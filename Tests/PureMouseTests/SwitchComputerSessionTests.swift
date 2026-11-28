@@ -132,7 +132,7 @@ struct SwitchComputerSessionTests {
         #expect(h.fake.requests(feature: 0x1814, function: 1).isEmpty)
         #expect(h.session.pointerFree.isEmpty && h.fake.control(0xC3)?.rawXY == true)
         await h.release()
-        #expect(r.acted.isEmpty, "the gesture button was let go, so its release clicks nothing")
+        #expect(r.acted == [.mute], "a lone click acts on the press, once")
     }
 
     @Test func aMouseWithoutEasySwitchIsSentNothingAndItIsSaidOncePerSession() async throws {
