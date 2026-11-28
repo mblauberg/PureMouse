@@ -1,0 +1,38 @@
+# MX Master 2S: a RAW CAPTURE, from OpenLogi fixtures/devices/mx-master-2s-001 (commit bcbb9f3),
+# https://github.com/AprilNEA/OpenLogi/tree/bcbb9f3812176ae030b115e7823c0255da553775/fixtures/devices/mx-master-2s-001,
+# decoded into `puremouse probe` format. Taken through a Unifying receiver (0xc52b), slot 1; the pid
+# below is the mouse's own receiver ID, as for the MX Ergo. It has 0x2110 SmartShift, 0x2121 and the
+# older 0x1000 battery; no 0x1004, 0x2111, 0x2130 or 0x2150. Its table also has 0x2100 and 0x6501,
+# which PureMouse does not use.
+# Not in the capture, so written as a mouse comes up: the 0x2121 capabilities (the fake's default
+# value, 0f) and every control's reporting (native). The name and the "type" line are the capture's
+# profile (its codename and kind), not a 0x0005 read; the product IDs (Bluetooth 0xb019, receiver
+# 0x4069) are the profile's model IDs, not a 0x0003 read.
+== Wireless Mouse MX Master 2S pid=0x4069 page=0x0001 transport=Unifying receiver
+
+-- index 1: HID++ 4.5
+  name: Wireless Mouse MX Master 2S
+  type: mouse
+  device product IDs: bluetoothLE=0xb019 wireless=0x4069
+  features: 01:0001 02:0003 03:0005 04:1d4b 05:0020 06:0021 07:1000 08:1806 09:1814 0a:1b04 0b:2201 0c:2100 0d:2110 0e:2121 0f:6501 10:00c2 11:1813 12:1830 13:1890 14:1891 15:18a1 16:18c0 17:1df3 18:1e00 19:1eb0 1a:1803 1b:1861 1c:9001 1d:9200 1e:9202 1f:1805
+  controls (0x1B04 getCidInfo / getCidReporting):
+    cid=0x0050 info=00 50 00 38 01 00 01 01 00 reporting=00 50 00 00 00 00
+    cid=0x0051 info=00 51 00 39 01 00 01 01 00 reporting=00 51 00 00 00 00
+    cid=0x0052 info=00 52 00 3a 31 00 03 07 01 reporting=00 52 00 00 00 00
+    cid=0x0053 info=00 53 00 3c 31 00 02 03 01 reporting=00 53 00 00 00 00
+    cid=0x0056 info=00 56 00 3e 31 00 02 03 01 reporting=00 56 00 00 00 00
+    cid=0x00c3 info=00 c3 00 a9 31 00 03 07 01 reporting=00 c3 00 00 00 00
+    cid=0x00c4 info=00 c4 00 9d 31 00 03 07 01 reporting=00 c4 00 00 00 00
+    cid=0x00d7 info=00 d7 00 b4 a0 00 04 00 03 reporting=00 d7 00 00 00 00
+  smartshift 0x2110 get: 02 10 10 00 00 00 00 00 00 00 00 00 00 00 00 00
+  smartshift 0x2111 caps: feature 0x2111 not supported
+  smartshift 0x2111 get: feature 0x2111 not supported
+  dpi 0x2201 sensors: 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 list: 00 00 c8 e0 32 0f a0 00 00 00 00 00 00 00 00 00
+  dpi 0x2201 get: 00 03 e8 03 e8 00 00 00 00 00 00 00 00 00 00 00
+  hires 0x2121 caps: 0f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  hires 0x2121 mode: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  thumb 0x2150 info: feature 0x2150 not supported
+  thumb 0x2150 status: feature 0x2150 not supported
+  battery 0x1004 status: feature 0x1004 not supported
+  battery 0x1000 status: 32 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00

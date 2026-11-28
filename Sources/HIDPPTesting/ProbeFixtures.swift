@@ -5,6 +5,15 @@ extension FakeDevice {
     public static var mxMaster3S: FakeDevice { fixture("mx-master-3s") }
     /// OpenLogi's raw capture (`mx-master-4-001`), taken through a Bolt receiver.
     public static var mxMaster4: FakeDevice { fixture("mx-master-4") }
+    /// OpenLogi's raw capture of a direct Bluetooth LE mouse (`mx-anywhere-3s-001`): 0x2111 and
+    /// 0x2121, no 0x2110 or thumb wheel.
+    public static var mxAnywhere3S: FakeDevice { fixture("mx-anywhere-3s") }
+    /// OpenLogi's raw capture of a direct Bluetooth LE mouse (`mx-master-3-001`): 0x2110, the older
+    /// 0x1000 battery and no 0x1004.
+    public static var mxMaster3: FakeDevice { fixture("mx-master-3") }
+    /// OpenLogi's raw capture (`mx-master-2s-001`), taken through a Unifying receiver: 0x2110, the
+    /// older 0x1000 battery and no 0x2150.
+    public static var mxMaster2S: FakeDevice { fixture("mx-master-2s") }
     /// OpenLogi's raw capture (`mx-ergo-001`): no 0x2201, a notched 0x2130 wheel, controls that
     /// can be diverted persistently.
     public static var mxErgo: FakeDevice { fixture("mx-ergo") }
