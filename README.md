@@ -59,6 +59,8 @@ dotfiles.
   shortcut, a shell command, one of your Shortcuts, a line of text typed for you, or opening an app,
   file, folder or web address.
 - **Hold and Move:** hold the gesture button and move the mouse for four more actions.
+- **Hold and Scroll:** hold a button and turn the wheel to change the volume, zoom, switch tabs or
+  move between Spaces. Letting go without scrolling is an ordinary click.
 - **Precise Pointer** slows the pointer while you hold a button. **Drag Lock** starts a drag on one
   click and lets go on the next.
 - Click a part of the drawing of your mouse to find its setting, or use **Find by Pressing…** and
@@ -120,6 +122,8 @@ dotfiles.
   in step with the display, and only while the wheel is moving.
 - The thumb wheel scrolls sideways, or switches tabs, changes the volume, zooms or moves between
   Spaces.
+- **Modifier Keys:** hold Shift to scroll sideways, or set Option to scroll slowly and Command to
+  zoom, for every app or just one.
 - Wheel direction (separate from the trackpad's), ratchet or free spin, and SmartShift.
 - Pointer speed from Slow to Fast, with presets you can cycle from a button or the menu.
 
@@ -149,6 +153,8 @@ dotfiles.
 - Battery in the menu, a notification at 20% and 5%, and one warning if a mouse comes back already
   low.
 - **Universal Control:** the wheels and buttons keep working when the pointer moves to another Mac.
+- **Easy-Switch:** send the mouse to another computer it's paired with from the menu, About This
+  Mouse or a button. Press the mouse's Easy-Switch button to come back.
 - **Updates** install from the menu when you choose them, after a check of the release's checksum
   and signature.
 - **Two or more mice?** Settings edits them all at once or one at a time.
