@@ -116,7 +116,8 @@ re-reading the setting at the start of each burst.
 
 The wheels are diverted only when PureMouse can post events (Accessibility); diverting without it
 silences them. Both are diverted when any scope (global or an app) scrolls smoothly, binds Hold
-and Scroll or sets a Modifier Keys entry (`Session.holdScrolls`, `Config.Modifiers.takesOverWheel`),
+and Scroll on a control this mouse has and can perform, or sets a Modifier Keys entry to something
+other than `"none"` (`Session.holdScrolls`, `Config.Modifiers.takesOverWheel`),
 and the thumb wheel alone when any scope gives it actions (`Session.applyWheels`). Each main-wheel
 movement is offered to `Session.claimedWheel` before the engine: a held button's Hold and Scroll
 first, then the modifier key held alone (`Session.modifierWheel`), read from the session's combined

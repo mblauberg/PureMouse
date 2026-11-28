@@ -197,6 +197,11 @@ struct DaemonTests {
         #expect(Daemon.postsEvents(try config(#"{"devices": {"pb02c": {"smoothScroll": {}}}}"#)))
         #expect(Daemon.postsEvents(try config(#"{"devices": {"pb02c": {"buttons": {"back": "none"}}}}"#)))
         #expect(Daemon.postsEvents(try config(#"{"devices": {"pb02c": {"thumbWheel": {"action": "tabs"}}}}"#)))
+        // A modifier key that does something takes the wheel over, which posts events; one set
+        // back to Normal Scrolling does not.
+        let quiet = #""smoothScroll": {"enabled": false}, "buttons": {"back": "default", "forward": "default", "gesture": "default"}"#
+        #expect(Daemon.postsEvents(try config(#"{\#(quiet), "modifiers": {"option": {"scroll": "slow"}}}"#)))
+        #expect(!Daemon.postsEvents(try config(#"{\#(quiet), "modifiers": {"option": {"scroll": "none"}}}"#)))
     }
 
     /// A reload keeps a mouse's live DPI unless its own resolved dpi or dpiPresets changed.
