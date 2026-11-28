@@ -122,11 +122,11 @@ struct DeviceCardPlan: Equatable {
     }
 
     /// The part in a sentence after "The": "Back button", "gesture button", "top button", "thumb
-    /// panel". Back and Forward are the buttons' own names, so they keep their capitals; the rest
-    /// describe where the part is.
+    /// panel". Back, Forward and DPI are the buttons' own names, so they keep their capitals; the
+    /// rest describe where the part is.
     static func sentenceName(_ button: NamedButton) -> String {
         switch button {
-        case .back, .forward: buttonName(button)
+        case .back, .forward, .dpiButton: buttonName(button)
         default: buttonName(button).lowercased()
         }
     }

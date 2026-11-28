@@ -350,11 +350,11 @@ the last one applies. A cycled DPI (`cycleDPI`) is kept on reload unless that mo
 
 ## Buttons, actions and gestures
 
-**Buttons:** `gesture` (thumb), `back`, `forward`, `top` (behind the wheel), `middle` (wheel
-press), `thumbPanel` (MX Master 4 haptic/Actions Ring panel, 0x01A0), or any hex control ID such
+**Buttons:** `gesture` (thumb), `back`, `forward`, `top` (behind the wheel), `dpiButton` (a DPI
+button, 0x00FD: behind the Signature M750's wheel, and on the MX Vertical), `middle` (wheel press), `thumbPanel` (MX Master 4 haptic/Actions Ring panel, 0x01A0), or any hex control ID such
 as `"0x00c4"`. Names apply only when the mouse has that control. **Find by Pressing…** in Settings › Mouse › Buttons, or
 `puremouse probe`, finds a control's ID. The shared library also holds a table of display names for
-common mouse controls, apart from these config names (for example 0x00fd is the "DPI button");
+common mouse controls, apart from these config names (for example 0x00ed is "DPI change");
 the log and the menu adopt it in later changes. Any control works by its hex ID whether or not it
 has a name. A binding the mouse lacks, or cannot hand to PureMouse, is skipped for that mouse
 (noted once in the log at debug level), so one config can serve mice with different buttons; a

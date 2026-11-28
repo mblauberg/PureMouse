@@ -60,7 +60,8 @@ private let allButtons = Set(NamedButton.allCases)
         let anywhere = DeviceArt.model(forKey: anywhere3s)!
         #expect(Set(anywhere.binds.keys) == [.middle, .top, .forward, .back])
         let signature = DeviceArt.model(forKey: m750)!
-        #expect(Set(signature.binds.keys) == [.middle, .forward, .back], "the M750 has no top button; its DPI button is a row only")
+        #expect(Set(signature.binds.keys) == [.middle, .top, .forward, .back])
+        #expect(signature.binds[.top] == .button(.dpiButton), "the button behind the M750's wheel is its DPI button, not SmartShift")
         let master = DeviceArt.model(forKey: mx3s)!
         #expect(Set(master.binds.keys) == Set(DeviceArt.Part.allCases).subtracting([.gesture]))
         #expect(Set(DeviceArt.model(forKey: mx4)!.binds.keys) == Set(DeviceArt.Part.allCases))
@@ -233,7 +234,8 @@ private let allButtons = Set(NamedButton.allCases)
             #expect(plan.target(.thumbRest) == nil, Comment(rawValue: key))
         }
         #expect(plan(anywhere3s).target(.top)?.destinations == [.row(.top)])
-        #expect(plan(m750).target(.top) == nil)
+        #expect(plan(m750).target(.top)?.destinations == [.row(.dpiButton)])
+        #expect(plan(m750, listed: allButtons.subtracting([.thumbPanel, .dpiButton])).target(.top) == nil, "an unlisted row leaves the part inert")
     }
 
     @Test func aPointOnADrawnPartFindsItsTargetInDrawingUnits() {
@@ -320,6 +322,7 @@ private let allButtons = Set(NamedButton.allCases)
         #expect(DeviceCardPlan.sentenceName(.back) == "Back button" && DeviceCardPlan.sentenceName(.forward) == "Forward button")
         #expect(DeviceCardPlan.sentenceName(.gesture) == "gesture button" && DeviceCardPlan.sentenceName(.top) == "top button")
         #expect(DeviceCardPlan.buttonName(.thumbPanel) == "Thumb panel", "VoiceOver says the part, not a button")
+        #expect(DeviceCardPlan.buttonName(.dpiButton) == "DPI button" && DeviceCardPlan.sentenceName(.dpiButton) == "DPI button", "DPI keeps its capitals")
     }
 
     @Test func everyCaptionIsAFullSentenceThatFitsTwoLines() {

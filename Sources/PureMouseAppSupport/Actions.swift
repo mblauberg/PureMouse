@@ -289,7 +289,7 @@ public enum ActionCatalog {
 /// (and the Apps sheet's): the side buttons first, then the wheel and the top of the mouse, then the
 /// thumb's (`DeviceCard` draws them where they are).
 public enum NamedButton: String, CaseIterable, Sendable {
-    case back, forward, middle, top, gesture, thumbPanel
+    case back, forward, middle, top, dpiButton, gesture, thumbPanel
 
     public var label: String {
         switch self {
@@ -297,6 +297,7 @@ public enum NamedButton: String, CaseIterable, Sendable {
         case .back: "Back"
         case .forward: "Forward"
         case .top: "Top button"
+        case .dpiButton: "DPI button"
         case .middle: "Wheel click"
         case .thumbPanel: "Thumb panel"
         }
@@ -309,13 +310,15 @@ public enum NamedButton: String, CaseIterable, Sendable {
         case .forward: 0x0056
         case .gesture: 0x00C3
         case .top: 0x00C4
+        case .dpiButton: 0x00FD
         case .thumbPanel: 0x01A0
         }
     }
 
-    /// Listed when no mouse has reported its controls. The thumb panel is on the MX Master 4
-    /// only, so it shows when a mouse has it or the config binds it.
-    var listedByDefault: Bool { self != .thumbPanel }
+    /// Listed when no mouse has reported its controls. The thumb panel (MX Master 4) and the DPI
+    /// button (Signature M750, MX Vertical) are on a few mice only, so each shows when a mouse has
+    /// it or the config binds it.
+    var listedByDefault: Bool { self != .thumbPanel && self != .dpiButton }
 
     static func config(cid: UInt16) -> String {
         allCases.first { $0.cid == cid }?.rawValue ?? hex(cid)

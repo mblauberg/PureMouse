@@ -29,6 +29,7 @@ struct BindingTarget: Hashable {
         case .back: "the back button"
         case .forward: "the forward button"
         case .top: "the top button"
+        case .dpiButton: "the DPI button"
         case .middle: "the wheel button"
         case .thumbPanel: "the thumb panel"
         case nil: "control \(button)"
