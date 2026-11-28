@@ -99,14 +99,15 @@ private func tree(_ json: String) throws -> ConfigTree { try ConfigTree(data: Da
 
 @Test func restoreDefaultsOnScrollingClearsWhatItAndItsSheetShow() throws {
     var config = try tree(#"""
-    {"smoothScroll": {"speed": 2, "acceleration": 0.3, "smoothingMs": 200, "shiftScrollsHorizontally": false,
+    {"smoothScroll": {"speed": 2, "acceleration": 0.3, "smoothingMs": 200,
                       "horizontalSpeed": 1.5, "enabled": false},
+     "modifiers": {"option": {"scroll": "slow"}},
      "scrollWheel": {"inverted": true, "mode": "freespin", "smartShiftThreshold": 30},
      "thumbWheel": {"inverted": true, "reversed": true, "action": "tabs", "step": 4, "future": 1},
      "apps": {"com.apple.Safari": {"smoothScroll": {"speed": 3}, "thumbWheel": {"action": "zoom"}}}}
     """#)
     config.restoreScrollingDefaults()
-    #expect(config[["smoothScroll"]] == nil && config[["scrollWheel"]] == nil)
+    #expect(config[["smoothScroll"]] == nil && config[["scrollWheel"]] == nil && config[["modifiers"]] == nil)
     #expect(config[["thumbWheel"]] as? [String: Int] == ["future": 1])
     #expect(config.double(["apps", "com.apple.Safari", "smoothScroll", "speed"]) == 3)
     #expect(config.string(["apps", "com.apple.Safari", "thumbWheel", "action"]) == "zoom")
@@ -224,7 +225,7 @@ private func tree(_ json: String) throws -> ConfigTree { try ConfigTree(data: Da
 @Test func theAdvancedSheetShowsOnlyRowsThatApply() throws {
     // Scrolling thumb wheel on a 3S: smooth scrolling's tuning, Switches at, Reverse and Speed.
     let mx = ScrollingLayout(config: ConfigTree(), devices: [mouse(mxMaster3S)])
-    #expect(mx.advancedSmoothScrollingRows == [.acceleration, .glide, .shiftScrollsSideways])
+    #expect(mx.advancedSmoothScrollingRows == [.acceleration, .glide] && mx.showsModifierKeys)
     #expect(mx.advancedMainWheelRows == [.switchesAt])
     #expect(mx.advancedThumbWheelRows == [.thumbWheel(.reverseScrolling), .thumbWheel(.speed)])
     // Actions: Swap directions and Turn distance instead; SmartShift off hides Switches at.

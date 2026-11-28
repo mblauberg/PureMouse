@@ -81,7 +81,8 @@ private func changed(_ before: ConfigTree, _ after: ConfigTree) -> Set<String> {
 
 @Test func onlyKitsDeviceSectionsAreWrittenUnderADevice() throws {
     let before = try tree(#"{"dpi": 800}"#)
-    #expect(Config.deviceSections == ["dpi", "dpiPresets", "scrollWheel", "thumbWheel", "smoothScroll", "buttons", "gesture"])
+    #expect(Config.deviceSections
+        == ["dpi", "dpiPresets", "scrollWheel", "thumbWheel", "smoothScroll", "buttons", "gesture", "modifiers"])
     for refused in [["apps", "com.example.x", "buttons"], ["universalControl", "handOff"], ["notifications", "lowBattery"],
                     ["name"], ["devices"], ["future"], []] {
         var config = before
@@ -662,9 +663,15 @@ private struct TreeMaker {
             if chance(0.4) { smooth["horizontalSpeed"] = Double(int(1...100)) / 10 }
             if chance(0.4) { smooth["acceleration"] = Double(int(0...100)) / 10 }
             if chance(0.4) { smooth["smoothingMs"] = Double(int(0...2000)) }
-            if chance(0.4) { smooth["shiftScrollsHorizontally"] = chance(0.5) }
-            nulls(&smooth, ["enabled", "speed", "horizontalSpeed", "acceleration", "smoothingMs", "shiftScrollsHorizontally"])
+            nulls(&smooth, ["enabled", "speed", "horizontalSpeed", "acceleration", "smoothingMs"])
             out["smoothScroll"] = smooth
+        }
+        if chance(0.4) {
+            var modifiers: [String: Any] = [:]
+            for key in ["shift", "option", "command", "control"] where chance(0.4) {
+                modifiers[key] = ["scroll": ["none", "sideways", "slow", "zoom", "tabs"][int(0...4)]]
+            }
+            out["modifiers"] = modifiers
         }
         if chance(0.7) { out["buttons"] = buttons() }
         if chance(0.5) {
@@ -745,11 +752,12 @@ private func fingerprint(_ kit: Config) -> String {
     let wheel = kit.scrollWheel.map { "\($0.inverted as Any) \($0.mode as Any) \($0.smartShiftThreshold as Any)" }
     let thumb = kit.thumbWheel.map { "\($0.inverted as Any) \($0.reversed) \($0.mode) \($0.step)" }
     let smooth = kit.smoothScroll.map {
-        "\($0.enabled) \($0.speed) \($0.horizontalSpeed) \($0.acceleration) \($0.smoothingMs) \($0.shiftScrollsHorizontally)"
+        "\($0.enabled) \($0.speed) \($0.horizontalSpeed) \($0.acceleration) \($0.smoothingMs)"
     }
+    let modifiers = kit.modifiers.scroll.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }
     return [
         "dpi \(kit.dpi as Any)", "presets \(kit.dpiPresets)", "wheel \(wheel as Any)", "thumb \(thumb as Any)",
-        "smooth \(smooth as Any)", "gesture \(kit.gesture.distanceMm) \(kit.gesture.repeatIntervalMs)",
+        "smooth \(smooth as Any)", "modifiers \(modifiers) \(kit.modifiers.isConfigured)", "gesture \(kit.gesture.distanceMm) \(kit.gesture.repeatIntervalMs)",
         kit.buttons.keys.sorted().map { "button \($0) \(describe(kit.buttons[$0]))" }.joined(separator: "\n"),
         kit.bindings.keys.sorted().map { "binding \($0) \(describe(kit.bindings[$0]))" }.joined(separator: "\n"),
     ].joined(separator: "\n")
@@ -802,8 +810,13 @@ private func expectResolvedMatchesKit(_ file: ConfigTree, _ key: String, _ decod
         #expect((config.resolvedDouble(["smoothScroll", "horizontalSpeed"], in: scope) ?? fallback.horizontalSpeed) == smooth.horizontalSpeed, note)
         #expect((config.resolvedDouble(["smoothScroll", "acceleration"], in: scope) ?? fallback.acceleration) == smooth.acceleration, note)
         #expect((config.resolvedDouble(["smoothScroll", "smoothingMs"], in: scope) ?? fallback.smoothingMs) == smooth.smoothingMs, note)
-        #expect((config.resolvedBool(["smoothScroll", "shiftScrollsHorizontally"], in: scope)
-                 ?? fallback.shiftScrollsHorizontally) == smooth.shiftScrollsHorizontally, note)
+    }
+
+    // modifiers, per key, with the built-in Shift entry.
+    for key in Config.Modifiers.Key.allCases {
+        let entry = config.resolved(["modifiers", key.rawValue, "scroll"], in: scope) as? String
+        let expected = entry.map { $0 == "none" ? nil : Config.HoldScroll.named[$0] } ?? Config.Modifiers.builtIn.scroll[key]
+        #expect(kit.modifiers.scroll[key] == expected, note)
     }
 
     // gesture, per key.
@@ -895,7 +908,7 @@ nonisolated(unsafe) private let leafSentinels: [[String]: [Any]] = [
     ["thumbWheel", "reversed"]: [true, false],
     ["smoothScroll", "enabled"]: [true, false],
     ["smoothScroll", "speed"]: [7.7, 7.6],
-    ["smoothScroll", "shiftScrollsHorizontally"]: [true, false],
+    ["modifiers", "option"]: [["scroll": "slow"], ["scroll": "zoom"]],
     ["gesture", "distanceMm"]: [12.3, 12.4],
     ["gesture", "repeatIntervalMs"]: [1234, 1235],
 ]

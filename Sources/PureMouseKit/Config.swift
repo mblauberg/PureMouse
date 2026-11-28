@@ -22,6 +22,8 @@ public struct Config: Decodable, Sendable {
     public var thumbWheel: ThumbWheel?
     /// When present and enabled, PureMouse takes both wheels over and scrolls smoothly itself.
     public var smoothScroll: SmoothScroll?
+    /// What the main wheel does while one modifier key is held (`Config+Modifiers.swift`).
+    public var modifiers = Modifiers.builtIn
     /// Button name (see `Button`) or hex control ID (e.g. "0x00c4") → binding.
     public var buttons: [String: Binding] = [:]
     /// Primary clicks must always remain native, including controls reported as divertable.
@@ -112,6 +114,9 @@ public struct Config: Decodable, Sendable {
         }
         if let section = try c.nestedContainerIfPresent(forKey: AnyKey("smoothScroll")) {
             smoothScroll = try SmoothScroll(section, base: smoothScroll ?? SmoothScroll())
+        }
+        if let section = try c.nestedContainerIfPresent(forKey: AnyKey("modifiers")) {
+            modifiers = try Modifiers(section, base: modifiers)
         }
         if let section = try c.nestedContainerIfPresent(forKey: AnyKey("buttons")) {
             try decodeButtons(section)
@@ -288,8 +293,6 @@ public struct Config: Decodable, Sendable {
         public var acceleration = 1.0
         /// Time for a scroll to glide to rest; 0 posts each movement immediately.
         public var smoothingMs = 125.0
-        /// Shift + wheel scrolls horizontally.
-        public var shiftScrollsHorizontally = true
 
         public static let speedRange = 0.1...10.0
         public static let accelerationRange = 0.0...10.0
@@ -312,8 +315,6 @@ public struct Config: Decodable, Sendable {
             horizontalSpeed = try value("horizontalSpeed", horizontalSpeed, in: Self.speedRange)
             acceleration = try value("acceleration", acceleration, in: Self.accelerationRange)
             smoothingMs = try value("smoothingMs", smoothingMs, in: Self.smoothingMsRange)
-            shiftScrollsHorizontally = try c.decodeIfPresent(Bool.self, forKey: AnyKey("shiftScrollsHorizontally"))
-                ?? shiftScrollsHorizontally
         }
     }
 

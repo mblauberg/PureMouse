@@ -151,6 +151,7 @@ One term per concept. "Retire" lists words that must not appear in UI text for t
 | Adding triggers | More Ways to Press (the foot of a button's picker: Double-Click, Hold, Hold and Move); a collapsed row sums them up: "Double-click: Mission Control. Hold: Precise Pointer."; VoiceOver names the triangle "<button>, more ways to press" | Several Actions, Add Interaction, trigger |
 | An unset trigger | No Action (a Double-click or Hold row's first entry) | None, Not set |
 | Hold forms | Hold and Move (the Hold row's second entry and the More Ways to Press entry; caption "Hold the button and move the mouse. Release without moving to click."); its rows Move up, Move down, Move left, Move right. Hold and Scroll on the Hold row: "Hold and Scroll: Spaces", with Volume, Zoom, Tabs, Spaces, Scroll Sideways, Scroll Slowly, Custom | chord, combo, gesture (for the form) |
+| Modifier plus wheel | Modifier Keys (the section in Scrolling › Advanced…, footer "Hold one of these keys alone while you turn the wheel."); rows Shift, Option, Command, Control; values Normal Scrolling, Scroll Sideways, Scroll Slowly, Zoom, Volume, Tabs, Spaces, Custom | modifier scroll, Hold Shift to scroll sideways |
 | Click lock | Drag Lock (picker › Mouse; "Click to start dragging, click again to let go.") | Click Lock, Hold to drag |
 | Precision hold | Precise Pointer (picker › Mouse; "Slows the pointer while you hold the button."); on a Click row it owns the button, so Double-Click and Hold are dimmed with "Remove Hold first.", and Precise Pointer is dimmed with "Remove Double-click and Hold first." while they apply | Precision While Held, sniper, DPI shift |
 | Per-app catalogue | the app's name as the picker section ("Zoom", "Adobe Photoshop"); "Zoom's actions" in prose; "Depends on your keymap" under an action whose shortcut the person can change in the app | pack, plugin, profile, Smart Actions |
@@ -167,7 +168,7 @@ code says, so "Run Command" stays until Run Script… replaces it.
 |---|---|---|
 | Hold forms | Hold and Scroll's picker entry and its pop-up of values (its row's words are in the Glossary) | chord, combo, gesture (for the form) |
 | Radial menu | Action Ring; positions Top, Top right … | Actions Ring, slice, pie menu |
-| Modifier plus wheel | Modifier Keys (section); rows Shift, Option, Command, Control; values Normal Scrolling, Scroll Sideways, Scroll Slowly, Zoom, Volume … | modifier scroll |
+| Modifier plus wheel | Modifier Keys on an app's Scrolling, collapsed (the Advanced… section's words are in the Glossary) | modifier scroll |
 | Debounce | Ignore repeated clicks ("For a worn button that clicks twice.") | debounce, chatter |
 | Host switching | Switch to Computer 2 (the command; the status words are in the Glossary) | host, channel, slot |
 | New actions | Menu Item…, Insert Text…, Run Script… (AppleScript \| Shell), Sequence… (Add Step, Wait), Action Ring… | Run Command, Type Text, Launch, Macro, Workflow |

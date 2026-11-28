@@ -134,7 +134,7 @@ extension ConfigTree {
 
     /// Restore Defaults on Scrolling in `scope`, Advanced… included (`restoreScrollingDefaults()`).
     public mutating func restoreScrollingDefaults(in scope: ConfigScope) {
-        for key in ["smoothScroll", "scrollWheel"] { set(nil, at: [key], in: scope) }
+        for key in ["smoothScroll", "scrollWheel", "modifiers"] { set(nil, at: [key], in: scope) }
         for key in ["inverted", "reversed"] + ThumbWheelChoice.keys { set(nil, at: ["thumbWheel", key], in: scope) }
     }
 
