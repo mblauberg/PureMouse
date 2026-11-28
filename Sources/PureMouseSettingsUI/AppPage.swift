@@ -32,6 +32,7 @@ struct AppPage: View {
     /// Child rows added from More Ways to Press that do nothing yet ("forward.doubleClick").
     @State private var wanted: Set<String> = []
     @State private var showOthers = false
+    @State private var showModifiers = false
     @State private var confirmingRemove = false
 
     private var scope: [String] { ConfigTree.appScope(key).prefix }
@@ -81,16 +82,20 @@ struct AppPage: View {
         // Gesture directions, other controls and more thumb wheel options change the page's height.
         .onChange(of: expanded) { settings?.refit() }
         .onChange(of: showOthers) { settings?.refit() }
+        .onChange(of: showModifiers) { settings?.refit() }
         .onChange(of: headerHeight) { settings?.refit() }
         .onChange(of: model.config.isAppEnabled(key)) { settings?.refit() }
         #if DEBUG
         .onAppear {
             // With PUREMOUSE_DEV_APP: PUREMOUSE_DEV_OTHERS=1 opens "Other controls",
-            // PUREMOUSE_DEV_EXPAND=<button> shows a button's Double-click and Hold rows,
+            // PUREMOUSE_DEV_EXPAND=<button> shows a button's Double-click and Hold rows (=modifiers
+            // shows Scrolling's Modifier Keys rows),
             // PUREMOUSE_DEV_SHORTCUT opens a button's shortcut editor sheet over the page, and
             // PUREMOUSE_DEV_PICKER opens a button's action picker popover.
             if ProcessInfo.processInfo.environment["PUREMOUSE_DEV_OTHERS"] != nil { showOthers = true }
-            if let button = ProcessInfo.processInfo.environment["PUREMOUSE_DEV_EXPAND"] { expanded.insert(button) }
+            if let button = ProcessInfo.processInfo.environment["PUREMOUSE_DEV_EXPAND"] {
+                if button == "modifiers" { showModifiers = true } else { expanded.insert(button) }
+            }
             if let button = ProcessInfo.processInfo.environment["PUREMOUSE_DEV_SHORTCUT"] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     editor = SheetRequest(kind: .shortcut, target: bindingTarget(button), initial: "cmd+w")
@@ -235,6 +240,54 @@ struct AppPage: View {
                                availability: thumbWheel)
             }
         }
+        modifierKeys(config)
+    }
+
+    // MARK: Modifier Keys
+
+    /// Scrolling › Advanced…'s Modifier Keys, collapsed into one row (docs/ui-design.md, Disclosure):
+    /// its caption names the keys the app sets, and each key's row stands against Mouse Settings.
+    private func modifierKeys(_ config: ConfigTree) -> some View {
+        Section {
+            DisclosureLabel(title: "Modifier Keys",
+                            help: showModifiers ? Self.modifierKeysHelp
+                                : ModifierKeyChoice.summary(in: config, app: key) ?? Self.modifierKeysHelp,
+                            spokenTitle: "Modifier Keys\(spoken)", isExpanded: $showModifiers)
+            if showModifiers {
+                ForEach(Config.Modifiers.Key.allCases, id: \.self) { modifier in
+                    modifierKey(modifier, config).disclosedRow()
+                }
+            }
+        }
+    }
+
+    private static let modifierKeysHelp = "Hold one of these keys alone while you turn the wheel."
+
+    /// One key's row: the app's own value, else the mice's ("Same as Mouse Settings (Zoom)").
+    private func modifierKey(_ modifier: Config.Modifiers.Key, _ config: ConfigTree) -> some View {
+        let title = ModifierKeyChoice.title(modifier)
+        let own = ModifierKeyChoice.own(modifier, in: config, app: key)
+        let inherited = ModifierKeyChoice.inherited(modifier, in: config, mice: mice)
+        let value = InheritedValue(own: own, inherited: inherited.first, source: InheritedScope.mouseSettings)
+        let note = value.note { model.update { ModifierKeyChoice.reset(modifier, in: &$0, app: key) } }
+        // Custom is offered only to keep the file's `{up, down}`, which any other choice replaces.
+        let options = ModifierKeyChoice.values + (own == ModifierKeyChoice.customValue ? [ModifierKeyChoice.customValue] : [])
+        return LabeledContent {
+            InheritedPicker(title: "\(title)\(spoken)", value: value, options: options,
+                            label: { ModifierKeyChoice.label($0) },
+                            inheritedText: inherited.varies ? Applied<String>.variesLabel : nil) { new in
+                model.update {
+                    if let new {
+                        ModifierKeyChoice.choose(new, for: modifier, in: &$0, scope: ConfigTree.appScope(key))
+                    } else {
+                        ModifierKeyChoice.reset(modifier, in: &$0, app: key)
+                    }
+                }
+            }
+        } label: {
+            RowLabel(title, note: note, spokenTitle: "\(title)\(spoken)")
+        }
+        .overridable(note, help: nil)
     }
 
     // MARK: Suggestion

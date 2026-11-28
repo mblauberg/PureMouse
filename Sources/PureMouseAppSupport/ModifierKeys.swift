@@ -41,9 +41,44 @@ public enum ModifierKeyChoice {
     }
 
     /// Sets `key`'s entry in `scope`. Every choice is written, Shift's built-in one included: an
-    /// entry the file sets applies whether or not smooth scrolling is on.
+    /// entry the file sets applies whether or not smooth scrolling is on. Custom is only ever read
+    /// (`{up, down}`, which the file sets), so choosing it again keeps the file's entry.
     public static func choose(_ value: String, for key: Config.Modifiers.Key, in config: inout ConfigTree,
                               scope: ConfigScope) {
+        guard value != customValue else { return }
         config.set(["scroll": value], at: ["modifiers", key.rawValue], in: scope)
+    }
+
+    // MARK: An app's page
+
+    /// The entry an app sets for `key` itself (`apps.<app>.modifiers`); nil while it leaves the key
+    /// to the mice.
+    public static func own(_ key: Config.Modifiers.Key, in config: ConfigTree, app: String) -> String? {
+        switch config[ConfigTree.appScope(app).prefix + path(key)] {
+        case nil: return nil
+        case let name as String where values.contains(name): return name
+        case is [String: Any]: return customValue
+        default: return Config.Modifiers.normalValue  // a value Kit rejects; the file's error says so
+        }
+    }
+
+    /// What `key` does on each of the mice an app falls back to (`AppModel.appInheritedScopes`).
+    public static func inherited(_ key: Config.Modifiers.Key, in config: ConfigTree,
+                                 mice: [ConfigScope]) -> Applied<String> {
+        Applied((mice.isEmpty ? [.global] : mice).map { value(key, in: config, scope: $0) })
+    }
+
+    /// Gives `key` back to the mice in `app`.
+    public static func reset(_ key: Config.Modifiers.Key, in config: inout ConfigTree, app: String) {
+        config.set(nil, at: paths(key)[0], in: ConfigTree.appScope(app))
+    }
+
+    /// The collapsed section's caption on an app's page: the keys the app sets, in the rows'
+    /// order ("Command: Zoom. Option: Scroll Slowly."), else nil.
+    public static func summary(in config: ConfigTree, app: String) -> String? {
+        let set = Config.Modifiers.Key.allCases.compactMap { key in
+            own(key, in: config, app: app).map { "\(title(key)): \(label($0))." }
+        }
+        return set.isEmpty ? nil : set.joined(separator: " ")
     }
 }

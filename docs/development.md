@@ -188,7 +188,7 @@ the full list. The ones used most:
 | `PUREMOUSE_DEV_ICON=<directory>` | Writes the menu bar icon's running, paused, off, attention and paused-attention states as `<state>@1x.png` and `<state>@2x.png` and exits, before reading a config or a status (`DevHooks.writeIcons`) |
 | `PUREMOUSE_DEV_PANE=<pane>` | Opens a tab (`general`, `mouse`, `apps`, `about`) or a Mouse segment (`buttons`, `scrolling`, `pointer`) |
 | `PUREMOUSE_DEV_PICKER=<button>` | A button's action picker on Mouse › Buttons; with `PUREMOUSE_DEV_APP`, on the app's Buttons page. `<button>.doubleClick` or `<button>.hold` opens that child row's picker, expanding the row |
-| `PUREMOUSE_DEV_EXPAND=<button>` | Expands a button's Double-click and Hold rows on Mouse › Buttons, or on the app's page with `PUREMOUSE_DEV_APP` |
+| `PUREMOUSE_DEV_EXPAND=<button>` | Expands a button's Double-click and Hold rows on Mouse › Buttons, or on the app's page with `PUREMOUSE_DEV_APP` (`modifiers`: the app's Modifier Keys rows on Scrolling) |
 | `PUREMOUSE_DEV_SHORTCUT=<button>` | A button's shortcut sheet on Mouse › Buttons; with `PUREMOUSE_DEV_APP`, that button's shortcut editor sheet over the app's page (`AppPage.body`) |
 | `PUREMOUSE_DEV_OPEN=<button>` | A button's Open sheet on Mouse › Buttons, holding `com.apple.Notes` (`OpenSheet`) |
 | `PUREMOUSE_DEV_RUN_SHORTCUT=<button>` | A button's Run Shortcut sheet on Mouse › Buttons, holding `Start Focus` (`RunShortcutSheet`) |
@@ -212,12 +212,14 @@ hold (Precise Pointer), the top button Drag Lock, the wheel press Precise Pointe
 switched off, and sets `holdMs` and `doubleClickMs` (500, so the caption reads 0.5 s);
 `buttons-click-only.json` is the same buttons with only their clicks. `buttons-hold-and-scroll.json` gives
 Back Hold and Scroll's Custom pair (Volume Up, Mute) and Forward Spaces, with Tabs for Forward in
-Safari ([#161](https://github.com/mblauberg/PureMouse/issues/161)); the matrix's `buttons-back-open`
-and `app-forward-open` rows show their child rows. `buttons-switch-computer.json` binds Switch to
-Computer ([#163](https://github.com/mblauberg/PureMouse/issues/163)) to the wheel press, Forward's
-hold and both ways of the thumb wheel; the matrix's mice report Easy-Switch computers in their
-`status.json` (`hosts`), so About This Mouse shows its Switch buttons and the picker lists the
-computers. Every file there must decode without a warning
+Safari, and Modifier Keys: Option Scroll Slowly for all mice, and in Safari Command Zoom and Control a
+Custom `{up, down}` ([#161](https://github.com/mblauberg/PureMouse/issues/161)); the matrix's
+`buttons-back-open` and `app-forward-open` rows show their child rows, and `app-modifiers-open` the
+app's Modifier Keys rows. `buttons-switch-computer.json` binds Switch to Computer
+([#163](https://github.com/mblauberg/PureMouse/issues/163)) to the wheel press, Forward's hold and both
+ways of the thumb wheel; the matrix's mice report Easy-Switch computers in their `status.json`
+(`hosts`), so About This Mouse shows its Switch buttons and the picker lists the computers. Every file
+there must decode without a warning
 (`ScriptFixturesTests`). For the Buttons captures and
 AX dump of [#158](https://github.com/mblauberg/PureMouse/issues/158), on the spare Mac:
 
@@ -291,7 +293,7 @@ scripts/ui-matrix.sh [--out DIR] [--only NAME] [--config FILE] [--binary PATH] [
   `PUREMOUSE_DAEMON` and `PUREMOUSE_COMPANION_DIR` point into a temporary folder, with a stub daemon
   and the fixture's `status.json`. It refuses if an inherited `PUREMOUSE_CONFIG` or `--out` would
   resolve under `~/.config/puremouse`.
-- The full matrix is 332 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
+- The full matrix is 347 runs. Expect roughly half an hour on the spare Mac (an estimate, not yet
   timed). Run it there only, never on the Mac whose PureMouse you use (AGENTS.md): its windows open
   on screen.
 - `scripts/tests/run.sh ui_matrix` tests the script with a fake helper, so it runs anywhere.
