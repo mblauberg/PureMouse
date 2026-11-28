@@ -332,16 +332,19 @@ public struct AppButton: Equatable, Sendable {
                      variesByMouse: trigger?.variesByMouse ?? false)
     }
 
-    /// The Hold row: the scope's `hold`, Hold and Move (`.gesture`) when it sets a direction, and
-    /// the wider table's either way while it sets neither (one hold form hides the other).
+    /// The Hold row: the scope's `hold`, Hold and Move (`.gesture`) when it sets a direction, Hold and
+    /// Scroll when it sets `scroll`, and the wider table's hold form while it sets none (one hold
+    /// form hides the others).
     public var hold: Child {
         let ownMoves = Gesture.directions.contains { trigger($0)?.isOwn == true }
-        let own: ButtonAction = ownMoves ? .gesture : trigger("hold")?.own ?? .standard
+        let ownScroll = trigger("scroll").flatMap { $0.isOwn ? $0.own : nil }
+        let own: ButtonAction = ownMoves ? .gesture : ownScroll ?? trigger("hold")?.own ?? .standard
         let widerMoves = Gesture.directions.contains { name in
             trigger(name).map { $0.inherited != .named("none") } ?? false
         }
-        let inherited: ButtonAction = widerMoves ? .gesture : trigger("hold")?.inherited ?? .named("none")
-        let varies = (Gesture.directions + ["hold"]).contains { trigger($0)?.variesByMouse == true }
+        let widerScroll = trigger("scroll").map(\.inherited).flatMap { $0 == .named("none") ? nil : $0 }
+        let inherited: ButtonAction = widerMoves ? .gesture : widerScroll ?? trigger("hold")?.inherited ?? .named("none")
+        let varies = (Gesture.directions + ["hold", "scroll"]).contains { trigger($0)?.variesByMouse == true }
         return Child(name: "hold", own: own, inherited: inherited, variesByMouse: varies)
     }
 

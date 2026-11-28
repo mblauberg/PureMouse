@@ -92,8 +92,8 @@ import Testing
             .hasPrefix("buttons.back.hold: ") == true)
         #expect(message(#"{"apps": {"x": {"buttons": {"back": {"hold": "launchpad", "left": "spaceLeft"}}}}}"#)?
             .hasPrefix("apps.x.buttons.back.hold: ") == true)
-        #expect(message(#"{"buttons": {"back": {"click": "navigateBack", "scroll": "volume"}}}"#)?
-            .hasPrefix("buttons.back.scroll: ") == true)
+        #expect(message(#"{"buttons": {"back": {"click": "navigateBack", "scroll": "loud"}}}"#)?
+            .hasPrefix("buttons.back.scroll: unknown scroll “loud”") == true)
         #expect(message(#"{"buttons": {"back": {"click": "navigateBack", "tripleClick": "mute"}}}"#)?
             .hasPrefix("buttons.back.tripleClick: unknown trigger") == true)
         #expect(message(#"{"buttons": {"back": {"doubleClick": "precisePointer"}}}"#)?

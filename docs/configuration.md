@@ -472,6 +472,20 @@ what each way of pressing it does:
 | `doubleClick` | A second press within the double-click interval (`doubleClickMs`) |
 | `hold` | Once the button has been held `holdMs`; the click is then not sent |
 | `up`, `down`, `left`, `right` | **Hold and Move:** holding the button and moving the mouse that way (`gesture.distanceMm`). While the button is held the pointer stays still; released without moving, it clicks |
+| `scroll` | **Hold and Scroll:** turning the main wheel while the button is held. The first turn claims the press, so the click is not sent; released without turning, it clicks |
+
+`scroll` takes `volume` (up raises it), `zoom` (up zooms in), `tabs` and `spaces` (up goes to the
+previous tab and the Space to the left, as scrolling up goes back through a page), `sideways`
+(scrolls left and right, as Shift and the wheel do) or `slow` (a third of the distance), or
+`{"up": action, "down": action}` with any one-shot action each way (one of the two may be left out).
+Up is the wheel turned away from you, whatever the scroll direction settings say. A pair fires
+once per notch, paced as the thumb wheel's are: volume and other media keys every notch, tabs and
+zoom at most every 40–50 ms, Spaces and the other animated actions at most every 300 ms, with turns
+in between dropped. For example, to switch Spaces by holding Back and turning the wheel, and keep
+Back's click: `"back": {"click": "navigateBack", "scroll": "spaces"}`. A `scroll` anywhere takes the
+main wheel over (`smoothScroll` off then scrolls it without the glide), so Hold and Scroll needs
+Accessibility, as smooth scrolling does. Settings shows it on the button's Hold row ("Hold and
+Scroll: Spaces"), and choosing another Hold there replaces it; it is set in the file for now.
 
 What a table costs is only the wait it asks for. With only a click bound, the press fires
 immediately, as before. With `hold`, the click fires on release instead of on press. With
@@ -480,18 +494,18 @@ that names no `click` (here, or in the wider table it is laid over) leaves the c
 Mouse Default does: a quick tap posts the button's ordinary click, press and release together (the
 wheel click, back and forward), the top and DPI buttons do what they do without PureMouse, and a
 control with no behaviour of its own does nothing. `"click": "none"` names a click: the button does
-nothing. Hold and Move's
-directions take the place of `hold`: a table may have one or the other, and having both is an
-error at `hold`. The `scroll` key is reserved for Hold and Scroll and is an error until it ships; any
-other unknown key is an error at that key. `precisePointer` lasts while the button is held, so it is
+nothing. A table has one hold form: `hold`, Hold and Move's directions or Hold and Scroll's
+`scroll`. Two are an error, at `hold` when it is one of them, else at `scroll`. Any other unknown
+key is an error at that key. `precisePointer` lasts while the button is held, so it is
 accepted only as `click` or `hold` (an error elsewhere, including the thumb wheel). As the click it
 starts at the press and owns the button, so Settings does not combine it with `doubleClick` or
 `hold`; as the hold it starts after the hold delay, and a quick click still clicks.
 
 A table in a mouse's or an app's `buttons` changes only the triggers it names; the others come from
 the wider scope's table (the top level for a mouse, the mouse or top level for an app). Set one to
-`"none"` to switch it off there. Writing one hold form drops the other from the wider table, so a
-`hold` replaces inherited directions and a direction replaces an inherited `hold`. A bare action
+`"none"` to switch it off there. Writing one hold form drops the others from the wider table, so a
+`hold` replaces inherited directions or `scroll`, a direction replaces an inherited `hold` or
+`scroll`, and a `scroll` replaces either. A bare action
 replaces the whole table, and a table over a wider bare action starts with no triggers. Settings
 writes a table back to a bare action once its click is all that is left. Adding Double-click or
 Hold to a button whose click is Mouse Default writes a table with no `click`, so a quick tap stays the

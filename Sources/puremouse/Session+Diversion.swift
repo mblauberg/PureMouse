@@ -161,12 +161,13 @@ extension Session {
         // Taking the wheels over without permission to post scroll events would silence them.
         let accessibility = environment.canPostEvents
         let takeOver = Handoff.wheelsDiverted(scrolling: scroll != nil, accessibility: accessibility, away: away)
-        let smooth = takeOver && smoothAnywhere
+        // The main wheel comes too for smooth scrolling and for Hold and Scroll.
+        let mainWheel = takeOver && (smoothAnywhere || holdScrolls)
         // Set before diverting, so `restore` hands them back even if a write below fails.
         if takeOver { wheelsMayBeDiverted = true }
         // Each wheel stands alone: a main wheel that times out must not leave the thumb wheel diverted.
         try await Independently.each(Wheel.allCases, stopsOn: { self.stops($0) }) {
-            try await applyWheel($0, takeOver: takeOver, smooth: smooth)
+            try await applyWheel($0, takeOver: takeOver, mainWheel: mainWheel)
         }
         // Reached only when both were set, so a wheel that failed still counts as maybe diverted.
         let hasNoWheels = Wheel.allCases.allSatisfy { device.knownPresence(of: $0.feature) == false }
@@ -203,9 +204,10 @@ extension Session {
         return try await device.hasFeature(Wheel.notched.feature)
     }
 
-    /// The main wheel reports to PureMouse only for smooth scrolling; the thumb wheel whenever
-    /// the wheels are taken over (smooth scrolling or thumb-wheel actions).
-    private func applyWheel(_ wheel: Wheel, takeOver: Bool, smooth: Bool) async throws {
+    /// The main wheel reports to PureMouse only for smooth scrolling and Hold and Scroll
+    /// (`mainWheel`); the thumb wheel whenever the wheels are taken over (those, or thumb-wheel
+    /// actions).
+    private func applyWheel(_ wheel: Wheel, takeOver: Bool, mainWheel smooth: Bool) async throws {
         switch wheel {
         case .main:
             guard try await device.hasFeature(wheel.feature) else { return }

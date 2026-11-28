@@ -173,6 +173,9 @@ final class ScrollRecorder {
                            naturalScrolling: { self.naturalScrolling })
     }
 
+    /// Records a posted scroll, for an environment built around another recorder's.
+    func record(_ dx: Int, _ dy: Int) { posts.append((dx, dy)) }
+
     /// The pixels one notch up moves with natural scrolling on, as the engine flips it: down.
     static var upwardNotch: Int { -Int(ScrollEngine.pixelsPerNotch) }
 }

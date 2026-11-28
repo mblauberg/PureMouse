@@ -57,12 +57,14 @@ extension Session {
         switch feature {
         case HiResWheel.id:
             switch HiResWheel.parse(function: report.function, params: report.params) {
-            case .scroll(let delta, _): scroll?.wheel(delta, perNotch: wheelMultiplier)
+            case .scroll(let delta, _):
+                if !heldWheel(delta, perNotch: wheelMultiplier) { scroll?.wheel(delta, perNotch: wheelMultiplier) }
             case .ratchet(let engaged): Log.debug("\(name): ratchet \(engaged ? "engaged" : "released")")
             case nil: break
             }
         case LowResWheel.id:
-            if case .scroll(let notches) = LowResWheel.parse(function: report.function, params: report.params) {
+            if case .scroll(let notches) = LowResWheel.parse(function: report.function, params: report.params),
+               !heldWheel(notches, perNotch: 1) {
                 scroll?.wheel(notches, perNotch: 1)
             }
         case ThumbWheel.id:
@@ -200,6 +202,9 @@ extension Session {
             recognizer.begin()
         case .action:
             press.deadline = environment.deadline(.milliseconds(config.holdMs)) { [weak self] in self?.holdReached(cid) }
+        case .scroll(let kind):
+            // The wheel claims the press when it turns (`heldWheel`); a release before then clicks.
+            scrollHold = ScrollHold(cid: cid, scroll: kind)
         case .none:
             break
         }
@@ -242,6 +247,7 @@ extension Session {
     /// A release: ends what the press holds; a press that fired nothing is a click, now or, when a
     /// double-click is watched for, once the wait for a second press runs out.
     private func release(_ cid: UInt16) {
+        if scrollHold?.cid == cid { scrollHold = nil }
         if pointerFree.contains(cid) { setPointerFree(cid, false) }
         if held.release(cid) != nil { _ = recognizer.end() }
         if precise == cid { endPrecise() }
@@ -294,11 +300,41 @@ extension Session {
     func dropHeld() {
         for press in presses.values { press.deadline?.cancel() }
         presses = [:]
+        scrollHold = nil
         held.drop()
         endPrecise()
         // The mouse's own reporting flags are set again by the apply that follows.
         pointerFree = []
         thumbLast = nil
+    }
+
+    /// Hold and Scroll: main-wheel movement while a button whose plan scrolls is held, in device
+    /// units (`perNotch` per notch, positive away from the user). The first movement claims the
+    /// press, so its release does not click. A pair performs one action per notch, paced as the
+    /// thumb wheel's are; sideways and slow scroll through the engine. False when no such button is
+    /// held, and the wheel scrolls as usual.
+    func heldWheel(_ units: Int, perNotch: Int) -> Bool {
+        guard var hold = scrollHold, presses[hold.cid] != nil else { return false }
+        if presses[hold.cid]?.stage == .down {
+            Log.debug("\(name): hold and scroll \(ControlNames.describe(hold.cid))")
+            presses[hold.cid]?.stage = .done
+        }
+        switch hold.scroll {
+        case .sideways:
+            scroll?.wheel(units, perNotch: perNotch, sideways: true)
+        case .slow:
+            scroll?.wheel(units, perNotch: perNotch, scale: Config.HoldScroll.slowFactor)
+        case .actions(let up, let down):
+            // A way with no action is not counted, so it cannot hold the other way's pacing back.
+            let action = units > 0 ? up : down
+            guard action != .none else { break }
+            var stepper = hold.stepper ?? ThumbStepper(threshold: perNotch, pacing: ThumbStepper.pacing(left: down, right: up))
+            let steps = stepper.add(units)
+            hold.stepper = stepper
+            scrollHold = hold
+            for _ in 0..<abs(steps) { perform(action) }
+        }
+        return true
     }
 
     private func moved(dx: Int, dy: Int) {

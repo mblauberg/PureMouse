@@ -24,7 +24,11 @@ extension Config.Binding {
         case .action(let action):
             return !action.postsEvents
         case .gesture(let gesture):
-            return [gesture.click, gesture.doubleClick, gesture.hold, gesture.up, gesture.down, gesture.left, gesture.right].contains {
+            // Hold and Scroll's sideways and slow scrolling post scroll events; its pairs count as
+            // their actions.
+            let actions = [gesture.click, gesture.doubleClick, gesture.hold, gesture.up, gesture.down, gesture.left,
+                           gesture.right] + (gesture.scroll?.actions ?? [])
+            return actions.contains {
                 if case .none = $0 { false } else { !$0.postsEvents }
             }
         }

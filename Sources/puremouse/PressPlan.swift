@@ -17,6 +17,8 @@ struct PressPlan: Equatable {
         case action(Action)
         /// Hold and Move: the directions, recognised from raw pointer motion.
         case move(Config.Binding.Gesture)
+        /// Hold and Scroll: the main wheel turned while the button is held (`Session.heldWheel`).
+        case scroll(Config.HoldScroll)
     }
 
     init(_ binding: Config.Binding?) {
@@ -30,7 +32,13 @@ struct PressPlan: Equatable {
             // A while-held click owns the button: nothing else can be told apart from it.
             guard !table.click.isWhileHeld else { return }
             doubleClick = table.doubleClick == .none ? nil : table.doubleClick
-            hold = table.moves ? .move(table) : table.hold == .none ? .none : .action(table.hold)
+            if table.moves {
+                hold = .move(table)
+            } else if let scroll = table.scroll {
+                hold = .scroll(scroll)
+            } else if table.hold != .none {
+                hold = .action(table.hold)
+            }
             // A table that names no click leaves it to the mouse (`Session.click` once the press
             // is over). `"click": "none"` names one: the button does nothing.
             if table.clickIsUnset { click = nil }
@@ -59,4 +67,13 @@ struct Press {
         /// Released after a click, waiting for a second press.
         case waiting
     }
+}
+
+/// Hold and Scroll under way: the held button, what its plan does with the wheel, and, for a pair
+/// of actions, the step counter of this hold (made at the first movement, when the wheel's units
+/// per notch are known).
+struct ScrollHold {
+    let cid: UInt16
+    let scroll: Config.HoldScroll
+    var stepper: ThumbStepper?
 }

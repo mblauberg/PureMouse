@@ -66,6 +66,8 @@ final class Session {
     let scroll: ScrollEngine?
     /// Whether any scope scrolls smoothly, so the main wheel is diverted too.
     let smoothAnywhere: Bool
+    /// Whether any scope binds Hold and Scroll, which takes the main wheel over too.
+    let holdScrolls: Bool
     /// Whether the wheels may be diverted to PureMouse, by this session or one it replaced, so
     /// `restore` must hand them back even if this session's config never diverts them.
     var wheelsMayBeDiverted: Bool
@@ -89,6 +91,9 @@ final class Session {
     var thumbSettings = Config.ThumbWheel()
     var thumbStepper = ThumbStepper(threshold: 1)
     var thumbLast: ContinuousClock.Instant?
+    /// Hold and Scroll: the button held now whose plan scrolls, and its step counter once the
+    /// wheel has turned (`Session.heldWheel`).
+    var scrollHold: ScrollHold?
     /// A pause this long ends a thumb-wheel movement, like the wheel's own stop report.
     static let thumbGap: Duration = .milliseconds(500)
     var recognizer: GestureRecognizer
@@ -254,11 +259,14 @@ final class Session {
         needsDiversionScan = inherited.fresh
         persistentControls = inherited.persistentControls
         state = inherited.state
-        // The wheels come to PureMouse when any scope scrolls smoothly; the thumb wheel alone
-        // when any scope gives it actions. Either way scrolling then runs here.
+        // The wheels come to PureMouse when any scope scrolls smoothly or binds Hold and Scroll; the
+        // thumb wheel alone when any scope gives it actions. Either way scrolling then runs here.
         smoothAnywhere = scopes.contains { $0.smoothScroll?.enabled == true }
+        holdScrolls = scopes.contains { scope in
+            scope.bindings.values.contains { if case .gesture(let table) = $0 { table.scroll != nil } else { false } }
+        }
         let thumbActions = scopes.contains { $0.thumbWheel.mode != .scroll }
-        scroll = smoothAnywhere || thumbActions ? ScrollEngine(profile: globalProfile, clock: environment.frameClock(), post: environment.postScroll,
+        scroll = smoothAnywhere || holdScrolls || thumbActions ? ScrollEngine(profile: globalProfile, clock: environment.frameClock(), post: environment.postScroll,
                                                        naturalScrolling: environment.naturalScrolling) : nil
         away = inherited.away
         diversion = SerialChain(after: inherited.diversionAfter)

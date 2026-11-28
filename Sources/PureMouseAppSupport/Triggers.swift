@@ -100,7 +100,8 @@ extension ConfigTree {
         if trigger == "hold", action == .gesture { return bindHoldAndMove(button, in: scope, inheriting: inheriting) }
         let wider = Self.table(widerBinding(button, for: scope, inheriting: inheriting))
         var table = startingTable(button, in: scope, inheriting: inheriting)
-        let keys = trigger == "hold" ? ["hold"] + Gesture.directions : [trigger]
+        // The Hold row holds every hold form: what it is set to replaces whichever the table has.
+        let keys = trigger == "hold" ? Gesture.holdForms : [trigger]
         switch action {
         case .standard:
             for key in keys { table[key] = nil }
@@ -113,8 +114,8 @@ extension ConfigTree {
             }
         default:
             let value = action.json
-            if trigger == "hold" { for key in Gesture.directions { table[key] = nil } }
-            if Gesture.directions.contains(trigger) { table["hold"] = nil }
+            if trigger == "hold" { for key in Gesture.directions + ["scroll"] { table[key] = nil } }
+            if Gesture.directions.contains(trigger) { table["hold"] = nil; table["scroll"] = nil }
             table[trigger] = value
         }
         settle(button, table, in: scope, inheriting: inheriting)
@@ -134,6 +135,7 @@ extension ConfigTree {
         }
         var table = startingTable(button, in: scope, inheriting: inheriting)
         table["hold"] = nil
+        table["scroll"] = nil
         table.merge(Gesture.standardDirections) { _, standard in standard }
         settle(button, table, in: scope, inheriting: inheriting)
     }

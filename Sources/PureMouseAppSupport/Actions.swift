@@ -17,6 +17,9 @@ public enum ButtonAction: Equatable, Sendable {
     case open(String)
     case haptic(String)
     case gesture
+    /// Hold and Scroll (`scroll` in a table): a named value (`spaces`, `sideways` …) or `custom` for
+    /// `{"up": …, "down": …}`. The Hold row shows it; Settings does not write it yet.
+    case holdAndScroll(String)
 
     public init(json: Any?) {
         switch json {
@@ -61,6 +64,29 @@ public enum ButtonAction: Equatable, Sendable {
         case .open(let spec): Self.openLabel(spec)
         case .haptic(let name): "Haptic: \(ActionCatalog.hapticLabel(for: name))"
         case .gesture: "Hold and Move"
+        case .holdAndScroll(let name): "Hold and Scroll: \(Self.holdAndScrollLabel(name))"
+        }
+    }
+
+    /// Hold and Scroll's values in words (docs/ui-language.md).
+    static func holdAndScrollLabel(_ name: String) -> String {
+        switch name {
+        case "volume": "Volume"
+        case "zoom": "Zoom"
+        case "tabs": "Tabs"
+        case "spaces": "Spaces"
+        case "sideways": "Scroll Sideways"
+        case "slow": "Scroll Slowly"
+        default: "Custom"
+        }
+    }
+
+    /// The Hold row's value for a table's `scroll`: its name, `custom` for up and down, nil for none.
+    public static func holdAndScroll(json: Any?) -> ButtonAction? {
+        switch json {
+        case let name as String where Config.HoldScroll.named[name] != nil: .holdAndScroll(name)
+        case nil, is NSNull: nil
+        default: .holdAndScroll("custom")
         }
     }
 
@@ -101,32 +127,40 @@ public enum ButtonAction: Equatable, Sendable {
 public enum Gesture {
     /// Every key of a table, in the order its rows show.
     public static let triggers = Config.Binding.Gesture.triggers
-    /// Hold and Move's directions: the hold form that is not `hold`.
+    /// Hold and Move's directions: a hold form, as are `hold` and `scroll`.
     public static let directions = Config.Binding.Gesture.directions
+    /// The keys of the three hold forms, `hold`, Hold and Scroll's `scroll` and the directions: a
+    /// table has one of them, so setting one removes the others.
+    public static let holdForms = Config.Binding.Gesture.holdForms
 
     /// Hold and Move's standard directions, seeded when it is chosen (#146).
     public static let standardDirections: [String: String] = [
         "up": "missionControl", "down": "appExpose", "left": "spaceLeft", "right": "spaceRight",
     ]
 
-    /// Whether Kit reads `object` as a table: it names a trigger, or a key kept for one (`scroll`).
+    /// Whether Kit reads `object` as a table: it names a trigger.
     public static func isTable(_ object: [String: Any]) -> Bool {
-        object.keys.contains { triggers.contains($0) || Config.Binding.Gesture.reserved.contains($0) }
+        object.keys.contains { triggers.contains($0) }
     }
 
     /// `top` over a wider table `base`, trigger by trigger, as Kit decodes a scope's table over a
-    /// wider one: a `null` leaves `base`'s, and a hold form replaces the other (`hold` clears the
-    /// directions, a direction clears `hold`).
+    /// wider one: a `null` leaves `base`'s, and a hold form replaces the others (`hold`, `scroll`
+    /// and the directions each clear the other two).
     public static func merge(_ top: [String: Any], over base: [String: Any]) -> [String: Any] {
         var out = base
-        if top["hold"] != nil { for key in directions { out[key] = nil } }
-        if directions.contains(where: { top[$0] != nil }) { out["hold"] = nil }
+        for form in holdFormGroups where form.contains(where: { top[$0] != nil }) {
+            for key in holdForms where !form.contains(key) { out[key] = nil }
+        }
         for (key, value) in top where !(value is NSNull && out[key] != nil) { out[key] = value }
         return out
     }
 
+    /// The hold forms, each as the keys that spell it.
+    static let holdFormGroups: [[String]] = [["hold"], ["scroll"], directions]
+
     public static func label(_ trigger: String) -> String {
         switch trigger {
+        case "scroll": "Hold and Scroll"
         case "click": "Click"
         case "doubleClick": "Double-click"
         case "hold": "Hold"

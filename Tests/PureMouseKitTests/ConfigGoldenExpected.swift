@@ -37,6 +37,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     middle: action
       action: toggleScrollMode
     top: action
@@ -58,6 +59,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     196: action
       action: keys
         keys: Keystroke
@@ -80,6 +82,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         196: action
           action: keys
             keys: Keystroke
@@ -121,6 +124,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         196: action
           action: keys
             keys: Keystroke
@@ -205,6 +209,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     top: action
       action: open
         open: address
@@ -222,6 +227,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     196: action
       action: open
         open: address
@@ -237,6 +243,94 @@ config: Config
   unknownButtons: [0]
   apps: [0]
   warnings: [0]
+
+### ok-buttons-hold-and-scroll
+config: Config
+  dpi: nil
+  dpiPresets: [0]
+  scrollWheel: nil
+  thumbWheel: nil
+  smoothScroll: SmoothScroll
+    enabled: true
+    speed: 1.0
+    horizontalSpeed: 1.0
+    acceleration: 1.0
+    smoothingMs: 125.0
+    shiftScrollsHorizontally: true
+  buttons: [3]
+    back: gesture
+      gesture: Gesture
+        click: navigateBack
+        up: none
+        down: none
+        left: none
+        right: none
+        scroll: actions
+          actions: (up: Action, down: Action)
+            up: spaceLeft
+            down: spaceRight
+    forward: gesture
+      gesture: Gesture
+        click: none
+        up: none
+        down: none
+        left: none
+        right: none
+        scroll: actions
+          actions: (up: Action, down: Action)
+            up: volumeUp
+            down: mute
+    gesture: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+  gesture: GestureSettings
+    distanceMm: 4.0
+    repeatIntervalMs: 400
+  universalControl: UniversalControl
+    handOff: true
+  bindings: [3]
+    195: gesture
+      gesture: Gesture
+        click: missionControl
+        up: missionControl
+        down: appExpose
+        left: spaceLeft
+        right: spaceRight
+        scroll: nil
+    83: gesture
+      gesture: Gesture
+        click: navigateBack
+        up: none
+        down: none
+        left: none
+        right: none
+        scroll: actions
+          actions: (up: Action, down: Action)
+            up: spaceLeft
+            down: spaceRight
+    86: gesture
+      gesture: Gesture
+        click: none
+        up: none
+        down: none
+        left: none
+        right: none
+        scroll: actions
+          actions: (up: Action, down: Action)
+            up: volumeUp
+            down: mute
+  unknownButtons: [0]
+  apps: [0]
+  warnings: [0]
+
+### err-buttons-scroll-and-hold
+error: buttons.back.hold: a button has one hold form: hold, scroll, or up, down, left and right
+validate: buttons.back.hold: a button has one hold form: hold, scroll, or up, down, left and right
 
 ### err-buttons-gesture-bad
 error: buttons.gesture.up: unknown action “explode”
@@ -299,6 +393,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -312,6 +407,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -485,6 +581,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -498,6 +595,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -514,6 +612,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: none
         86: action
@@ -562,6 +661,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -575,6 +675,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -591,6 +692,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -638,6 +740,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -651,6 +754,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -703,6 +807,7 @@ config: Config
             down: none
             left: none
             right: none
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -757,6 +862,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     middle: action
       action: missionControl
   gesture: GestureSettings
@@ -772,6 +878,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     82: action
       action: missionControl
     83: action
@@ -790,6 +897,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         82: action
           action: missionControl
         83: action
@@ -825,6 +933,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         82: action
           action: missionControl
         83: action
@@ -857,6 +966,7 @@ config: Config
             down: appExpose
             left: navigateBack
             right: spaceRight
+            scroll: nil
         196: action
           action: showDesktop
         82: action
@@ -898,6 +1008,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         82: action
           action: missionControl
         83: action
@@ -957,6 +1068,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -970,6 +1082,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -986,6 +1099,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1019,6 +1133,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1052,6 +1167,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1085,6 +1201,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1142,6 +1259,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1155,6 +1273,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1171,6 +1290,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1204,6 +1324,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1237,6 +1358,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: none
         86: action
@@ -1287,6 +1409,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1300,6 +1423,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1316,6 +1440,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1363,6 +1488,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1376,6 +1502,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1392,6 +1519,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1422,6 +1550,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         83: action
           action: navigateBack
         86: action
@@ -1478,6 +1607,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 50.0
     repeatIntervalMs: 5000
@@ -1491,6 +1621,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1527,6 +1658,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 0.5
     repeatIntervalMs: 0
@@ -1540,6 +1672,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1575,6 +1708,7 @@ config: Config
         down: none
         left: none
         right: none
+        scroll: nil
     gesture: gesture
       gesture: Gesture
         click: missionControl
@@ -1582,6 +1716,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1595,6 +1730,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: none
     86: gesture
@@ -1604,6 +1740,7 @@ config: Config
         down: none
         left: none
         right: none
+        scroll: nil
   unknownButtons: [0]
   apps: [0]
   warnings: [0]
@@ -1633,6 +1770,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     qq: action
       action: none
     qq : action
@@ -1652,6 +1790,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1688,6 +1827,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1701,6 +1841,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1734,6 +1875,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1747,6 +1889,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1780,6 +1923,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     top: gesture
       gesture: Gesture
         click: haptic
@@ -1788,6 +1932,7 @@ config: Config
         down: none
         left: none
         right: none
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1801,6 +1946,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     196: gesture
       gesture: Gesture
         click: haptic
@@ -1809,6 +1955,7 @@ config: Config
         down: none
         left: none
         right: none
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -1853,6 +2000,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -1866,6 +2014,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     196: action
       action: keys
         keys: Keystroke
@@ -1910,6 +2059,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     middle: action
       action: middleClick
     top: action
@@ -1927,6 +2077,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     196: action
       action: previousTrack
     82: action
@@ -2016,6 +2167,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     qq: action
       action: mute
     zz: action
@@ -2033,6 +2185,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: none
     86: action
@@ -2072,6 +2225,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     top: action
       action: cycleDPI
   gesture: GestureSettings
@@ -2087,6 +2241,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     196: action
       action: cycleDPI
     83: action
@@ -2122,6 +2277,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2135,6 +2291,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2176,6 +2333,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2189,6 +2347,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2222,6 +2381,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2235,6 +2395,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2282,6 +2443,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     zz: action
       action: none
   gesture: GestureSettings
@@ -2297,6 +2459,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     253: action
       action: cycleDPI
     83: action
@@ -2316,6 +2479,7 @@ config: Config
             down: appExpose
             left: spaceLeft
             right: spaceRight
+            scroll: nil
         253: action
           action: cycleDPI
         83: action
@@ -2368,6 +2532,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2381,6 +2546,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2414,6 +2580,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 12.5
     repeatIntervalMs: 250
@@ -2427,6 +2594,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2463,6 +2631,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2476,6 +2645,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2512,6 +2682,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2525,6 +2696,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2561,6 +2733,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2574,6 +2747,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2607,6 +2781,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2620,6 +2795,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2653,6 +2829,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2666,6 +2843,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2699,6 +2877,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2712,6 +2891,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2749,6 +2929,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2762,6 +2943,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2799,6 +2981,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2812,6 +2995,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2852,6 +3036,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2865,6 +3050,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2902,6 +3088,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2915,6 +3102,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -2955,6 +3143,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -2968,6 +3157,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -3008,6 +3198,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -3021,6 +3212,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -3065,6 +3257,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -3078,6 +3271,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -3118,6 +3312,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -3131,6 +3326,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -3164,6 +3360,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -3177,6 +3374,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
@@ -3210,6 +3408,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
   gesture: GestureSettings
     distanceMm: 4.0
     repeatIntervalMs: 400
@@ -3223,6 +3422,7 @@ config: Config
         down: appExpose
         left: spaceLeft
         right: spaceRight
+        scroll: nil
     83: action
       action: navigateBack
     86: action
